@@ -279,6 +279,11 @@ import {
 
   function loadGoogleAnalytics(gaId: string) {
     if (!gaId || !gaId.startsWith('G-')) return;
+    try {
+      const host = window.location?.hostname || '';
+      if (!/^(?:www\.)?aifreecalculator\.com$/i.test(host)) return;
+      if (navigator?.webdriver === true) return;
+    } catch {}
 
     // Install or preserve standard gtag queue
     (window as any).dataLayer = (window as any).dataLayer || [];

@@ -676,18 +676,11 @@ const graphSchema = buildCalculatorGraphSchema({
 
       (window as any).__trackCalculatorEvent = trackAnalytics;
 
-      // 1. Funnel Step: Page View (Deduplicated per session)
-      try {
-        var pvKey = "afc_pv_" + slug;
-        if (!sessionStorage.getItem(pvKey)) {
-          sessionStorage.setItem(pvKey, "1");
-          trackAnalytics("page_view");
-        }
-      } catch (e) {
-        trackAnalytics("page_view");
-      }
+      // Initial page_view is already dispatched by GoogleAnalytics.astro via gtag('config', gaId).
+      // Keeping only genuine interaction & outcome events below avoids double page_view hits
+      // that falsely mark 0-second bot visits as "Engaged sessions" in GA4.
 
-      // 2. Funnel Step: Calculator Started (Triggered on first input interaction)
+      // Funnel Step: Calculator Started (Triggered on first input interaction)
       var hasStarted = false;
       function onFirstInteraction(e: Event) {
         if (hasStarted) return;

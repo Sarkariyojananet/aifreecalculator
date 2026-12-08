@@ -29,6 +29,14 @@ const gtagSrc = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponen
   isValidId && (
     <script is:inline define:vars={{ gaId: normalizedMeasurementId, gaSrc: gtagSrc }}>
       (function () {
+        // Ignore localhost/preview/mirror hostnames and explicit headless WebDriver automation
+        // so synthetic scrapers do not pollute GA4 traffic metrics.
+        try {
+          var host = (window.location && window.location.hostname) || '';
+          if (!/^(?:www\.)?aifreecalculator\.com$/i.test(host)) return;
+          if (navigator && navigator.webdriver === true) return;
+        } catch (e) {}
+
         // 1. Install the Google gtag queue right away — identical to the
         //    official snippet. Calls made before the library arrives are
         //    buffered in dataLayer and replayed when it loads, so no
