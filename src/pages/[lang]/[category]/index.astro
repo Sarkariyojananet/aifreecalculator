@@ -13,6 +13,7 @@ import { getCategoryTranslation } from '../../../i18n/translations/categories';
 import { getCommonTranslations } from '../../../i18n/translations/common';
 import { getLocalizedPath } from '../../../i18n/utils';
 import { isValidLocale, DEFAULT_LOCALE, type Locale } from '../../../i18n/config';
+import { isPathTemporarilyPruned } from '../../../i18n/indexability';
 
 export function getStaticPaths() {
   return getTranslatedCategoryStaticPaths();
@@ -28,7 +29,11 @@ const tCommon = getCommonTranslations(lang);
 
 // Format category name for lookup (e.g. 'finance' -> 'Finance')
 const capitalizedCategory = category.charAt(0).toUpperCase() + category.slice(1);
-const categoryCalculators = getCalculatorsByCategory(capitalizedCategory as any);
+const categoryCalculators = getCalculatorsByCategory(capitalizedCategory as any).filter(
+  (c) => !isPathTemporarilyPruned(getLocalizedPath(c.path, lang))
+);
+const scientificCalcHref = getLocalizedPath('/math/scientific-calculator/', lang);
+const showScientificLink = category === 'math' && !isPathTemporarilyPruned(scientificCalcHref);
 const currentCategoryInfo = categories.find((c) => c.name.toLowerCase() === category.toLowerCase() || c.path === `/${category}/` || c.name.toLowerCase().replace(/\s+/g, '-') === category.toLowerCase());
 const categoryIcon = currentCategoryInfo?.icon || '📊';
 const heroBadge = categoryData?.heroBadge || tCommon.sections.calculatorTools;
@@ -69,12 +74,12 @@ const ogImage = `/og/${category.toLowerCase()}.png`;
 
       <p class="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 dark:text-slate-300">
         {categoryData.description}
-        {category === 'math' && (
+        {showScientificLink && (
           <span class="mt-2 block text-xs font-medium text-slate-500 dark:text-slate-400">
             {lang === 'hi' ? (
-              <>जटिल समीकरणों और वैज्ञानिक गणनाओं के लिए हमारे <a href={getLocalizedPath('/math/scientific-calculator/', lang)} class="font-semibold text-blue-600 hover:underline dark:text-blue-400">साइंटिफिक कैलकुलेटर</a> का उपयोग करें।</>
+              <>जटिल समीकरणों और वैज्ञानिक गणनाओं के लिए हमारे <a href={scientificCalcHref} class="font-semibold text-blue-600 hover:underline dark:text-blue-400">साइंटिफिक कैलकुलेटर</a> का उपयोग करें।</>
             ) : (
-              <>For advanced functions and equations, open the <a href={getLocalizedPath('/math/scientific-calculator/', lang)} class="font-semibold text-blue-600 hover:underline dark:text-blue-400">{getCalculatorTranslation('scientific-calculator', lang)?.name || 'Scientific Calculator'}</a>.</>
+              <>For advanced functions and equations, open the <a href={scientificCalcHref} class="font-semibold text-blue-600 hover:underline dark:text-blue-400">{getCalculatorTranslation('scientific-calculator', lang)?.name || 'Scientific Calculator'}</a>.</>
             )}
           </span>
         )}

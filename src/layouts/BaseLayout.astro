@@ -19,6 +19,7 @@ interface Props {
   ogImage?: string;
   noindex?: boolean;
   noindexFollow?: boolean;
+  disableAds?: boolean;
   lang?: Locale;
 }
 
@@ -30,6 +31,7 @@ const {
   ogImage = '/og/default.png',
   noindex = false,
   noindexFollow = false,
+  disableAds = false,
   lang: explicitLang,
 } = Astro.props;
 
@@ -49,6 +51,7 @@ const selfCanonical = canonicalUrl || buildCanonicalUrl(pathname);
 // Robots policy: keep 404/500 & CMS overrides as noindex, nofollow;
 // temporarily pruned thin non-EN calculator pages emit noindex, follow.
 const isPrunedNoindexFollow = !noindex && (noindexFollow || isPathTemporarilyPruned(pathname));
+const shouldLoadAdSense = ADS_CONFIG.isConfigured && !disableAds && !noindex && !isPrunedNoindexFollow;
 const robotsContent = noindex
   ? 'noindex, nofollow'
   : isPrunedNoindexFollow
@@ -194,8 +197,8 @@ const resolvedOgImage = ogImage.startsWith('http')
       };
     </script>
 
-    <!-- Google AdSense script loader (deferred off the critical path) -->
-    {ADS_CONFIG.isConfigured && (
+    <!-- Google AdSense script loader (deferred off the critical path; suppressed on 404/500/pruned pages) -->
+    {shouldLoadAdSense && (
       <script is:inline define:vars={{ adsClientId: ADS_CONFIG.clientId }}>
         (function () {
           function loadAdSense() {
@@ -289,10 +292,14 @@ const resolvedOgImage = ogImage.startsWith('http')
     </script>
 
     <!-- Client-Side Google AdSense Slot Hydration Engine (Static build-time config, bundled module) -->
-    <script is:inline define:vars={{ initialAdsConfig: ADS_CONFIG }}>
-      window.__AFC_ADS_CONFIG__ = initialAdsConfig;
-    </script>
-    <script src="../scripts/adsense-engine.ts"></script>
+    {shouldLoadAdSense && (
+      <>
+        <script is:inline define:vars={{ initialAdsConfig: ADS_CONFIG }}>
+          window.__AFC_ADS_CONFIG__ = initialAdsConfig;
+        </script>
+        <script src="../scripts/adsense-engine.ts"></script>
+      </>
+    )}
 
     <!-- Scroll to Top Button -->
     <button

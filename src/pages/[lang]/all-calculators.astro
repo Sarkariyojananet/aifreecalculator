@@ -11,6 +11,7 @@ import { getCommonTranslations } from '../../i18n/translations/common';
 import { CATEGORIES_CONFIG, getCategoryTranslation } from '../../i18n/translations/categories';
 import { STATIC_PAGE_TRANSLATIONS } from '../../i18n/translations/static-pages';
 import { isValidLocale, DEFAULT_LOCALE, type Locale } from '../../i18n/config';
+import { isPathTemporarilyPruned } from '../../i18n/indexability';
 
 export function getStaticPaths() {
   return getTranslatedStaticPagePaths('all-calculators');
@@ -21,7 +22,10 @@ const lang: Locale = isValidLocale(rawLang) ? rawLang : DEFAULT_LOCALE;
 const { pageData: propsPageData } = Astro.props;
 const pageData = propsPageData || STATIC_PAGE_TRANSLATIONS['all-calculators'][lang] || STATIC_PAGE_TRANSLATIONS['all-calculators']['en'];
 const tCommon = getCommonTranslations(lang);
-const totalCount = calculators.length;
+const indexableCalculators = calculators.filter(
+  (calc) => !isPathTemporarilyPruned(getLocalizedPath(calc.path, lang))
+);
+const totalCount = indexableCalculators.length;
 
 const searchPlaceholder = tCommon.directory.filterPlaceholder;
 const allLabel = tCommon.directory.allLabel;
@@ -85,7 +89,7 @@ const noResultsDesc = tCommon.directory.noResultsDesc;
           const slugId = cat.name.toLowerCase().replace(/\s+/g, '-');
           const catKey = slugId as keyof typeof CATEGORIES_CONFIG;
           const localizedName = CATEGORIES_CONFIG[catKey]?.names[lang] || getCategoryTranslation(cat.name, lang)?.name || cat.name;
-          const count = calculators.filter((c) =>
+          const count = indexableCalculators.filter((c) =>
             c.category.toLowerCase() === cat.name.toLowerCase() ||
             (c.additionalCategories && c.additionalCategories.some(ac => ac.toLowerCase() === cat.name.toLowerCase()))
           ).length;
@@ -111,7 +115,7 @@ const noResultsDesc = tCommon.directory.noResultsDesc;
   <!-- Calculator Directory Grid -->
   <section class="mx-auto max-w-7xl px-4 py-6 sm:py-8">
     <div id="dir-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {calculators.map((calc) => {
+      {indexableCalculators.map((calc) => {
         const calcTrans = getCalculatorTranslation(calc.slug, lang);
         const calcName = calcTrans.name;
         const calcDesc = calcTrans.shortDescription;

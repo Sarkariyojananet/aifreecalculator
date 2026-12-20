@@ -7,6 +7,9 @@ import { LOCALES, DEFAULT_LOCALE, type Locale } from './config';
 import { extractLocaleFromPath, normalizePath } from './utils';
 import { CATEGORY_TRANSLATIONS } from './translations/categories';
 import { STATIC_PAGES_TRANSLATIONS } from './translations/static-pages';
+import { PRIVACY_POLICY_TRANSLATIONS } from './translations/legal/privacy';
+import { TERMS_TRANSLATIONS } from './translations/legal/terms';
+import { DISCLAIMER_TRANSLATIONS } from './translations/legal/disclaimer';
 import {
   isCalculatorTranslated,
   getCalculatorAvailableLocales,
@@ -204,11 +207,20 @@ export function getTranslatedHomeStaticPaths() {
  * Returns static paths data for static content pages in [lang]/[page].astro
  */
 export function getTranslatedStaticPagePaths(pageKey: keyof typeof STATIC_PAGES_TRANSLATIONS) {
+  const legalMap =
+    pageKey === 'privacy-policy'
+      ? PRIVACY_POLICY_TRANSLATIONS
+      : pageKey === 'terms'
+        ? TERMS_TRANSLATIONS
+        : pageKey === 'disclaimer'
+          ? DISCLAIMER_TRANSLATIONS
+          : null;
+
   return LOCALES.filter((l) => l !== 'en').map((lang) => ({
     params: { lang },
     props: {
       lang,
-      pageData: STATIC_PAGES_TRANSLATIONS[pageKey][lang],
+      pageData: legalMap ? legalMap[lang] : STATIC_PAGES_TRANSLATIONS[pageKey][lang],
     },
   }));
 }

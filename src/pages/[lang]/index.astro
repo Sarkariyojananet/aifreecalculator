@@ -11,6 +11,7 @@ import { getCommonTranslations } from '../../i18n/translations/common';
 import { CATEGORIES_CONFIG, getCategoryTranslation } from '../../i18n/translations/categories';
 import { getLocalizedPath } from '../../i18n/utils';
 import { isValidLocale, DEFAULT_LOCALE, type Locale } from '../../i18n/config';
+import { isPathTemporarilyPruned } from '../../i18n/indexability';
 
 export function getStaticPaths() {
   return getTranslatedHomeStaticPaths();
@@ -40,9 +41,10 @@ const categoryPills = [...categories]
       path: getLocalizedPath(cat.path, lang),
       count: calculators.filter(
         (c) =>
-          c.category.toLowerCase() === cat.name.toLowerCase() ||
-          (c.additionalCategories &&
-            c.additionalCategories.some((ac) => ac.toLowerCase() === cat.name.toLowerCase()))
+          (c.category.toLowerCase() === cat.name.toLowerCase() ||
+            (c.additionalCategories &&
+              c.additionalCategories.some((ac) => ac.toLowerCase() === cat.name.toLowerCase()))) &&
+          !isPathTemporarilyPruned(getLocalizedPath(c.path, lang))
       ).length,
     };
   });
@@ -59,8 +61,12 @@ const popularSlugs = [
   'pdf-compress',
 ];
 
+const indexableCalculators = calculators.filter(
+  (c) => !isPathTemporarilyPruned(getLocalizedPath(c.path, lang))
+);
+
 const popularCalculators = popularSlugs
-  .map((slug) => calculators.find((c) => c.slug === slug))
+  .map((slug) => indexableCalculators.find((c) => c.slug === slug))
   .filter(Boolean) as typeof calculators;
 
 const heroTitleMap: Record<Locale, string> = {
@@ -156,7 +162,7 @@ const pageDescription = heroSubtitle;
           href={getLocalizedPath('/all-calculators/', lang)}
           class="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700 dark:text-blue-400"
         >
-          {tCommon.buttons.viewAll} ({calculators.length}) →
+          {tCommon.buttons.viewAll} ({indexableCalculators.length}) →
         </a>
       </div>
 
