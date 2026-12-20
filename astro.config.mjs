@@ -5,6 +5,7 @@ import cloudflare from '@astrojs/cloudflare';
 import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 
 import sitemap from '@astrojs/sitemap';
+import { isPathTemporarilyPruned } from './src/i18n/indexability.ts';
 
 // Redirect stubs are emitted as noindex meta-refresh pages, but @astrojs/sitemap
 // still lists them. Every entry below is a verified redirect SOURCE, matched by
@@ -90,6 +91,7 @@ for (const lang of NON_EN_LOCALES) {
 
 export default defineConfig({
   site: 'https://aifreecalculator.com',
+  trailingSlash: 'always',
 
   session: false,
 
@@ -352,6 +354,9 @@ export default defineConfig({
         !page.includes('/sitemap') &&
         !page.includes('/404') &&
         !page.includes('/500') &&
+        // Exclude temporarily pruned thin non-English calculator/tool pages
+        // using the exact same shared indexability helper as hreflang & robots meta.
+        !isPathTemporarilyPruned(page) &&
         // Exclude only the top-level redirect source '/brickwork-calculator'
         // (a redirect stub), NOT its canonical destination
         // '/construction/brickwork-calculator/'.

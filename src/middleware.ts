@@ -109,9 +109,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
 
+  const wellKnownRest = lowerPath.slice('/.well-known/'.length);
+  const isBlockedDotPath = lowerPath.startsWith('/.well-known/')
+    ? wellKnownRest.startsWith('.') || wellKnownRest.includes('/.')
+    : lowerPath.startsWith('/.') || lowerPath.includes('/.');
+
   const isBlockedSensitivePath =
-    (lowerPath.startsWith('/.') && !lowerPath.startsWith('/.well-known/')) ||
-    lowerPath.includes('/.') ||
+    isBlockedDotPath ||
     lowerPath === '/package.json' ||
     lowerPath === '/package-lock.json' ||
     lowerPath === '/tsconfig.json' ||

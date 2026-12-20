@@ -13,6 +13,7 @@ import {
   getCalculatorTranslation,
   EXPLICIT_CALCULATOR_TRANSLATIONS,
 } from './translations/calculators';
+import { isRouteLocalePruned } from './indexability';
 
 export {
   isCalculatorTranslated,
@@ -81,7 +82,9 @@ export function getAvailableLocalesForPath(pathname: string): Locale[] {
       const cat = cleanPath.slice(1, slash1);
       if (CATEGORY_SLUGS_SET.has(cat)) {
         const slug = cleanPath.slice(slash1 + 1, slash2);
-        return getCalculatorAvailableLocales(slug);
+        return getCalculatorAvailableLocales(slug).filter(
+          (loc) => loc === 'en' || !isRouteLocalePruned(cleanPath, loc)
+        );
       }
     }
   }
