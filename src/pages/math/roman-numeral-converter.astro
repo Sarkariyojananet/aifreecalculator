@@ -22,8 +22,8 @@ const sevenSymbols = [
 ---
 
 <CalculatorLayout
-  title="Roman Numeral Converter: Convert Numbers to Roman Numerals & Vice Versa"
-  description="Free two-way Roman Numeral Converter: convert Roman numerals to numbers (Arabic) and numbers to Roman numerals instantly with expansion breakdown and validation."
+  title="Roman Numeral Converter (1–3999)"
+  description="Convert numbers to Roman numerals or back, from 1 to 3999. See the place-value breakdown and check nonstandard spellings."
   category="Math"
   calculatorName="Roman Numeral Converter"
   slug="roman-numeral-converter"
@@ -93,6 +93,7 @@ const sevenSymbols = [
       <!-- INPUT & CONVERT ROW -->
       <div class="flex flex-col sm:flex-row items-center gap-2">
         <div class="relative w-full">
+          <label for="conv-input" class="sr-only">Number or Roman numeral</label>
           <input
             type="text"
             id="conv-input"
@@ -144,7 +145,7 @@ const sevenSymbols = [
       </div>
 
       <!-- Inline error alert -->
-      <div id="conv-error-box" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-2.5 text-xs font-medium text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
+      <div id="conv-error-box" role="alert" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-2.5 text-xs font-medium text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-300">
         <!-- Error details -->
       </div>
 
@@ -159,7 +160,7 @@ const sevenSymbols = [
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-100/80 pb-2.5 dark:border-amber-900/50">
         <div class="flex items-baseline gap-3">
           <span class="text-xs font-bold text-slate-500 uppercase tracking-wider" id="lbl-primary-output">Roman:</span>
-          <span class="text-2xl sm:text-3xl font-mono font-black text-amber-700 dark:text-amber-400 tracking-wider" id="res-primary-output">
+          <span class="text-2xl sm:text-3xl font-mono font-black text-amber-700 dark:text-amber-400 tracking-wider" id="res-primary-output" aria-live="polite">
             MMXXVI
           </span>
           <span class="text-sm font-bold text-slate-600 dark:text-slate-400 font-mono" id="res-secondary-output">
@@ -204,11 +205,11 @@ const sevenSymbols = [
         </h2>
 
         <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Roman numerals max out at 3,999 (MMMCMXCIX) under classical grammar because standard rules forbid putting four identical letters side by side. When you type an integer like 2026 into this Roman numeral converter, it splits the number by place value (2,000, 20, and 6) to give you MMXXVI. Reverse the direction with something like CDXLIV, and the parser scans left to right, catches subtractive pairs like CD (400) and IV (4), and prints 444 with each step spelled out.
+          Select Number → Roman, enter a whole number from 1 to 3,999 and press Convert or Enter. For 2026, split the number into 2,000 (MM), 20 (XX) and 6 (VI): MMXXVI. For a Roman inscription, switch to Roman → Number, type CDXLIV and get 444 (400 + 40 + 4). The converter reads from right to left to recognize subtraction and displays the breakdown.
         </p>
 
         <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          European scribes and merchants kept accounts in Roman notation for more than fifteen centuries before Hindu Arabic digits replaced them in commerce. Today you mostly bump into these letters on wristwatch dials, movie copyright dates at the end of credits, royal titles, cornerstone plaques, and sporting events like the Super Bowl.
+          If the input is readable but not standard, the converter flags it and shows the standard spelling. For example, IIII evaluates to 4 but the standard form is IV; IC evaluates to 99 but should be XCIX. Zero, negative numbers, fractions, letters outside I/V/X/L/C/D/M and values above 3,999 are not supported.
         </p>
       </div>
 
@@ -349,7 +350,7 @@ const sevenSymbols = [
         </h3>
 
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Pick up a classic dress watch with Roman numerals and look at the four o'clock mark. Chances are good it says IIII instead of IV. Watchmakers stuck with IIII because it balances VIII directly across the dial, splitting the clock face neatly into three groups of four hours: four built with I (I, II, III, IIII), four built around V (V, VI, VII, VIII), and four built around X (IX, X, XI, XII). Casting metal numerals also took fewer molds when you only needed twenty I strokes, four V letters, and four X letters per dial.
+          Some Roman-numeral clock faces show IIII rather than IV. The four strokes are a historical dial convention, not a rule for writing modern Roman numerals. If you are copying a clock face, keep its original lettering; for a school exercise or a standard conversion, use IV. The converter reports IIII as nonstandard and gives IV.
         </p>
       </div>
 
@@ -360,7 +361,7 @@ const sevenSymbols = [
         </h3>
 
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Roman treasury clerks and medieval scholars still had to count populations and tax receipts past 3,999. Rather than invent new letters, they modified existing numerals using two extensions.
+          Historical Roman notation has several ways to write numbers beyond 3,999. The following are useful for recognizing them in inscriptions, but this converter supports ordinary symbols only; it does not read overlines or apostrophus brackets.
         </p>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
@@ -445,7 +446,7 @@ const sevenSymbols = [
     };
 
     function toRomanWithBreakdown(num: number): { roman: string; breakdown: string } {
-      if (num <= 0 || num > 3999) return { roman: num.toString(), breakdown: 'Out of standard range' };
+      if (!Number.isInteger(num) || num <= 0 || num > 3999) return { roman: num.toString(), breakdown: 'Out of standard range' };
       let n = num;
       let roman = '';
       const parts: string[] = [];
@@ -482,13 +483,14 @@ const sevenSymbols = [
         }
       }
 
-      // Check if reconverting total yields same roman (strict validation)
+      // Reject out-of-range values; flag readable but nonstandard Roman spellings.
+      if (total < 1 || total > 3999) return null;
       const rechecked = toRomanWithBreakdown(total).roman;
       const isValid = (rechecked === clean);
 
       return {
         num: total,
-        breakdown: `${clean} = ${terms.join(' ')} = ${total} ${!isValid ? '(Non-standard Roman spelling)' : ''}`
+        breakdown: `${clean} = ${terms.join(' ')} = ${total}${!isValid ? ` (Nonstandard spelling; standard form: ${rechecked})` : ''}`
       };
     }
 
@@ -504,7 +506,7 @@ const sevenSymbols = [
 
       let currentMode: 'num-to-rom' | 'rom-to-num' = 'num-to-rom';
 
-      function setMode(mode: 'num-to-rom' | 'rom-to-num') {
+      function setMode(mode: 'num-to-rom' | 'rom-to-num', replaceInput = true) {
         currentMode = mode;
         if (mode === 'num-to-rom') {
           tabNum?.classList.add('active', 'bg-white', 'text-amber-800', 'dark:bg-slate-800', 'dark:text-amber-300');
@@ -514,7 +516,7 @@ const sevenSymbols = [
           if (lblInput) lblInput.innerHTML = `<span>Enter Arabic Number (1 – 3,999):</span>`;
           if (inp) {
             inp.placeholder = "e.g. 2026 or 1984";
-            if (!/^\d+$/.test(inp.value)) inp.value = "2026";
+            if (replaceInput && !/^\d+$/.test(inp.value)) inp.value = "2026";
           }
         } else {
           tabRom?.classList.add('active', 'bg-white', 'text-amber-800', 'dark:bg-slate-800', 'dark:text-amber-300');
@@ -524,13 +526,13 @@ const sevenSymbols = [
           if (lblInput) lblInput.innerHTML = `<span>Enter Roman Numeral:</span>`;
           if (inp) {
             inp.placeholder = "e.g. MMXXVI or MCMXCIX";
-            if (!/^[A-Z]+$/i.test(inp.value)) inp.value = "MMXXVI";
+            if (replaceInput && !/^[IVXLCDM]+$/i.test(inp.value)) inp.value = "MMXXVI";
           }
         }
       }
 
-      tabNum?.addEventListener('click', () => setMode('num-to-rom'));
-      tabRom?.addEventListener('click', () => setMode('rom-to-num'));
+      tabNum?.addEventListener('click', () => { setMode('num-to-rom'); convert(false); });
+      tabRom?.addEventListener('click', () => { setMode('rom-to-num'); convert(false); });
 
       // Keypad input
       document.querySelectorAll('.btn-keypad-char').forEach((b) => {
@@ -538,7 +540,10 @@ const sevenSymbols = [
           const btn = e.currentTarget as HTMLElement;
           const char = btn.getAttribute('data-char');
           if (inp && char) {
-            inp.value = (inp.value + char).toUpperCase();
+            const existing = /^[IVXLCDM]+$/i.test(inp.value) ? inp.value : '';
+            inp.value = (existing + char).toUpperCase();
+            setMode('rom-to-num', false);
+            convert(false);
           }
         });
       });
@@ -546,6 +551,7 @@ const sevenSymbols = [
       document.getElementById('btn-backspace')?.addEventListener('click', () => {
         if (inp && inp.value.length > 0) {
           inp.value = inp.value.slice(0, -1);
+          convert(false);
         }
       });
 
@@ -566,7 +572,7 @@ const sevenSymbols = [
         });
       });
 
-      function convert() {
+      function convert(scrollResult = true) {
         if (!inp || !errBox || !resSection) return;
         const raw = inp.value.trim().toUpperCase();
 
@@ -579,6 +585,7 @@ const sevenSymbols = [
 
         // Auto-detect if user typed numbers vs Roman
         const isNumeric = /^\d+$/.test(raw);
+        setMode(isNumeric ? 'num-to-rom' : 'rom-to-num', false);
 
         if (isNumeric) {
           const num = parseInt(raw, 10);
@@ -623,7 +630,7 @@ const sevenSymbols = [
           // Roman to number
           const res = fromRomanWithBreakdown(raw);
           if (!res) {
-            errBox.textContent = "Invalid Roman numeral string. Use only I, V, X, L, C, D, M.";
+            errBox.textContent = "Enter Roman numerals using I, V, X, L, C, D or M with a value from 1 to 3999.";
             errBox.classList.remove('hidden');
             resSection.classList.add('hidden');
             return;
@@ -658,10 +665,17 @@ const sevenSymbols = [
         }
 
         resSection.classList.remove('hidden');
-        resSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (scrollResult) resSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      btnConvert?.addEventListener('click', convert);
+      btnConvert?.addEventListener('click', () => convert());
+      inp?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') { event.preventDefault(); convert(); }
+      });
+      inp?.addEventListener('input', () => {
+        errBox?.classList.add('hidden');
+        resSection?.classList.add('hidden');
+      });
 
       btnClear?.addEventListener('click', () => {
         if (inp) inp.value = '';
@@ -686,6 +700,7 @@ const sevenSymbols = [
       document.getElementById('btn-print-conv')?.addEventListener('click', () => {
         window.print();
       });
+      convert(false);
     }
 
     if (document.readyState === 'loading') {

@@ -113,27 +113,26 @@ export function parseMathValue(raw: number | string, fieldName: string = 'Value'
   // Handle Euler's number 'e'
   if (str === 'e') return Math.E;
   if (str === '-e') return -Math.E;
-  if (/^e\^([-\d.]+)$/.test(str)) {
-    const pow = parseFloat(str.replace('e^', ''));
-    if (!isNaN(pow)) return Math.exp(pow);
+  const numericPattern = /^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:e[+-]?[0-9]+)?$/i;
+  const parse = (v: string) => numericPattern.test(v.trim()) ? Number(v.trim()) : NaN;
+  if (str.startsWith('e^')) {
+    const pow = parse(str.slice(2));
+    const result = Math.exp(pow);
+    if (Number.isFinite(pow) && Number.isFinite(result)) return result;
+    throw new Error('Invalid or out-of-range exponential value.');
   }
 
-  // Handle fractions like "3/4"
   if (str.includes('/')) {
     const parts = str.split('/');
     if (parts.length === 2) {
-      const num = parseFloat(parts[0].trim());
-      const den = parseFloat(parts[1].trim());
-      if (!isNaN(num) && !isNaN(den) && den !== 0) {
-        return num / den;
-      }
+      const num = parse(parts[0]), den = parse(parts[1]), result = num / den;
+      if (Number.isFinite(num) && Number.isFinite(den) && den !== 0 && Number.isFinite(result)) return result;
     }
+    throw new Error('Invalid fraction.');
   }
 
-  const num = parseFloat(str);
-  if (isNaN(num) || !isFinite(num)) {
-    throw new Error(`Invalid numeric input for ${fieldName}: "${raw}"`);
-  }
+  const num = parse(str);
+  if (!Number.isFinite(num)) throw new Error('Invalid numeric input for ' + fieldName + '.');
   return num;
 }
 

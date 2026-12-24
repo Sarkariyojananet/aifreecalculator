@@ -35,8 +35,8 @@ const notationComparison = [
 ---
 
 <CalculatorLayout
-  title="Roman Numeral Calculator – Add, Subtract, Multiply & Divide Roman Numerals"
-  description="Free online Roman Numeral Calculator to perform arithmetic (+, -, ×, ÷) on Roman numerals with step-by-step conversion proofs, Arabic integers, and breakdown."
+  title="Roman Numeral Calculator – Roman Arithmetic"
+  description="Add, subtract, multiply, divide or find remainders using Roman numerals or Arabic integers. See the numeric answer and its standard Roman form when possible."
   category="Math"
   calculatorName="Roman Numeral Calculator"
   slug="roman-numeral-calculator"
@@ -229,7 +229,7 @@ const notationComparison = [
           Roman Numeral Arithmetic: Addition, Subtraction, Multiplication &amp; Division
         </h2>
         <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Add, subtract, multiply, and divide Roman numerals from <strong>I to MMMCMXCIX</strong> and/or numbers from <strong>1 to 3,999</strong>. Get answers in Roman numerals and regular numbers. This Roman numeral calculator shows the answer with step-by-step conversion proofs when you add, subtract, multiply, or divide Roman numerals.
+          Enter two standard Roman numerals from I to MMMCMXCIX, or Arabic safe integers. Select addition, subtraction, multiplication, division or remainder. The calculator displays a standard Roman representation only when the answer is a whole number from 1 to 3,999. For example V ÷ II = 2.5, which has no standard Roman integer representation; V % II gives I (1).
         </p>
         <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           Need to convert individual numbers or dates? See the <a href="/math/roman-numeral-converter/" class="font-bold text-amber-700 underline hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300">Roman Numeral Converter</a> to convert between Roman numerals and numbers, or visit the <a href="/math/roman-numeral-date-converter/" class="font-bold text-amber-700 underline hover:text-amber-800 dark:text-amber-400 dark:hover:text-amber-300">Roman Numeral Date Converter</a> to convert calendar dates.
@@ -419,7 +419,8 @@ const notationComparison = [
 
       // If it's a numeric integer
       if (/^-?\d+$/.test(clean)) {
-        const n = parseInt(clean, 10);
+        const n = Number(clean);
+        if (!Number.isSafeInteger(n)) return null;
         const r = toRoman(n);
         return { num: n, roman: r, isRoman: false };
       }
@@ -427,7 +428,7 @@ const notationComparison = [
       // If it's Roman letters
       if (/^[IVXLCDM]+$/.test(clean)) {
         const n = romanToArabic(clean);
-        if (n === null) return null;
+        if (n === null || n < 1 || n > 3999 || toRoman(n) !== clean) return null;
         return { num: n, roman: clean, isRoman: true };
       }
 
@@ -452,7 +453,7 @@ const notationComparison = [
     }
 
     function toRoman(num: number): string {
-      if (num <= 0 || num > 3999) {
+      if (!Number.isInteger(num) || num <= 0 || num > 3999) {
         return num.toString();
       }
       let result = '';
@@ -476,6 +477,8 @@ const notationComparison = [
       const resSection = document.getElementById('calc-result-section');
 
       function updatePreviews() {
+        resSection?.classList.add('hidden');
+        errBox?.classList.add('hidden');
         if (inp1) {
           const p1 = parseInput(inp1.value);
           const el1 = document.getElementById('val1-preview');
@@ -498,6 +501,7 @@ const notationComparison = [
 
       inp1?.addEventListener('input', updatePreviews);
       inp2?.addEventListener('input', updatePreviews);
+      selOp?.addEventListener('change', updatePreviews);
 
       // Keypad symbol insertion
       document.querySelectorAll('.btn-sym').forEach((b) => {
@@ -505,7 +509,7 @@ const notationComparison = [
           const btn = e.currentTarget as HTMLElement;
           const char = btn.getAttribute('data-char');
           if (activeInput && char) {
-            activeInput.value = (activeInput.value + char).toUpperCase();
+            activeInput.value = (/^[IVXLCDM]*$/i.test(activeInput.value) ? activeInput.value + char : char).toUpperCase();
             updatePreviews();
           }
         });
@@ -567,7 +571,7 @@ const notationComparison = [
             resSection.classList.add('hidden');
             return;
           }
-          ansArabic = Math.floor(a / b);
+          ansArabic = a / b;
           opSymbol = '÷';
         } else if (op === '%') {
           if (b === 0) {
@@ -579,12 +583,18 @@ const notationComparison = [
           ansArabic = a % b;
         }
 
+        if (!Number.isFinite(ansArabic) || (op !== '/' && !Number.isSafeInteger(ansArabic))) {
+          errBox.textContent = 'Result outside the supported numeric range.';
+          errBox.classList.remove('hidden');
+          resSection.classList.add('hidden');
+          return;
+        }
         errBox.classList.add('hidden');
 
         const roman1 = toRoman(a);
         const roman2 = toRoman(b);
-        const isStandardRoman = ansArabic >= 1 && ansArabic <= 3999;
-        const romanAns = isStandardRoman ? toRoman(ansArabic) : (ansArabic === 0 ? "nulla (0)" : "Out of standard range (1–3,999)");
+        const isStandardRoman = Number.isInteger(ansArabic) && ansArabic >= 1 && ansArabic <= 3999;
+        const romanAns = isStandardRoman ? toRoman(ansArabic) : "No standard Roman integer representation";
 
         // Update Results
         const formulaLine = document.getElementById('res-formula-line');
@@ -597,11 +607,11 @@ const notationComparison = [
 
         const resRomanSub = document.getElementById('res-roman-sub');
         if (resRomanSub) {
-          resRomanSub.textContent = isStandardRoman ? `Standard Roman representation of ${ansArabic}` : `Note: Roman numerals do not typically represent non-positive or >3999 integers`;
+          resRomanSub.textContent = isStandardRoman ? `Standard Roman representation of ${ansArabic}` : `Only integers 1–3,999 have a standard Roman numeral here.`;
         }
 
         const resArabic = document.getElementById('res-arabic-val');
-        if (resArabic) resArabic.textContent = ansArabic.toLocaleString();
+        if (resArabic) resArabic.textContent = ansArabic.toLocaleString(undefined, { maximumFractionDigits: 10 });
 
         // Steps
         const stepsEl = document.getElementById('res-steps-list');

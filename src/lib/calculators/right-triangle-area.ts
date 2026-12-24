@@ -114,8 +114,9 @@ export const LENGTH_UNIT_NAMES: Record<LengthUnit, string> = {
  * Clean floating point arithmetic noise
  */
 export function cleanFloat(num: number, decimals: number = 8): number {
-  if (!Number.isFinite(num)) return 0;
-  return Number(Math.round(Number(`${num}e${decimals}`)) + `e-${decimals}`);
+  if (!Number.isFinite(num)) return num;
+  const rounded = Number(num.toFixed(decimals));
+  return rounded === 0 && num !== 0 ? num : rounded;
 }
 
 /**
@@ -123,7 +124,7 @@ export function cleanFloat(num: number, decimals: number = 8): number {
  */
 export function formatNum(val: number, maxDecimals: number = 4): string {
   if (!Number.isFinite(val)) return '—';
-  if (Math.abs(val) < 1e-6 && val !== 0) return val.toExponential(4);
+  if (Math.abs(val) < 10 ** -maxDecimals && val !== 0) return val.toExponential(4);
   const rounded = cleanFloat(val, maxDecimals);
   return rounded.toLocaleString('en-US', {
     maximumFractionDigits: maxDecimals,
@@ -171,7 +172,7 @@ export function calculateRightTriangleArea(input: RightTriangleInput): RightTria
 
     a = rawA;
     b = rawB;
-    c = Math.sqrt(a * a + b * b);
+    c = Math.hypot(a,b);
 
     alphaDeg = toDegrees(Math.atan(a / b));
     betaDeg = 90 - alphaDeg;
@@ -201,7 +202,7 @@ export function calculateRightTriangleArea(input: RightTriangleInput): RightTria
 
     if (knownLeg === 'a') {
       a = rawLeg;
-      b = Math.sqrt(c * c - a * a);
+      b = c * Math.sqrt(Math.max(0, 1 - (a / c) ** 2));
       alphaDeg = toDegrees(Math.asin(a / c));
       betaDeg = 90 - alphaDeg;
 
@@ -212,7 +213,7 @@ export function calculateRightTriangleArea(input: RightTriangleInput): RightTria
       steps.push(`Calculate acute angles: α = arcsin(a / c) = ${formatNum(alphaDeg, 2)}°, β = 90° − α = ${formatNum(betaDeg, 2)}°`);
     } else {
       b = rawLeg;
-      a = Math.sqrt(c * c - b * b);
+      a = c * Math.sqrt(Math.max(0, 1 - (b / c) ** 2));
       betaDeg = toDegrees(Math.asin(b / c));
       alphaDeg = 90 - betaDeg;
 
@@ -356,7 +357,9 @@ export function calculateRightTriangleArea(input: RightTriangleInput): RightTria
     throw new Error('Geometric dimensions resulted in non-real or non-positive values.');
   }
 
-  const area = cleanFloat((a * b) / 2, 8);
+  const rawArea = (a / 2) * b;
+  if (!Number.isFinite(rawArea) || rawArea <= 0 || !Number.isFinite(a+b+c)) throw new Error("Area or perimeter outside the supported numeric range.");
+  const area = cleanFloat(rawArea, 8);
   const perimeter = cleanFloat(a + b + c, 8);
   const isIsosceles = Math.abs(alphaDeg - 45) < 1e-4;
 
@@ -365,7 +368,7 @@ export function calculateRightTriangleArea(input: RightTriangleInput): RightTria
   }
 
   // Geometric metrics
-  const altitudeHypotenuse = cleanFloat((a * b) / c, 8);
+  const altitudeHypotenuse = cleanFloat((a / c) * b, 8);
   const inradius = cleanFloat((a + b - c) / 2, 8);
   const circumradius = cleanFloat(c / 2, 8);
 
@@ -383,6 +386,7 @@ export function calculateRightTriangleArea(input: RightTriangleInput): RightTria
     yd: cleanFloat(areaInSquareMeters / (LENGTH_TO_METERS.yd * LENGTH_TO_METERS.yd), 4),
   };
 
+  if (!Object.values(areaConversions).every(Number.isFinite)) throw new Error("Area conversion outside the supported numeric range.");
   return {
     mode,
     unit,

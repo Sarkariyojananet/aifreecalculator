@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Random Number Generator – Generate Random Numbers Instantly"
-  description="Free random number generator (RNG). Generate single or multiple random numbers, unique numbers with no repeats, spin an interactive random wheel, or pick from custom lists."
+  title="Random Number Generator – Single or Unique List"
+  description="Generate random integers or decimals, choose unique numbers, use a random wheel or pick from a custom list."
   category="Math"
   calculatorName="Random Number Generator"
   slug="random-number-generator-calculator"
@@ -192,7 +192,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             </div>
             <div>
               <label for="nr-count" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Quantity of Unique Numbers</label>
-              <input type="number" id="nr-count" value="5" min="1" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+              <input type="number" id="nr-count" value="5" min="1" max="500" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
             </div>
           </div>
 
@@ -385,6 +385,7 @@ Team D</textarea>
 
   <!-- EDUCATIONAL SEO ARTICLE SLOT (Styled matching age.astro) -->
   <Fragment slot="content">
+<section class="space-y-2"><h2 class="text-xl font-bold">When to choose unique numbers</h2><p>To draw five distinct numbers from 1–50, enter 1, 50 and 5 in the no-repeats mode. To generate a list allowing repeated values, use multiple numbers and enable repeats. This tool supports up to 500 results per list and safe whole-number bounds; decimal mode chooses values on the requested precision grid. It uses browser cryptographic randomness when available, otherwise ordinary browser randomness. Do not use it for passwords, cryptographic keys or guaranteed fair regulated drawings.</p></section>
     <section class="rng-content">
       <h2>Random Number Generator – Generate Random Numbers Instantly</h2>
       <p>
@@ -600,29 +601,47 @@ Team D</textarea>
 <script is:inline>
   // Cryptographically secure integer generator helper
   function getSecureInt(min, max) {
-    const low = Math.min(min, max);
-    const high = Math.max(min, max);
-    const range = high - low + 1;
-    if (range <= 0) return low;
-
+    if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max ||
+        !Number.isSafeInteger(max - min + 1)) throw new Error('Enter safe integer bounds with a supported range.');
+    const range = max - min + 1;
+    if (range === 1) return min;
     if (window.crypto && window.crypto.getRandomValues) {
-      const maxUint32 = 0xffffffff;
-      const limit = maxUint32 - (maxUint32 % range);
-      const buffer = new Uint32Array(1);
+      const space = 2 ** 53;
+      const limit = space - space % range;
+      const buffer = new Uint32Array(2);
+      let draw;
       do {
         window.crypto.getRandomValues(buffer);
-      } while (buffer[0] >= limit);
-      return low + (buffer[0] % range);
+        draw = (buffer[0] & 0x1fffff) * 2 ** 32 + buffer[1];
+      } while (draw >= limit);
+      return min + draw % range;
     }
-    return Math.floor(Math.random() * range) + low;
+    return min + Math.floor(Math.random() * range);
   }
 
   function getSecureDecimal(min, max, places) {
-    const low = Math.min(min, max);
-    const high = Math.max(min, max);
-    const factor = Math.pow(10, places);
-    const intVal = getSecureInt(0, Math.round((high - low) * factor));
-    return (low + intVal / factor).toFixed(places);
+    if (![min,max].every(Number.isFinite) || min > max || !Number.isInteger(places) || places < 0 || places > 6) throw new Error('Enter a supported decimal range.');
+    const factor = 10 ** places;
+    const lo = Math.ceil(min * factor), hi = Math.floor(max * factor);
+    if (lo > hi) throw new Error('No value at the selected decimal precision exists inside this range.');
+    return (getSecureInt(lo, hi) / factor).toFixed(places);
+  }
+
+  function generateRandomList(min, max, count, unique) {
+    if (!Number.isInteger(count) || count < 1 || count > 500) throw new Error('Choose 1 to 500 results.');
+    if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) throw new Error('Enter valid whole-number bounds.');
+    const range = max - min + 1;
+    if (!Number.isSafeInteger(range) || (unique && count > range)) throw new Error('Requested range or unique count is not supported.');
+    if (!unique) return Array.from({length:count},()=>getSecureInt(min,max));
+    // Partial Fisher-Yates with sparse swaps: runs exactly count iterations.
+    const swaps = new Map(), result = [];
+    for(let i=0;i<count;i++){
+      const pick = getSecureInt(i,range-1);
+      const value = swaps.get(pick) ?? pick;
+      swaps.set(pick, swaps.get(i) ?? i);
+      result.push(min+value);
+    }
+    return result;
   }
 
   // History state
@@ -708,8 +727,9 @@ Team D</textarea>
 
   function generateSingle() {
     errSingle.classList.add('hidden');
-    const min = parseFloat(singleMin.value);
-    const max = parseFloat(singleMax.value);
+    resSingleCard.classList.add('hidden');
+    const min = Number(singleMin.value || NaN);
+    const max = Number(singleMax.value || NaN);
 
     if (isNaN(min) || isNaN(max)) {
       errSingle.textContent = 'Please enter valid minimum and maximum numbers.';
@@ -723,12 +743,10 @@ Team D</textarea>
     }
 
     let resultVal;
-    if (singleType.value === 'integer') {
-      resultVal = getSecureInt(min, max);
-    } else {
-      const places = parseInt(singleType.value.replace('decimal_', '')) || 2;
-      resultVal = getSecureDecimal(min, max, places);
-    }
+    try {
+      if (singleType.value === 'integer') resultVal = getSecureInt(min,max);
+      else resultVal = getSecureDecimal(min,max,parseInt(singleType.value.replace('decimal_', '')) || 2);
+    } catch(error) { errSingle.textContent=error.message;errSingle.classList.remove('hidden');return; }
 
     resSingleVal.textContent = resultVal;
     resSingleCard.classList.remove('hidden');
@@ -771,9 +789,10 @@ Team D</textarea>
 
   function generateMulti() {
     errMulti.classList.add('hidden');
-    const min = parseInt(multiMin.value);
-    const max = parseInt(multiMax.value);
-    const count = parseInt(multiCount.value);
+    resMultiCard.classList.add('hidden');
+    const min = Number(multiMin.value || NaN);
+    const max = Number(multiMax.value || NaN);
+    const count = Number(multiCount.value || NaN);
     const allowDup = multiRepeats.value === 'yes';
 
     if (isNaN(min) || isNaN(max) || isNaN(count) || count <= 0) {
@@ -794,18 +813,8 @@ Team D</textarea>
       return;
     }
 
-    const results = [];
-    const seen = new Set();
-    let attempts = 0;
-
-    while (results.length < count && attempts < 200000) {
-      attempts++;
-      const val = getSecureInt(min, max);
-      if (allowDup || !seen.has(val)) {
-        seen.add(val);
-        results.push(val);
-      }
-    }
+    let results;
+    try { results=generateRandomList(min,max,count,!allowDup); } catch(error) {errMulti.textContent=error.message;errMulti.classList.remove('hidden');return;}
 
     currentMultiResults = results;
     resMultiGrid.innerHTML = results
@@ -858,9 +867,10 @@ Team D</textarea>
 
   function generateNoRepeats() {
     errNr.classList.add('hidden');
-    const min = parseInt(nrMin.value);
-    const max = parseInt(nrMax.value);
-    const count = parseInt(nrCount.value);
+    resNrCard.classList.add('hidden');
+    const min = Number(nrMin.value || NaN);
+    const max = Number(nrMax.value || NaN);
+    const count = Number(nrCount.value || NaN);
 
     if (isNaN(min) || isNaN(max) || isNaN(count) || count <= 0) {
       errNr.textContent = 'Please enter valid numeric values.';
@@ -880,18 +890,8 @@ Team D</textarea>
       return;
     }
 
-    const results = [];
-    const seen = new Set();
-    let attempts = 0;
-
-    while (results.length < count && attempts < 200000) {
-      attempts++;
-      const val = getSecureInt(min, max);
-      if (!seen.has(val)) {
-        seen.add(val);
-        results.push(val);
-      }
-    }
+    let results;
+    try { results=generateRandomList(min,max,count,true); } catch(error) {errNr.textContent=error.message;errNr.classList.remove('hidden');return;}
 
     currentNrResults = results;
     resNrGrid.innerHTML = results

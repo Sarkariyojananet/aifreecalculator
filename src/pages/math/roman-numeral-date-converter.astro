@@ -31,8 +31,8 @@ const daysOfWeek = [
 ---
 
 <CalculatorLayout
-  title="Roman Numeral Date Converter – Convert Dates to Roman Numerals (Tattoos & Rings)"
-  description="Free Roman Numeral Date Converter: convert birthdays, wedding anniversaries, and calendar dates into Roman numerals in tattoo, jewelry, US, and EU formats."
+  title="Roman Numeral Date Converter – Calendar Dates"
+  description="Convert valid calendar dates to Roman numerals or decode Roman dates in day-month-year, month-day-year or year-month-day order."
   category="Math"
   calculatorName="Roman Numeral Date Converter"
   slug="roman-numeral-date-converter"
@@ -92,7 +92,7 @@ const daysOfWeek = [
 
         <div class="flex flex-wrap items-center gap-2 text-[11px]">
           <div class="flex items-center gap-1">
-            <span class="text-slate-500">Order:</span>
+            <span class="text-slate-500">Date order:</span>
             <select id="date-order" class="rounded-md border border-slate-300 bg-white px-1.5 py-0.5 font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:scheme-dark cursor-pointer">
               <option value="MDY" class="bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100" selected>MM·DD·YYYY (US)</option>
               <option value="DMY" class="bg-white text-slate-800 dark:bg-slate-900 dark:text-slate-100">DD·MM·YYYY (UK/World)</option>
@@ -169,7 +169,7 @@ const daysOfWeek = [
       <!-- PANEL 2: REVERSE ROMAN TEXT INPUT (Hidden by default) -->
       <div id="panel-text-mode" class="hidden space-y-1.5">
         <label for="inp-roman-date-str" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-          Enter Roman Date String (e.g. X · XVIII · MMXXVI or 18/10/2026):
+          Enter a Roman or Arabic date. Select the input order above (e.g. XVIII / X / MMXXVI with DD·MM·YYYY):
         </label>
         <input
           type="text"
@@ -370,10 +370,10 @@ const daysOfWeek = [
           How to Convert Dates to Roman Numerals (and Vice Versa)
         </h2>
         <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          A Roman numeral is a system for expressing numbers that originated in the Roman Empire. Roman numerals were widely used across Europe long after the fall of the empire, remaining the primary numerical notation until Arabic numerals began replacing them around the 14th century. Today, Hindu-Arabic numerals are used globally for standard mathematics, while Roman numerals continue to be used for formal, decorative, and commemorative purposes—such as on clock faces, book chapter headings, monarch regnal numbers, and major recurring sporting events like the Olympics and the Super Bowl.
+          Choose Calendar → Roman, enter the date and select the date order. For 4 March 2025, day-month-year gives IV · III · MMXXV; month-day-year gives III · IV · MMXXV. The order is an essential part of the result.
         </p>
         <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Converting meaningful calendar dates—such as birthdays, wedding anniversaries, graduation years, and memorial dates—into Roman numerals is especially popular in typography, jewelry engraving (like wedding ring bands), and body art (tattoos).
+          To decode a date, switch to Roman → Calendar and select the order of the input first. Mixed Roman and Arabic components are accepted. For a permanent inscription, independently verify the date. The converter checks real Gregorian month lengths and leap years for years 1–3999; for example, 29 February 2026 is rejected.
         </p>
       </div>
 
@@ -444,7 +444,7 @@ const daysOfWeek = [
               <div>• <strong>Month First:</strong> <span class="font-bold text-amber-700 dark:text-amber-400">III / 4 / 2025</span></div>
               <div>• <strong>Day First:</strong> <span class="font-bold text-amber-700 dark:text-amber-400">4 / III / 2025</span></div>
             </div>
-            <p class="text-[11px] text-slate-500">Note: When using this mixed style, placing the year first is rarely used in practice.</p>
+            <p class="text-[11px] text-slate-500">Select the actual order before decoding; do not infer the order from an ambiguous date.</p>
           </div>
         </div>
       </div>
@@ -568,20 +568,34 @@ const daysOfWeek = [
 
     function romanToArabic(roman: string): number | null {
       const clean = roman.toUpperCase().trim();
-      if (!clean || !/^[IVXLCDM]+$/.test(clean)) return null;
-      let total = 0;
-      let prev = 0;
+      if (!clean) return null;
+      if (/^[0-9]+$/.test(clean)) {
+        const numeric = Number(clean);
+        return Number.isInteger(numeric) && numeric >= 1 && numeric <= 3999 ? numeric : null;
+      }
+      if (!/^[IVXLCDM]+$/.test(clean)) return null;
+      let total = 0, prev = 0;
       for (let i = clean.length - 1; i >= 0; i--) {
         const val = CHAR_MAP[clean[i]];
-        if (!val) return null;
-        if (val < prev) {
-          total -= val;
-        } else {
-          total += val;
-          prev = val;
-        }
+        if (val < prev) total -= val;
+        else { total += val; prev = val; }
       }
-      return total;
+      return total >= 1 && total <= 3999 && toRoman(total) === clean ? total : null;
+    }
+
+    function validCalendarDate(year: number, month: number, day: number): boolean {
+      if (![year, month, day].every(Number.isInteger) || year < 1 || year > 3999 || month < 1 || month > 12 || day < 1) return false;
+      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+      const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      return day <= days[month - 1];
+    }
+
+    function decodeDate(tokens: string[], order: string) {
+      if (tokens.length !== 3) return null;
+      const [a, b, c] = tokens.map(romanToArabic);
+      if (a === null || b === null || c === null) return null;
+      const [year,month,day] = order === 'YMD' ? [a,b,c] : order === 'DMY' ? [c,b,a] : [c,a,b];
+      return validCalendarDate(year,month,day) ? {year,month,day} : null;
     }
 
     function init() {
@@ -621,8 +635,11 @@ const daysOfWeek = [
         }
       }
 
-      tabDate?.addEventListener('click', () => setMode('calendar'));
-      tabText?.addEventListener('click', () => setMode('reverse'));
+      tabDate?.addEventListener('click', () => {setMode('calendar');resSection?.classList.add('hidden');});
+      tabText?.addEventListener('click', () => {setMode('reverse');resSection?.classList.add('hidden');});
+      [selMonth, inpDay, inpYear, selOrder, selSep, inpRomanStr].forEach(el => {
+        el?.addEventListener('input', () => resSection?.classList.add('hidden'));
+      });
 
       // Presets
       document.querySelectorAll('.btn-preset-date').forEach((b) => {
@@ -648,9 +665,9 @@ const daysOfWeek = [
 
         if (currentMode === 'calendar') {
           if (!selMonth || !inpDay || !inpYear) return;
-          month = parseInt(selMonth.value, 10);
-          day = parseInt(inpDay.value, 10);
-          year = parseInt(inpYear.value, 10);
+          month = Number(selMonth.value);
+          day = Number(inpDay.value);
+          year = Number(inpYear.value);
 
           if (isNaN(day) || day < 1 || day > 31) {
             errBox.textContent = "Please enter a valid day of the month (1–31).";
@@ -681,36 +698,21 @@ const daysOfWeek = [
             resSection.classList.add('hidden');
             return;
           }
-          const p1 = romanToArabic(tokens[0]);
-          const p2 = romanToArabic(tokens[1]);
-          const p3 = romanToArabic(tokens[2]);
-
-          if (p1 === null || p2 === null || p3 === null) {
-            errBox.textContent = "One or more date tokens contain invalid Roman numeral characters.";
+          const decoded = decodeDate(tokens, selOrder?.value || 'MDY');
+          if (!decoded) {
+            errBox.textContent = 'Invalid calendar date or nonstandard numeral for the selected order. Check DD/MM/YYYY, MM/DD/YYYY or YYYY/MM/DD.';
             errBox.classList.remove('hidden');
             resSection.classList.add('hidden');
             return;
           }
+          ({year,month,day} = decoded);
+        }
 
-          // Heuristic: determine which is year
-          if (p3 > 31) {
-            year = p3;
-            if (p1 <= 12 && p2 <= 31) {
-              month = p1;
-              day = p2;
-            } else {
-              day = p1;
-              month = p2;
-            }
-          } else if (p1 > 31) {
-            year = p1;
-            month = p2;
-            day = p3;
-          } else {
-            month = p1;
-            day = p2;
-            year = p3;
-          }
+        if (!validCalendarDate(year, month, day)) {
+          errBox.textContent = 'Please enter a real calendar date; check month length and leap years (years 1–3999).';
+          errBox.classList.remove('hidden');
+          resSection.classList.add('hidden');
+          return;
         }
 
         errBox.classList.add('hidden');

@@ -2,8 +2,8 @@ import type { UnitConverterContent } from './types';
 
 export const enContent: UnitConverterContent = {
   meta: {
-    title: 'Unit Converter – Free Online Metric & Imperial Conversion Calculator',
-    description: 'Free online mega unit converter. Instantly convert length, weight, temperature, area, volume, speed, time, pressure, energy, power, data, and cooking units with accurate formulas.',
+    title: 'Unit Converter – Metric & Imperial Units',
+    description: 'Convert length, mass, temperature, area, volume, speed, time, pressure, energy and other metric or imperial units.',
     keywords: [
       'unit converter',
       'online unit converter',

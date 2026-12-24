@@ -191,28 +191,28 @@ export const LIVE_PAGE_METADATA: Record<string, PageMetaItem> = {
     "description": "Calculate exponential growth or decay over time. Solve for final quantity, initial quantity, growth/decay rate, or time periods with step solutions."
   },
   "category:general": {
-    "title": "General Calculators - Everyday Conversion & Math Tools",
-    "description": "Free daily calculation tools: Age calculator, BMI, Height and Weight converters, Time calculator, Date difference, and Percentage math."
+    "title": "General Calculators – Age, Time & Conversions",
+    "description": "Choose a calculator for age, time, unit conversion, height, weight, land area, electricity bills, fuel costs or tips."
   },
   "category:construction": {
-    "title": "Construction Calculators - Civil Engineering & BOQ Tools",
-    "description": "Civil engineering and construction tools: RCC slab steel, beam rebar BBS, column ties, concrete mix design, brickwork, and plastering."
+    "title": "Construction Calculators – Quantity Estimates",
+    "description": "Estimate concrete, masonry, plaster, steel, area and formwork quantities; verify results against approved drawings."
   },
   "category:finance": {
-    "title": "Finance Calculators - Loans, Tax, SIP & Investment Tools",
-    "description": "Smart financial planning tools: Loan EMI, SIP mutual fund returns, Indian income tax slabs, GST, in-hand salary, and retirement corpus."
+    "title": "Finance Calculators – Loans, Savings & Tax Estimates",
+    "description": "Estimate loan payments, interest, contributions, savings growth and taxes from selected assumptions."
   },
   "category:health": {
-    "title": "Health Calculators - Body Fat, BMI, Calorie & BMR Tools",
-    "description": "Scientifically verified health and fitness tools: Daily calorie TDEE, BMR metabolic rate, Body Fat percentage, and BMI healthy weight range."
+    "title": "Health Calculators – Measurement & Estimates",
+    "description": "Explore BMI, energy, body composition, due date and sleep calculations. These are estimates, not medical assessments."
   },
   "category:math": {
-    "title": "Online Math Calculators – Academic, Scientific & Statistics Tools",
-    "description": "Accurate online math calculators for academic and scientific calculations: GPA, fractions, percentages, standard deviation, and advanced mathematics."
+    "title": "Math Calculators – Fractions, Percentages & Geometry",
+    "description": "Choose calculators for fractions, ratios, percentages, geometry, exponential functions, GPA and scientific arithmetic."
   },
   "category:free-online-tools": {
-    "title": "Free Online Tools - Image, PDF, Text & Developer Utilities",
-    "description": "Fast, private, and free browser-based online tools: Image compressor, image resizer, JPG/PNG converter, QR code generator, word counter, JSON formatter, and PDF merge."
+    "title": "Free Online Tools – Images, Text & Utilities",
+    "description": "Resize or compress images, convert file formats, validate JSON, count text, and create random passwords or static QR codes."
   },
   "image-compressor": {
     "title": "Image Compressor - Compress Images Online Free",
@@ -323,8 +323,8 @@ export const LIVE_PAGE_METADATA: Record<string, PageMetaItem> = {
     "description": "Extract dominant color palettes and HEX/RGB codes from any image automatically. Free client-side color palette generator."
   },
   "category:image-tools": {
-    "title": "Free Online Image Tools - Compress, Resize, Crop & Convert Images",
-    "description": "Free online image tools for compressing, resizing, cropping, converting, editing, and generating images directly in your browser with 100% privacy."
+    "title": "Image Tools – Crop, Rotate & Convert",
+    "description": "Crop, rotate, recolor and convert image files, extract colors and compare results before export."
   },
   "core:image-tools": {
     "title": "Free Online Image Tools - Compress, Resize, Crop & Convert Images",
@@ -335,44 +335,44 @@ export const LIVE_PAGE_METADATA: Record<string, PageMetaItem> = {
     "description": "Calculate the area of a right triangle from two legs, leg and hypotenuse, or side and acute angle with step-by-step mathematical formulas and conversions."
   },
   "core:home": {
-    "title": "Free Online Calculators - Finance, Health, Construction & Math",
-    "description": "Use 129+ free online tools and calculators for loan EMI, SIP returns, Indian income tax, RCC construction steel, BMI, timetables, and productivity."
+    "title": "Free Online Calculators & Practical Tools",
+    "description": "Find a calculator for math, finance, construction, health, everyday measurements or file tasks. Review assumptions and results before relying on them."
   },
   "core:about": {
-    "title": "About Us - AI Free Calculator Mission & Methodology",
-    "description": "Learn about AI Free Calculator, our mission to deliver fast, private, browser-based calculation engines and verified mathematical formulas."
+    "title": "About AI Free Calculator",
+    "description": "Learn who maintains the site, what the tools do, and how to interpret estimates."
   },
   "core:contact": {
-    "title": "Contact Us - AI Free Calculator Support & Feedback",
-    "description": "Contact the AI Free Calculator team for calculation questions, tool suggestions, feedback, bug reports, and technical support assistance."
+    "title": "Contact AI Free Calculator",
+    "description": "Report a formula or tool error, suggest an improvement, or ask about an existing page."
   },
   "core:privacy-policy": {
-    "title": "Privacy Policy - AI Free Calculator Data Protection",
-    "description": "Read our Privacy Policy to understand how we protect visitor privacy with client-side processing, zero server data storage, and cookie safety."
+    "title": "Privacy Policy",
+    "description": "Learn about browser processing, hosting, analytics, advertising, local storage and contact information."
   },
   "core:terms": {
-    "title": "Terms of Service - AI Free Calculator Conditions of Use",
-    "description": "Read the Terms of Service for AI Free Calculator covering usage guidelines, tool accuracy disclaimers, and intellectual property terms."
+    "title": "Terms of Use",
+    "description": "Review conditions for using the website and the limitations of its calculation tools."
   },
   "core:disclaimer": {
-    "title": "Disclaimer - AI Free Calculator Accuracy & Estimates",
-    "description": "Review estimation disclaimers for civil construction BOQs, financial projections, income tax computations, and health biometric indicators."
+    "title": "Calculator Disclaimer",
+    "description": "Understand the limitations of estimates and why professional checks may be needed."
   },
   "core:all-calculators": {
-    "title": "All Tools Directory (129+ Free Online Tools) - AI Free Calculator",
-    "description": "Browse the complete directory of 129+ free online tools and calculators for finance, construction, health, timetables, PDF, code, and daily tasks."
+    "title": "All Calculators & Utility Tools",
+    "description": "Browse tools by topic and choose the one that fits your task."
   },
   "category:pdf-tools": {
-    "title": "Free Online PDF Tools - Merge, Split, Compress & Convert PDF",
-    "description": "Free online PDF tools to merge, split, compress, and convert PDF documents directly in your browser with 100% privacy and zero uploads."
+    "title": "PDF Tools – Merge, Split & Convert",
+    "description": "Choose a PDF tool for combining pages, extracting ranges, reducing file size or converting images and text."
   },
   "category:time-table-tools": {
-    "title": "Free Timetable Makers & Schedule Generators | Weekly & Daily Planners",
-    "description": "Free online timetable makers and schedule generators. Create, customize, and print school, college, study, workout, work, and daily routine schedules."
+    "title": "Timetable Makers – Weekly, Daily & Monthly",
+    "description": "Choose a daily or weekly timetable, study plan, meal planner, exercise plan, shift roster or date-based monthly calendar."
   },
   "category:compiler-tools": {
-    "title": "Online Compilers & Code Editors - Python, JS, C++, Java",
-    "description": "Free online compilers and code editors. Write, compile, and run Python, JavaScript, HTML, C++, Java, C#, PHP, and SQL code directly in your browser."
+    "title": "Code Editors & SQL Tools",
+    "description": "Edit source code, preview HTML/CSS and practice SQLite queries. General-purpose code execution is temporarily unavailable."
   },
   "python-compiler": {
     "title": "Online Python Compiler - Run Python 3 in Browser Free",

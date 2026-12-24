@@ -57,10 +57,9 @@ export interface ExponentialGrowthResult {
 }
 
 function cleanFloat(val: number): number {
-  if (Math.abs(val - Math.round(val)) < 1e-9) {
-    return Math.round(val);
-  }
-  return Number(val.toFixed(8));
+  if (!Number.isFinite(val)) return val;
+  const rounded = Number(val.toFixed(8));
+  return rounded === 0 && val !== 0 ? val : rounded;
 }
 
 /**
@@ -68,6 +67,7 @@ function cleanFloat(val: number): number {
  */
 export function formatNum(val: number, maxDecimals: number = 4): string {
   if (isNaN(val) || !isFinite(val)) return 'Invalid';
+  if (val !== 0 && Math.abs(val) < 10 ** -maxDecimals) return val.toExponential(4);
   const cleaned = cleanFloat(val);
   if (Number.isInteger(cleaned)) return cleaned.toLocaleString('en-US');
   const rounded = Number(cleaned.toFixed(maxDecimals));
@@ -85,7 +85,7 @@ export function calculateExponentialGrowth(input: ExponentialGrowthInput): Expon
     const str = String(val).trim();
     if (str === '') return undefined;
     const num = Number(str);
-    return isNaN(num) ? undefined : num;
+    return Number.isFinite(num) ? num : undefined;
   };
 
   const x0 = parseOrUndefined(input.initialQuantity);
@@ -238,6 +238,7 @@ export function calculateExponentialGrowth(input: ExponentialGrowthInput): Expon
       throw new Error('Invalid solveFor mode.');
   }
 
+  if (![solvedX0, solvedR, solvedT, solvedXt].every(Number.isFinite)) throw new Error("Result outside the supported numerical range.");
   const growthFactor = 1 + solvedR / 100;
   const continuousRateK = growthFactor > 0 ? Math.log(growthFactor) : 0;
   const isGrowth = solvedR > 1e-7;
@@ -288,6 +289,7 @@ export function calculateExponentialGrowth(input: ExponentialGrowthInput): Expon
 
   for (let currentP = startT; currentP <= endT && count < maxTableRows; currentP += stepSize) {
     const qty = solvedX0 * Math.pow(growthFactor, currentP);
+    if (!Number.isFinite(qty)) continue;
     let changeFromPrev = 0;
     let pctFromPrev = 0;
 

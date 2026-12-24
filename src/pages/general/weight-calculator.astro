@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Weight Converter Calculator - Convert KG, LBS, Grams & Freight Mass"
-  description="Free online weight converter calculator. Accurately convert weight and mass between kilograms, pounds, grams, ounces, stones, tonnes, and check industrial shipping weights."
+  title="Weight Converter – KG, LB, Grams & Ounces"
+  description="Convert mass between kilograms, pounds, grams, ounces, stones and tonnes. Includes troy ounces and a mass conversion table."
   category="General"
   calculatorName="Weight Converter Calculator"
   slug="weight-calculator"
@@ -425,7 +425,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         When converting <strong>kg to lbs</strong>, the formula multiplies your kilograms by 2.20462262:
       </p>
       <div class="my-4 rounded-2xl border border-slate-200 bg-slate-100/80 p-4 font-mono text-sm dark:border-slate-800 dark:bg-slate-900">
-        <div class="font-bold text-blue-600 dark:text-blue-400">Exact Conversion Equations:</div>
+        <div class="font-bold text-blue-600 dark:text-blue-400">Conversion equations (rounded pound multiplier):</div>
         <div class="mt-1">Pounds (lbs) = Kilograms (kg) × 2.20462262</div>
         <div class="mt-1">Kilograms (kg) = Pounds (lbs) × 0.45359237</div>
       </div>
@@ -515,25 +515,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         <li>1 Standard Avoirdupois Ounce (oz) equals 28.349523125 grams.</li>
       </ul>
       <p>
-        A Troy ounce contains approximately 9.7 percent more metal than an everyday ounce. If you weigh an ingot on a household postal scale showing 1.00 oz, you possess only 0.9115 Troy ounces of precious bullion. In Indian and South Asian gold bazaars, jewelers also quote prices in Tolas, where 1 standard metric Tola equals exactly 11.6638 grams (3/8 of a Troy ounce).
+        A Troy ounce contains approximately 9.7 percent more metal than an everyday ounce. If you weigh an ingot on a household postal scale showing 1.00 oz, you possess only 0.9115 Troy ounces of precious bullion. In Indian and South Asian gold bazaars, jewelers also quote prices in Tolas, where 1 tola is approximately 11.6638 grams (3/8 of a Troy ounce).
       </p>
 
-      <h3>Automotive and Freight Converter Weights: Torque and Catalytic Converters</h3>
-      <p>
-        Mechanics, scrap metal recyclers, and shipping departments frequently search for <strong>converter weight</strong> figures when calculating freight parcel charges or evaluating scrap component salvage values. In the automotive industry, the term converter refers to two entirely different heavy assemblies:
-      </p>
-      
-      <ol class="my-3 space-y-2 list-decimal pl-5">
-        <li>
-          <strong>Torque Converters:</strong> A fluid coupling device positioned between an automatic transmission and an internal combustion engine. Because a torque converter houses a heavy steel impeller, turbine, stator, and lockup clutch, its bare dry weight typically ranges between 25 and 45 pounds (11.3 to 20.4 kg). However, residual automatic transmission fluid (ATF) trapped inside internal chambers adds substantial weight. A drained unit that still holds fluid in its vanes can weigh 3 to 6 pounds more than its dry specification, raising shipping costs if you package it for core return.
-        </li>
-        <li>
-          <strong>4L60E Torque Converters:</strong> Found in millions of General Motors trucks, SUVs, and rear-wheel-drive sedans, a stock GM 4L60E 300 mm torque converter weighs approximately 31 to 33 pounds (14 to 15 kg) when empty and dry. When filled with transmission fluid during active operation, total weight climbs to between 38 and 42 pounds (17.2 to 19 kg). Aftermarket high-stall performance converters for the 4L60E often drop in diameter to 245 mm or 258 mm, lowering dry weight to around 22 to 26 pounds.
-        </li>
-        <li>
-          <strong>Catalytic Converters:</strong> An emissions control device installed in the exhaust system that converts harmful exhaust gases into less noxious compounds through catalytic precious metals (platinum, palladium, and rhodium). A standard passenger vehicle catalytic converter weighs between 8 and 20 pounds (3.6 to 9 kg). Heavy-duty commercial trucks and diesel particulate filter (DPF) units can weigh anywhere from 25 to 50 pounds (11.3 to 22.7 kg) due to thick stainless steel heat shielding and dense ceramic monolith honeycomb bricks.
-        </li>
-      </ol>
+      <h3>Calculate shipping mass using your actual measurements</h3>
+      <p>Weigh the complete package, including packaging. For example, a 4.5 kg item in a 0.5 kg box has a gross mass of 5 kg, or approximately 11.02 lb. If a carrier also uses volumetric weight, compare its own dimensional formula separately. The mass converter does not know the weight of an individual vehicle part or parcel.</p>
 
       <h3>Pairing Body Weight with Stature for Health Benchmarks</h3>
       <p>
@@ -1619,12 +1605,14 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     }
 
     const val = parseFloat(rawValStr);
-    if (isNaN(val)) {
+    if (!Number.isFinite(val)) {
+      resetReadouts();
       showWeightError('Please enter a valid numeric value.');
       return;
     }
 
     if (val < 0) {
+      resetReadouts();
       showWeightError('Weight cannot be negative. Please enter a positive value.');
       return;
     }
@@ -1634,6 +1622,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     const fromUnit = selectFromUnit.value;
     const fromFactor = TO_KG[fromUnit] || 1;
     const baseKg = val * fromFactor;
+    if (!Number.isFinite(baseKg) || !Object.values(TO_KG).every(factor => Number.isFinite(baseKg / factor))) {
+      resetReadouts();
+      showWeightError("Weight is outside the supported numeric range.");
+      return;
+    }
     const primaryTarget = resolveTarget(fromUnit, selectToUnit.value);
 
     // Live rate for one source unit
@@ -1824,7 +1817,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     }
 
     const val = parseFloat(rawValStr);
-    if (isNaN(val) || val < 0) {
+    if (!Number.isFinite(val) || val < 0) {
       if (goldError) {
         goldError.textContent = 'Please enter a valid positive weight.';
         goldError.classList.remove('hidden');
@@ -1849,6 +1842,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     const kg = grams / 1000;
     const mg = grams * 1000;
     const tola = grams / 11.6638038;
+    if (![grams, troyOz, kg, mg, tola].every(Number.isFinite)) {
+      if (goldError) { goldError.textContent = "Weight is outside the supported numeric range."; goldError.classList.remove("hidden"); }
+      goldResultsBox?.classList.add("hidden");
+      return;
+    }
 
     if (goldResTroy) goldResTroy.textContent = `${formatNum(troyOz, 4)} oz t`;
     if (goldResGrams) goldResGrams.textContent = `${formatNum(grams, 3)} g`;

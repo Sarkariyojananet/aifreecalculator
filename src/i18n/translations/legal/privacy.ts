@@ -6,10 +6,10 @@ export const PRIVACY_POLICY_TRANSLATIONS: Record<Locale, StaticPageTranslation> 
     locale: 'en',
     status: 'translated',
     name: 'Privacy Policy',
-    metaTitle: 'Privacy Policy | AI Free Calculator',
-    metaDescription: 'Privacy Policy for AI Free Calculator: Zero calculation storage. Client-side processing, Google AdSense cookies, analytics disclosure, and GDPR/CCPA rights.',
-    h1: 'Privacy Policy',
-    intro: 'Your privacy is our highest priority. We do not collect, store, or transmit your individual numerical calculations. Understand how our client-side tools protect you and how our advertising partners operate.',
+    metaTitle: "Privacy Policy",
+    metaDescription: "Learn about browser processing, hosting, analytics, advertising, local storage and contact information.",
+    h1: "Privacy Policy",
+    intro: "Most calculations and file operations run locally. Site hosting, analytics and advertising may process browsing data, and submitted contact name, email and message may be stored and delivered by email.",
     sections: [
       {
         title: '1. Introduction & Overview',
@@ -79,10 +79,10 @@ If you have questions, feedback, or inquiries regarding our privacy standards, p
     locale: 'hi',
     status: 'translated',
     name: 'गोपनीयता नीति',
-    metaTitle: 'गोपनीयता नीति | AI Free Calculator',
-    metaDescription: 'AI Free Calculator गोपनीयता नीति: शून्य डेटा संग्रह, क्लाइंट-साइड गणना, गूगल ऐडसेंस कुकीज़, एनालिटिक्स प्रकटीकरण और उपयोगकर्ता अधिकार।',
-    h1: 'गोपनीयता नीति (Privacy Policy)',
-    intro: 'आपकी गोपनीयता हमारे लिए सर्वोपरि है। हम आपके द्वारा दर्ज की गई किसी भी संख्या या गणना डेटा को एकत्रित या संग्रहीत नहीं करते। समझें कि हमारे क्लाइंट-साइड टूल्स आपकी सुरक्षा कैसे करते हैं और विज्ञापन भागीदार कैसे काम करते हैं।',
+    metaTitle: "गोपनीयता नीति",
+    metaDescription: "ब्राउज़र प्रोसेसिंग, होस्टिंग, विज्ञापन, एनालिटिक्स और संपर्क डेटा समझें।",
+    h1: "गोपनीयता नीति",
+    intro: "अधिकतर गणना स्थानीय ब्राउज़र में होती हैं। होस्टिंग, एनालिटिक्स और विज्ञापन ब्राउज़िंग डेटा ले सकते हैं; संपर्क का नाम, ईमेल और संदेश स्टोर या ईमेल किए जा सकते हैं।",
     sections: [
       {
         title: '1. परिचय एवं सामान्य विवरण',
@@ -151,10 +151,10 @@ If you have questions, feedback, or inquiries regarding our privacy standards, p
     locale: 'es',
     status: 'translated',
     name: 'Política de privacidad',
-    metaTitle: 'Política de Privacidad | AI Free Calculator',
-    metaDescription: 'Política de Privacidad de AI Free Calculator: Sin almacenamiento de cálculos. Procesamiento en el navegador, cookies de Google AdSense y derechos RGPD.',
-    h1: 'Política de Privacidad',
-    intro: 'Su privacidad es nuestra máxima prioridad. No recopilamos, almacenamos ni transmitimos los cálculos que realiza en nuestras herramientas. Conozca cómo protegen sus datos nuestras herramientas en el navegador y cómo operan nuestros socios publicitarios.',
+    metaTitle: "Política de privacidad",
+    metaDescription: "Consulta procesamiento, alojamiento, anuncios, análisis y datos de contacto.",
+    h1: "Política de privacidad",
+    intro: "La mayoría de cálculos y archivos se procesan localmente. Alojamiento, anuncios y análisis pueden procesar datos de navegación; nombre, correo y mensaje de contacto pueden almacenarse y enviarse.",
     sections: [
       {
         title: '1. Introducción y Ámbito de Aplicación',
@@ -223,10 +223,10 @@ Para consultas o aclaraciones sobre nuestra política de privacidad, contácteno
     locale: 'ja',
     status: 'translated',
     name: 'プライバシーポリシー',
-    metaTitle: 'プライバシーポリシー | AI Free Calculator',
-    metaDescription: 'AI Free Calculatorのプライバシーポリシー：計算数値のサーバー保存なし。ブラウザ完結処理、Google AdSenseクッキー、アクセス解析およびデータ保護方針。',
-    h1: 'プライバシーポリシー (Privacy Policy)',
-    intro: 'お客様のプライバシーは当サイトの最優先事項です。入力された数値や計算データが外部サーバーに送信・保管されることはありません。完全ブラウザ完結型の安全設計と広告配信の仕組みについてご確認ください。',
+    metaTitle: "プライバシーポリシー",
+    metaDescription: "ブラウザ処理、ホスティング、広告、分析、お問い合わせについて説明します。",
+    h1: "プライバシーポリシー",
+    intro: "多くの計算とファイル処理はローカルで行います。ホスティング、広告、分析は閲覧データを処理する場合があり、問い合わせ情報は保存・メール送信されることがあります。",
     sections: [
       {
         title: '1. 基本方針と概要',
@@ -296,10 +296,10 @@ support@aifreecalculator.com`
     locale: 'fr',
     status: 'translated',
     name: 'Politique de confidentialité',
-    metaTitle: 'Politique de Confidentialité | AI Free Calculator',
-    metaDescription: 'Politique de confidentialité de AI Free Calculator : Aucun stockage de calculs, traitement local dans le navigateur, cookies Google AdSense et droits RGPD.',
-    h1: 'Politique de Confidentialité',
-    intro: 'Le respect de votre vie privée est notre priorité absolue. Nous ne collectons, ne stockons et ne transmettons aucun chiffre saisi dans nos outils. Découvrez comment notre architecture locale protège vos données et comment nos partenaires publicitaires opèrent.',
+    metaTitle: "Politique de confidentialité",
+    metaDescription: "Informations sur le navigateur, l’hébergement, la publicité, les analyses et les contacts.",
+    h1: "Politique de confidentialité",
+    intro: "La plupart des calculs et fichiers sont traités localement. L’hébergement, la publicité et les analyses peuvent traiter des données de navigation ; les coordonnées soumises peuvent être conservées et envoyées.",
     sections: [
       {
         title: '1. Introduction et Champ d’Application',
@@ -368,10 +368,10 @@ Pour toute question ou remarque concernant vos données personnelles, veuillez n
     locale: 'de',
     status: 'translated',
     name: 'Datenschutzerklärung',
-    metaTitle: 'Datenschutzerklärung | AI Free Calculator',
-    metaDescription: 'Datenschutzerklärung von AI Free Calculator: Keine Speicherung von Rechenwerten. Clientseitige Verarbeitung, Google AdSense Cookies und DSGVO-Rechte.',
-    h1: 'Datenschutzerklärung',
-    intro: 'Der Schutz Ihrer personenbezogenen Daten hat für uns höchste Priorität. Wir erfassen, speichern und übermitteln keine Ihrer eingegebenen Berechnungswerte. Erfahren Sie hier, wie unsere browserbasierten Werkzeuge Ihre Daten schützen und wie Werbepartner arbeiten.',
+    metaTitle: "Datenschutzerklärung",
+    metaDescription: "Informationen zu Browser-Verarbeitung, Hosting, Anzeigen, Analyse und Kontaktdaten.",
+    h1: "Datenschutzerklärung",
+    intro: "Die meisten Berechnungen und Dateien werden lokal verarbeitet. Hosting, Werbung und Analyse können Browserdaten verarbeiten; Kontaktdaten können gespeichert und per E-Mail zugestellt werden.",
     sections: [
       {
         title: '1. Allgemeine Hinweise und Überblick',
@@ -440,10 +440,10 @@ Für Fragen zum Datenschutz erreichen Sie uns über unser Kontaktformular oder p
     locale: 'pt',
     status: 'translated',
     name: 'Política de privacidade',
-    metaTitle: 'Política de Privacidade | AI Free Calculator',
-    metaDescription: 'Política de Privacidade do AI Free Calculator: Zero armazenamento de cálculos. Processamento no navegador, cookies do Google AdSense e conformidade LGPD/GDPR.',
-    h1: 'Política de Privacidade',
-    intro: 'A sua privacidade é a nossa maior prioridade. Não coletamos, armazenamos ou transmitimos os valores numéricos inseridos em nossas ferramentas. Saiba como nosso processamento local protege suas informações.',
+    metaTitle: "Política de privacidade",
+    metaDescription: "Leia sobre processamento no navegador, hospedagem, publicidade, análise e contatos.",
+    h1: "Política de privacidade",
+    intro: "A maioria dos cálculos e arquivos é processada localmente. Hospedagem, anúncios e análise podem processar dados de navegação; contatos enviados podem ser armazenados e encaminhados.",
     sections: [
       {
         title: '1. Introdução e Visão Geral',
@@ -512,10 +512,10 @@ Dúvidas ou solicitações sobre privacidade podem ser enviadas pelo formulário
     locale: 'ko',
     status: 'translated',
     name: '개인정보 처리방침',
-    metaTitle: '개인정보 처리방침 | AI Free Calculator',
-    metaDescription: 'AI Free Calculator 개인정보 처리방침: 계산 수치 서버 미저장, 브라우저 로컬 연산, Google AdSense 쿠키 정책 및 이용자 권리 안내.',
-    h1: '개인정보 처리방침 (Privacy Policy)',
-    intro: '이용자의 개인정보 보호는 당사의 최우선 가치입니다. 입력하신 금융, 건강, 공학 계산 수치는 외부 서버로 전송되거나 보관되지 않습니다. 브라우저 기반 보안 구조와 광고 운영 방식을 확인하세요.',
+    metaTitle: "개인정보 보호정책",
+    metaDescription: "브라우저 처리, 호스팅, 광고, 분석 및 문의 정보에 대해 알아보세요.",
+    h1: "개인정보 보호정책",
+    intro: "대부분의 계산과 파일은 로컬에서 처리됩니다. 호스팅, 광고 및 분석은 방문 데이터를 처리할 수 있으며 제출한 문의 정보는 저장·이메일 전달될 수 있습니다.",
     sections: [
       {
         title: '1. 개요 및 기본 방침',
@@ -583,10 +583,10 @@ Dúvidas ou solicitações sobre privacidade podem ser enviadas pelo formulário
     locale: 'it',
     status: 'translated',
     name: 'Informativa sulla privacy',
-    metaTitle: 'Informativa sulla Privacy | AI Free Calculator',
-    metaDescription: 'Informativa sulla Privacy di AI Free Calculator: Nessuna archiviazione dei calcoli. Elaborazione locale nel browser, cookie Google AdSense e diritti GDPR.',
-    h1: 'Informativa sulla Privacy',
-    intro: 'La tua privacy è la nostra massima priorità. Non raccogliamo, salviamo né trasmettiamo i valori numerici inseriti nei moduli di calcolo. Scopri come l’architettura client-side protegge i tuoi dati e come operano i nostri partner pubblicitari.',
+    metaTitle: "Informativa sulla privacy",
+    metaDescription: "Consulta elaborazione nel browser, hosting, annunci, analisi e contatti.",
+    h1: "Informativa sulla privacy",
+    intro: "La maggior parte dei calcoli e dei file viene elaborata localmente. Hosting, pubblicità e analisi possono elaborare dati di navigazione; i contatti forniti possono essere memorizzati e inviati.",
     sections: [
       {
         title: '1. Introduzione e Principi Generali',

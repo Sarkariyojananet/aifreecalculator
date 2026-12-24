@@ -208,6 +208,8 @@ INSERT INTO orders VALUES
   runBtn.addEventListener('click', async function () {
     const sql = queryInput.value.trim();
     if (!sql) {
+      lastResultData = null;
+      if (rowCountEl) rowCountEl.textContent = '0 rows';
       tableResultContainer.innerHTML = '<div class="p-4 text-rose-600 text-sm">Please write an SQL query to execute.</div>';
       return;
     }
@@ -244,31 +246,21 @@ INSERT INTO orders VALUES
       statusBadge.textContent = 'Success';
       statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
 
-      let html = `<div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse"><thead><tr class="bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">`;
-      res.columns.forEach((col) => {
-        html += `<th class="p-2.5 font-semibold text-slate-700 dark:text-slate-200">${col}</th>`;
-      });
-      html += `</tr></thead><tbody class="divide-y divide-slate-200 dark:divide-slate-800">`;
-
-      res.values.forEach((row, idx) => {
-        const bg = idx % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50 dark:bg-slate-900/50';
-        html += `<tr class="${bg} hover:bg-blue-50/50 dark:hover:bg-slate-800/60">`;
-        row.forEach((val) => {
-          html += `<td class="p-2.5 font-mono text-slate-800 dark:text-slate-200">${val !== null ? val : '<span class="text-slate-400 italic">NULL</span>'}</td>`;
-        });
-        html += `</tr>`;
-      });
-
-      html += `</tbody></table></div>`;
-      tableResultContainer.innerHTML = html;
+      const wrapper = document.createElement('div'); wrapper.className = 'overflow-x-auto';
+      const table = document.createElement('table'); table.className = 'w-full text-left text-xs border-collapse';
+      const head = document.createElement('thead'), headRow = document.createElement('tr');
+      headRow.className = 'bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700';
+      res.columns.forEach(col => { const th = document.createElement('th'); th.className = 'p-2.5 font-semibold text-slate-700 dark:text-slate-200'; th.textContent = String(col); headRow.appendChild(th); });
+      head.appendChild(headRow); table.appendChild(head);
+      const body = document.createElement('tbody'); body.className = 'divide-y divide-slate-200 dark:divide-slate-800';
+      res.values.forEach((row, idx) => { const tr = document.createElement('tr'); tr.className = idx%2 ? 'bg-slate-50 dark:bg-slate-900/50' : 'bg-white dark:bg-slate-900'; row.forEach(val => { const td = document.createElement('td'); td.className = 'p-2.5 font-mono text-slate-800 dark:text-slate-200'; td.textContent = val===null ? 'NULL' : String(val); tr.appendChild(td); }); body.appendChild(tr); });
+      table.appendChild(body); wrapper.appendChild(table); tableResultContainer.replaceChildren(wrapper);
     } catch (err) {
+      lastResultData = null;
       const elapsed = Math.round(performance.now() - startTime);
       if (executionTimeEl) executionTimeEl.textContent = `${elapsed}ms`;
       if (rowCountEl) rowCountEl.textContent = '0 rows';
-      tableResultContainer.innerHTML = `
-        <div class="p-6 text-rose-600 dark:text-rose-400 font-mono text-xs whitespace-pre-wrap">
-          [SQL Syntax Error]: ${err.message || err}
-        </div>`;
+      const errorBox = document.createElement('div'); errorBox.className = 'p-6 text-rose-600 dark:text-rose-400 font-mono text-xs whitespace-pre-wrap'; errorBox.textContent = '[SQL Error]: ' + String(err.message || err); tableResultContainer.replaceChildren(errorBox);
       statusBadge.textContent = 'Error';
       statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
     } finally {

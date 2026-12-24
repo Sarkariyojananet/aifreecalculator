@@ -21,13 +21,13 @@
   function updatePreview() {
     const html = htmlInput ? htmlInput.value : '';
     const css = cssInput ? cssInput.value : '';
-    const js = jsInput ? jsInput.value : '';
 
     const source = `
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     ${css}
@@ -35,17 +35,11 @@
 </head>
 <body>
   ${html}
-  <script>
-    try {
-      ${js}
-    } catch (err) {
-      console.error(err);
-    }
-  </script>
 </body>
 </html>
     `;
 
+    previewFrame.setAttribute("sandbox", "");
     previewFrame.srcdoc = source;
   }
 

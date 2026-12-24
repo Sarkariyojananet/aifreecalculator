@@ -204,9 +204,9 @@ export interface CylinderResult {
   // Surface areas (in square lengthUnit, e.g. cm²)
   baseArea: number; // area of one base (or ring for hollow)
   topAndBottomArea: number; // 2 * baseArea
-  lateralSurfaceArea: number; // 2 * π * r * h (or outer + inner for hollow)
-  totalSurfaceArea: number; // lateral + topAndBottom
-  surfaceToVolumeRatio: number; // totalSurfaceArea / naturalVolume
+  lateralSurfaceArea: number | null; // 2 * π * r * h (or outer + inner for hollow)
+  totalSurfaceArea: number | null; // lateral + topAndBottom
+  surfaceToVolumeRatio: number | null; // totalSurfaceArea / naturalVolume
 
   // Conversions across all standard units
   volumeConversions: VolumeConversions;
@@ -268,10 +268,10 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
       const rawR = Number(input.radius);
       const rawH = Number(input.height);
 
-      if (!input.radius || isNaN(rawR) || rawR <= 0) {
+      if (!input.radius || !Number.isFinite(rawR) || rawR <= 0) {
         throw new Error('Please enter a valid positive radius (r > 0).');
       }
-      if (!input.height || isNaN(rawH) || rawH <= 0) {
+      if (!input.height || !Number.isFinite(rawH) || rawH <= 0) {
         throw new Error('Please enter a valid positive height (h > 0).');
       }
 
@@ -292,10 +292,10 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
       const rawD = Number(input.diameter);
       const rawH = Number(input.height);
 
-      if (!input.diameter || isNaN(rawD) || rawD <= 0) {
+      if (!input.diameter || !Number.isFinite(rawD) || rawD <= 0) {
         throw new Error('Please enter a valid positive diameter (d > 0).');
       }
-      if (!input.height || isNaN(rawH) || rawH <= 0) {
+      if (!input.height || !Number.isFinite(rawH) || rawH <= 0) {
         throw new Error('Please enter a valid positive height (h > 0).');
       }
 
@@ -316,10 +316,10 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
       const rawR = Number(input.radius);
       const inVolUnit = input.inputVolumeUnit || natVolUnit;
 
-      if (!input.volume || isNaN(rawV) || rawV <= 0) {
+      if (!input.volume || !Number.isFinite(rawV) || rawV <= 0) {
         throw new Error('Please enter a valid positive volume (V > 0).');
       }
-      if (!input.radius || isNaN(rawR) || rawR <= 0) {
+      if (!input.radius || !Number.isFinite(rawR) || rawR <= 0) {
         throw new Error('Please enter a valid positive radius (r > 0).');
       }
 
@@ -350,10 +350,10 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
       const rawH = Number(input.height);
       const inVolUnit = input.inputVolumeUnit || natVolUnit;
 
-      if (!input.volume || isNaN(rawV) || rawV <= 0) {
+      if (!input.volume || !Number.isFinite(rawV) || rawV <= 0) {
         throw new Error('Please enter a valid positive volume (V > 0).');
       }
-      if (!input.height || isNaN(rawH) || rawH <= 0) {
+      if (!input.height || !Number.isFinite(rawH) || rawH <= 0) {
         throw new Error('Please enter a valid positive height (h > 0).');
       }
 
@@ -382,16 +382,16 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
       const rawr = Number(input.innerRadius);
       const rawH = Number(input.height);
 
-      if (!input.outerRadius || isNaN(rawR) || rawR <= 0) {
+      if (!input.outerRadius || !Number.isFinite(rawR) || rawR <= 0) {
         throw new Error('Please enter a valid positive outer radius (R > 0).');
       }
-      if (!input.innerRadius || isNaN(rawr) || rawr <= 0) {
+      if (!input.innerRadius || !Number.isFinite(rawr) || rawr <= 0) {
         throw new Error('Please enter a valid positive inner radius (r > 0).');
       }
       if (rawR <= rawr) {
         throw new Error(`Outer radius (${rawR}) must be strictly greater than inner radius (${rawr}).`);
       }
-      if (!input.height || isNaN(rawH) || rawH <= 0) {
+      if (!input.height || !Number.isFinite(rawH) || rawH <= 0) {
         throw new Error('Please enter a valid positive height (h > 0).');
       }
 
@@ -419,16 +419,16 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
       const rawd = Number(input.innerDiameter);
       const rawH = Number(input.height);
 
-      if (!input.outerDiameter || isNaN(rawD) || rawD <= 0) {
+      if (!input.outerDiameter || !Number.isFinite(rawD) || rawD <= 0) {
         throw new Error('Please enter a valid positive outer diameter (D > 0).');
       }
-      if (!input.innerDiameter || isNaN(rawd) || rawd <= 0) {
+      if (!input.innerDiameter || !Number.isFinite(rawd) || rawd <= 0) {
         throw new Error('Please enter a valid positive inner diameter (d > 0).');
       }
       if (rawD <= rawd) {
         throw new Error(`Outer diameter (${rawD}) must be strictly greater than inner diameter (${rawd}).`);
       }
-      if (!input.height || isNaN(rawH) || rawH <= 0) {
+      if (!input.height || !Number.isFinite(rawH) || rawH <= 0) {
         throw new Error('Please enter a valid positive height (h > 0).');
       }
 
@@ -453,7 +453,7 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
 
     case 'oblique': {
       const rawR = Number(input.radius);
-      if (!input.radius || isNaN(rawR) || rawR <= 0) {
+      if (!input.radius || !Number.isFinite(rawR) || rawR <= 0) {
         throw new Error('Please enter a valid positive base radius (r > 0).');
       }
       r = rawR;
@@ -466,10 +466,10 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
         const rawL = Number(input.slantLength);
         const rawAngle = Number(input.slantAngleDeg);
 
-        if (!input.slantLength || isNaN(rawL) || rawL <= 0) {
+        if (!input.slantLength || !Number.isFinite(rawL) || rawL <= 0) {
           throw new Error('Please enter a valid positive slant side length (L > 0).');
         }
-        if (!input.slantAngleDeg || isNaN(rawAngle) || rawAngle <= 0 || rawAngle >= 90) {
+        if (!input.slantAngleDeg || !Number.isFinite(rawAngle) || rawAngle <= 0 || rawAngle >= 90) {
           throw new Error('Please enter a valid acute slant angle θ between 0° and 90° (non-inclusive).');
         }
 
@@ -485,7 +485,7 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
         steps.push(`Volume Formula: V = π × r² × h = π × (${r})² × ${formatNum(h)} = ${formatNum(Math.PI * r * r * h)} ${natVolUnit}`);
       } else {
         const rawH = Number(input.height);
-        if (!input.height || isNaN(rawH) || rawH <= 0) {
+        if (!input.height || !Number.isFinite(rawH) || rawH <= 0) {
           throw new Error('Please enter a valid positive perpendicular height (h > 0).');
         }
         h = rawH;
@@ -510,7 +510,7 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
   let topAndBottomArea = 0;
 
   if (isHollow) {
-    baseArea = Math.PI * (outerR * outerR - innerR * innerR);
+    baseArea = Math.PI * (outerR - innerR) * (outerR + innerR);
     topAndBottomArea = 2 * baseArea;
     lateralArea = 2 * Math.PI * (outerR + innerR) * h; // outer lateral + inner lateral
     naturalVol = baseArea * h;
@@ -521,8 +521,8 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
     naturalVol = baseArea * h;
   }
 
-  const totalSurfaceArea = lateralArea + topAndBottomArea;
-  const surfaceToVolumeRatio = naturalVol > 0 ? totalSurfaceArea / naturalVol : 0;
+  const totalSurfaceArea = isOblique ? null : lateralArea + topAndBottomArea;
+  const surfaceToVolumeRatio = totalSurfaceArea !== null && naturalVol > 0 ? totalSurfaceArea / naturalVol : null;
 
   // Convert natural volume to m³ for universal conversions
   const m3Factor = Math.pow(LENGTH_TO_METERS[lengthUnit], 3);
@@ -541,6 +541,10 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
     us_gal: volumeM3 * VOLUME_FROM_M3.us_gal,
     imp_gal: volumeM3 * VOLUME_FROM_M3.imp_gal,
   };
+
+  if (!Number.isFinite(baseArea) || !Number.isFinite(naturalVol) || naturalVol <= 0 || !Object.values(volumeConversions).every(Number.isFinite) || (totalSurfaceArea !== null && !Number.isFinite(totalSurfaceArea))) {
+    throw new Error("Volume or surface area outside the supported numeric range.");
+  }
 
   // Primary output volume in displayVolumeUnit
   const volume = volumeConversions[displayVolUnit];
@@ -577,7 +581,7 @@ export function calculateCylinderVolume(input: CylinderInput): CylinderResult {
 
     baseArea,
     topAndBottomArea,
-    lateralSurfaceArea: lateralArea,
+    lateralSurfaceArea: isOblique ? null : lateralArea,
     totalSurfaceArea,
     surfaceToVolumeRatio,
 

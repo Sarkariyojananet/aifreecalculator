@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Scientific Calculator Online – Free Advanced Math & Engineering Tool"
-  description="Use this online scientific calculator to perform basic arithmetic, trigonometric functions, logarithms, powers, roots, fractions, statistics, and other advanced mathematical calculations."
+  title="Scientific Calculator – Trig, Logs & Graphs"
+  description="Evaluate arithmetic, trigonometry, logs, powers, roots and combinations, and plot supported expressions in radians."
   category="Math"
   calculatorName="Scientific Calculator"
   slug="scientific-calculator"
@@ -316,6 +316,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   <!-- EDUCATIONAL SEO ARTICLE SLOT (Styled matching age.astro) -->
   <Fragment slot="content">
+<section class="space-y-2"><h2 class="text-xl font-bold">Check the angle mode and calculation order</h2><p>In DEG mode, sin(30) = 0.5; ln(e) = 1 and log(100) = 2. In RAD mode, sin(π/6) = 0.5. For powers, −2^2 = −4 while (−2)^2 = 4. The percent key divides its preceding value by 100. Factorial accepts whole numbers 0–170. The graph evaluates x-based expressions in radians and does not connect undefined points.</p></section>
     <section class="scientific-content">
       <h2>Scientific Calculator Online – Free Advanced Math & Engineering Tool</h2>
       <p>
@@ -661,72 +662,55 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   });
 
   // Safe Math Evaluator
-  function evaluateExpressionSafe(raw) {
-    if (!raw.trim()) return 0;
-    let s = raw
-      .replace(/×/g, '*')
-      .replace(/÷/g, '/')
-      .replace(/π/g, `${Math.PI}`)
-      .replace(/e(?![a-z])/gi, `${Math.E}`)
-      .replace(/\^/g, '**');
-
-    // Combinatorics: a nCr b ➔ combinations
-    s = s.replace(/(\d+)\s*nCr\s*(\d+)/gi, (_, n, r) => {
-      const fn = parseInt(n), fr = parseInt(r);
-      let num = 1, den = 1;
-      for (let i = 0; i < fr; i++) { num *= (fn - i); den *= (i + 1); }
-      return String(Math.round(num / den));
-    });
-
-    // Factorial: n!
-    s = s.replace(/(\d+)!/g, (_, n) => {
-      const num = parseInt(n);
-      let res = 1;
-      for (let i = 2; i <= Math.min(num, 170); i++) res *= i;
-      return String(res);
-    });
-
-    // Trigonometry conversions
-    const toRad = (m) => {
-      if (angleMode === 'DEG') return `((${m}) * Math.PI / 180)`;
-      if (angleMode === 'GRAD') return `((${m}) * Math.PI / 200)`;
-      return `(${m})`;
-    };
-
-    const fromRad = (m) => {
-      if (angleMode === 'DEG') return `((${m}) * 180 / Math.PI)`;
-      if (angleMode === 'GRAD') return `((${m}) * 200 / Math.PI)`;
-      return `(${m})`;
-    };
-
-    s = s.replace(/asin\(([^)]+)\)/g, (_, m) => fromRad(`Math.asin(${m})`));
-    s = s.replace(/acos\(([^)]+)\)/g, (_, m) => fromRad(`Math.acos(${m})`));
-    s = s.replace(/atan\(([^)]+)\)/g, (_, m) => fromRad(`Math.atan(${m})`));
-
-    s = s.replace(/sin\(([^)]+)\)/g, (_, m) => `Math.sin(${toRad(m)})`);
-    s = s.replace(/cos\(([^)]+)\)/g, (_, m) => `Math.cos(${toRad(m)})`);
-    s = s.replace(/tan\(([^)]+)\)/g, (_, m) => `Math.tan(${toRad(m)})`);
-
-    s = s.replace(/ln\(/g, 'Math.log(');
-    s = s.replace(/log\(/g, 'Math.log10(');
-    s = s.replace(/sqrt\(/g, 'Math.sqrt(');
-
-    // Only allow valid safe characters
-    if (!/^[0-9+\-*/().\s,MathPIEpowsqrtsincotanlogasinacosatan]+$/.test(s)) {
-      throw new Error('Invalid mathematical expression syntax.');
+  // Bounded recursive-descent parser for calculator expressions. Never execute input as code.
+  function evaluateExpressionSafe(raw, xValue = undefined, mode = angleMode) {
+    const source = String(raw).replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\(-\)/g,'-').replace(/\*\*/g,'^');
+    if (!source.trim() || source.length > 600) throw new Error('Enter a mathematical expression of at most 600 characters.');
+    const tokens=[]; const lexer=/\s*(?:(\d+(?:\.\d*)?|\.\d+)([eE][+-]?\d+)?|([A-Za-z]+|π)|([+\-*/^!%(),]))/y;
+    let index=0;while(index<source.length) {
+      if (!source.slice(index).trim()) break;
+      lexer.lastIndex=index; const m=lexer.exec(source); if(!m)throw new Error('Invalid mathematical expression syntax.');
+      if(m[1])tokens.push({kind:'num', value:Number(m[1]+(m[2]||''))});
+      else if(m[3])tokens.push({kind:'ident', value:m[3]});
+      else tokens.push({kind:'op', value:m[4]});
+      index=lexer.lastIndex;
     }
-
-    // Safe mathematical evaluation
-    // eslint-disable-next-line no-new-func
-    const val = Function(`"use strict"; return (${s});`)();
-    if (typeof val !== 'number' || isNaN(val)) throw new Error('Mathematical domain error.');
-    return val;
+    let pos=0;
+    function peek(v){return tokens[pos]?.value===v;}
+    function take(v){if(peek(v)){pos++;return true}return false;}
+    function finite(v){if(!Number.isFinite(v))throw new Error('Mathematical domain or numeric range error.');return v;}
+    function rad(v){return mode==='DEG'?v*Math.PI/180:mode==='GRAD'?v*Math.PI/200:v;}
+    function fromRad(v){return mode==='DEG'?v*180/Math.PI:mode==='GRAD'?v*200/Math.PI:v;}
+    function factorial(v){if(!Number.isSafeInteger(v)||v<0||v>170)throw new Error('Factorial supports whole numbers from 0 to 170.');let r=1;for(let i=2;i<=v;i++)r*=i;return r;}
+    function combinations(n,r,permutation=false){if(!Number.isSafeInteger(n)||!Number.isSafeInteger(r)||n<0||r<0||r>n||n>10000)throw new Error('Invalid combination or permutation.');let z=1;if(!permutation)r=Math.min(r,n-r);for(let i=0;i<r;i++){z*=permutation?n-i:(n-i)/(i+1);finite(z);}return z;}
+    function primary(){
+      if(take('(')){const v=sum();if(!take(')'))throw new Error('Missing closing parenthesis.');return v;}
+      const t=tokens[pos++];if(!t)throw new Error('Missing number or function.');
+      if(t.kind==='num')return finite(t.value);
+      if(t.kind==='ident'){
+        if(t.value==='π'||t.value.toLowerCase()==='pi')return Math.PI;
+        if(t.value==='e')return Math.E;
+        if(t.value==='x'&&Number.isFinite(xValue))return xValue;
+        if(!take('('))throw new Error('Unknown symbol or missing parenthesis.');
+        const v=sum();if(!take(')'))throw new Error('Missing closing parenthesis.');
+        const operations={sin:x=>Math.sin(rad(x)),cos:x=>Math.cos(rad(x)),tan:x=>{const r=rad(x);if(Math.abs(Math.cos(r))<1e-14)throw new Error('Tangent is undefined at this angle.');return Math.tan(r)},asin:x=>fromRad(Math.asin(x)),acos:x=>fromRad(Math.acos(x)),atan:x=>fromRad(Math.atan(x)),ln:Math.log,log:Math.log10,sqrt:Math.sqrt,abs:Math.abs};
+        if(!Object.hasOwn(operations,t.value))throw new Error('Unknown mathematical function.');
+        return finite(operations[t.value](v));
+      }
+      throw new Error('Unexpected token.');
+    }
+    function postfix(){let v=primary();while(peek('!')||peek('%')){if(take('!'))v=factorial(v);else if(take('%'))v/=100;}return v;}
+    function power(){const v=postfix();return take('^')?finite(Math.pow(v,unary())):v;}
+    function unary(){if(take('+'))return unary();if(take('-'))return finite(-unary());return power();}
+    function product(){let v=unary();while(pos<tokens.length){if(take('*'))v=finite(v*unary());else if(take('/'))v=finite(v/unary());else if(take('nCr'))v=finite(combinations(v,unary()));else if(take('nPr'))v=finite(combinations(v,unary(),true));else if(peek('(')||tokens[pos]?.kind==='ident')v=finite(v*unary());else break;}return v;}
+    function sum(){let v=product();while(peek('+')||peek('-')){if(take('+'))v=finite(v+product());else{take('-');v=finite(v-product());}}return v;}
+    const result=finite(sum());if(pos!==tokens.length)throw new Error('Unexpected token after calculation.');return result;
   }
 
   function formatOutput(val) {
     const fmt = selSciFormat.value;
     if (fmt === 'scientific') return val.toExponential(6);
-    if (fmt === 'engineering') return val.toExponential(6).replace('e', 'E');
+    if (fmt === 'engineering') { if (val === 0) return '0'; const exp = Math.floor(Math.log10(Math.abs(val)) / 3) * 3; if (exp < -300 || exp > 300) return val.toExponential(6); return Number((val / 10 ** exp).toPrecision(7)) + 'E' + exp; }
     if (fmt === '12digit') return Number(val.toPrecision(12)).toString();
     return Number(val.toFixed(8)).toString();
   }
@@ -961,20 +945,13 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       const x = (px - centerX) / scaleX;
       let y = 0;
       try {
-        let expr = fnStr
-          .replace(/sin\(/g, 'Math.sin(')
-          .replace(/cos\(/g, 'Math.cos(')
-          .replace(/tan\(/g, 'Math.tan(')
-          .replace(/sqrt\(/g, 'Math.sqrt(')
-          .replace(/x/g, `(${x})`)
-          .replace(/\^/g, '**');
-        // eslint-disable-next-line no-new-func
-        y = Function(`"use strict"; return (${expr});`)();
+        y = evaluateExpressionSafe(fnStr, x, 'RAD');
       } catch {
+        started = false;
         continue;
       }
 
-      if (typeof y === 'number' && !isNaN(y)) {
+      if (typeof y === 'number' && Number.isFinite(y)) {
         const py = centerY - y * scaleY;
         if (!started) {
           graphCtx.moveTo(px, py);

@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Electricity Bill Calculator India – Monthly Unit & Appliance Cost Calculator"
-  description="Calculate your monthly electricity bill in India based on units consumed (kWh), state-wise tariff rates, slab billing, and appliance-wise power consumption."
+  title="Electricity Bill Calculator India – kWh & Cost"
+  description="Estimate monthly electricity cost from kWh, your tariff, fixed charge and duty. Check appliance energy use with your own inputs."
   category="General"
   calculatorName="Electricity Bill Calculator"
   slug="electricity-bill-calculator"
@@ -59,6 +59,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <div><label for="elec-fixed" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Fixed / Demand Charge (₹/month)</label><input type="number" id="elec-fixed" value="100" step="10" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
             <div><label for="elec-tax" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Electricity Duty / Tax (%)</label><input type="number" id="elec-tax" value="5" step="1" min="0" max="30" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
           </div>
+          <p id="elec-error" class="hidden text-sm font-semibold text-red-700 dark:text-red-400" role="alert"></p>
           <div class="flex items-center gap-2 pt-2">
             <button type="submit" id="btn-elec-calc" class="flex-1 rounded-xl bg-yellow-500 hover:bg-yellow-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-yellow-500/25 transition active:scale-[0.98] cursor-pointer">Calculate Electricity Bill →</button>
             <button type="button" id="btn-elec-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
@@ -81,6 +82,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <div id="appliance-rows" class="space-y-1.5"></div>
           </div>
           <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Your Rate (₹/unit)</label><input type="number" id="app-rate" value="6.50" step="0.1" class="mt-1.5 w-40 rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
+          <p id="app-error" class="hidden text-sm font-semibold text-red-700 dark:text-red-400" role="alert"></p>
           <div class="flex items-center gap-2">
             <button type="submit" id="btn-app-calc" class="flex-1 rounded-xl bg-yellow-500 hover:bg-yellow-600 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-yellow-500/25 transition active:scale-[0.98] cursor-pointer">Calculate Appliance Cost →</button>
             <button type="button" id="btn-app-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
@@ -91,28 +93,17 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       <!-- STATE RATES PANEL -->
       <div id="panel-state" class="elec-panel hidden space-y-5">
         <div class="border-b border-slate-200/80 pb-3 dark:border-slate-800">
-          <h2 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2"><span>🗺️</span> State-wise Electricity Rates in India (2025)</h2>
+          <h2 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2"><span>🗺️</span> Electricity tariff information</h2>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-100 dark:bg-slate-800 font-bold text-slate-700 dark:text-slate-300">
-              <tr><th class="p-2.5">State</th><th class="p-2.5 text-right">Avg Rate (₹/unit)</th><th class="p-2.5 text-right">Fixed Charge</th><th class="p-2.5">DISCOM</th></tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-mono">
-              <tr><td class="p-2.5 font-bold">Delhi</td><td class="p-2.5 text-right">₹3.00 – ₹8.00</td><td class="p-2.5 text-right">₹125/month</td><td class="p-2.5 text-slate-500">BSES/TPDDL</td></tr>
-              <tr class="bg-slate-50 dark:bg-slate-800/30"><td class="p-2.5 font-bold">Maharashtra</td><td class="p-2.5 text-right">₹3.95 – ₹11.45</td><td class="p-2.5 text-right">₹130/month</td><td class="p-2.5 text-slate-500">MSEDCL</td></tr>
-              <tr><td class="p-2.5 font-bold">Karnataka</td><td class="p-2.5 text-right">₹4.90 – ₹8.20</td><td class="p-2.5 text-right">₹60/month</td><td class="p-2.5 text-slate-500">BESCOM</td></tr>
-              <tr class="bg-slate-50 dark:bg-slate-800/30"><td class="p-2.5 font-bold">Gujarat</td><td class="p-2.5 text-right">₹3.35 – ₹6.95</td><td class="p-2.5 text-right">₹60/month</td><td class="p-2.5 text-slate-500">DGVCL/UGVCL</td></tr>
-              <tr><td class="p-2.5 font-bold">Uttar Pradesh</td><td class="p-2.5 text-right">₹3.00 – ₹7.00</td><td class="p-2.5 text-right">₹110/month</td><td class="p-2.5 text-slate-500">PVVNL/UPPCL</td></tr>
-              <tr class="bg-slate-50 dark:bg-slate-800/30"><td class="p-2.5 font-bold">Tamil Nadu</td><td class="p-2.5 text-right">₹0 – ₹7.00 (1st 100 free)</td><td class="p-2.5 text-right">₹50/month</td><td class="p-2.5 text-slate-500">TANGEDCO</td></tr>
-              <tr><td class="p-2.5 font-bold">Rajasthan</td><td class="p-2.5 text-right">₹3.75 – ₹8.25</td><td class="p-2.5 text-right">₹100/month</td><td class="p-2.5 text-slate-500">JVVNL/AVVNL</td></tr>
-              <tr class="bg-slate-50 dark:bg-slate-800/30"><td class="p-2.5 font-bold">West Bengal</td><td class="p-2.5 text-right">₹5.50 – ₹9.00</td><td class="p-2.5 text-right">₹75/month</td><td class="p-2.5 text-slate-500">CESC/WBSEDCL</td></tr>
-              <tr><td class="p-2.5 font-bold">Madhya Pradesh</td><td class="p-2.5 text-right">₹3.60 – ₹7.20</td><td class="p-2.5 text-right">₹80/month</td><td class="p-2.5 text-slate-500">MPEZ/MPMKVVCL</td></tr>
-              <tr class="bg-slate-50 dark:bg-slate-800/30"><td class="p-2.5 font-bold">Punjab</td><td class="p-2.5 text-right">₹2.00 – ₹8.22</td><td class="p-2.5 text-right">₹65/month</td><td class="p-2.5 text-slate-500">PSPCL</td></tr>
-            </tbody>
-          </table>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900 text-sm space-y-3">
+          <p>Tariffs, slabs, subsidies and duties vary by distribution company, consumer category, sanctioned load and billing period. This is not a live tariff database.</p>
+          <ol class="list-decimal pl-5 space-y-1">
+            <li>Read your bill's charged kWh, energy charge, fixed charge and applicable duty.</li>
+            <li>For a single-rate estimate, enter the rate per kWh in the Units panel.</li>
+            <li>For tiered tariffs, calculate the applicable slab energy charges separately or divide the actual energy charge by kWh to get an effective energy rate.</li>
+          </ol>
+          <p>Worked flat-rate example only: 200 kWh × ₹6.50 = ₹1,300; plus ₹100 fixed charge and 5% of energy charge (₹65) gives ₹1,465. Use the actual current values from your own bill.</p>
         </div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">*Rates are approximate averages for domestic consumers (2025). Slab-based tariffs apply in most states. Check your DISCOM website for exact rates.</p>
       </div>
 
       <!-- RESULTS -->
@@ -156,27 +147,20 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   <Fragment slot="content">
     <section class="elec-content">
       <h2>Electricity Bill Calculator India – Monthly Cost & Unit Calculator</h2>
-      <p>Our <strong>Electricity Bill Calculator</strong> is designed specifically for Indian households to calculate their monthly electricity bill accurately. Simply enter your meter reading (units consumed in kWh), your state's electricity tariff rate, fixed charges, and any applicable electricity duty to get your exact monthly electricity bill — no manual calculation needed. If you are comparing domestic household energy with vehicle commuting costs, use our <a href="/general/fuel-cost-calculator/" class="font-medium text-blue-600 underline dark:text-blue-400">fuel cost calculator</a> to evaluate electric vehicle charging expenses against petrol or diesel.</p>
+      <p>Enter units consumed (kWh), your rate per kWh, fixed charge and the electricity-duty percentage to estimate the monthly cost. The calculator applies one energy rate and duty on the energy charge; it does not automatically apply different slabs, subsidies, demand rules or every other charge. For a 200 kWh example at ₹6.50, ₹100 fixed and 5% duty, the total is ₹1,465.</p>
 
       <h2>How Is Your Electricity Bill Calculated in India?</h2>
       <p>Your monthly electricity bill in India typically consists of:</p>
       <ul>
         <li><strong>Energy Charge:</strong> Units consumed × Rate per unit. This is the main component of your bill and varies by consumption slab.</li>
-        <li><strong>Fixed / Demand Charge:</strong> A fixed monthly charge regardless of consumption — typically ₹50–₹150/month based on your sanctioned load (in kW).</li>
-        <li><strong>Electricity Duty:</strong> State tax on energy charges, usually 5%–15% of the energy charge.</li>
-        <li><strong>Fuel Adjustment Charge (FAC):</strong> Variable charge adjusted quarterly based on fuel costs.</li>
-        <li><strong>Meter Rent:</strong> Small monthly charge for the electricity meter (~₹10–₹30/month in most states).</li>
+        <li><strong>Fixed / Demand Charge:</strong> Use the charge for your actual sanctioned load, connection category and billing period.</li>
+        <li><strong>Electricity Duty:</strong> Use the rate and taxable base specified on your bill; the calculator assumes the percentage is applied to energy charges.</li>
+        <li><strong>Fuel Adjustment Charge:</strong> Check the actual bill for any adjustment or surcharge.</li>
+        <li><strong>Other Charges:</strong> Meter charges, rebates or credits may affect the final amount and need separate handling.</li>
       </ul>
 
       <h2>Understanding Slab-Based Tariffs</h2>
-      <p>Most Indian state electricity boards use a <strong>slab-based tariff system</strong> where higher consumption is charged at progressively higher rates:</p>
-      <ul>
-        <li><strong>Slab 1 (0–100 units):</strong> Lowest rate (e.g., ₹3.00/unit in Delhi)</li>
-        <li><strong>Slab 2 (101–200 units):</strong> Medium rate (e.g., ₹4.50/unit)</li>
-        <li><strong>Slab 3 (201–400 units):</strong> Higher rate (e.g., ₹6.00/unit)</li>
-        <li><strong>Slab 4 (400+ units):</strong> Highest rate (e.g., ₹7.50–₹8.00/unit)</li>
-      </ul>
-      <p>This means consuming 210 units is significantly more expensive than 199 units — because the 200 units cross into the higher slab for all units in that tier (in many states).</p>
+      <p>For an illustrative progressive tariff of ₹3.00 for the first 100 kWh and ₹4.50 for the next 100 kWh, consumption of 150 kWh gives 100 × ₹3 + 50 × ₹4.50 = ₹525 in energy charges. This is an example, not a current state rate. A single average rate will not reproduce every tariff or subsidy; follow the charging method on your current bill.</p>
 
       <h2>Average Electricity Consumption by Appliance (Indian Homes)</h2>
       <ul>
@@ -193,14 +177,14 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       <ol>
         <li><strong>Switch to 5-Star Rated Appliances:</strong> 5-star ACs, refrigerators, and washing machines consume 20%–40% less electricity than 1-star models.</li>
         <li><strong>Use AC Smartly:</strong> Set AC to 24°C–26°C instead of 18°C. Each degree lower increases consumption by ~3%–5%.</li>
-        <li><strong>Use Solar Panels:</strong> Rooftop solar under PM Surya Ghar Muft Bijli Yojana provides up to 300 free units/month and subsidizes installation.</li>
+        <li><strong>Consider energy options:</strong> Check actual generation, costs and applicable official program terms before estimating solar savings.</li>
         <li><strong>Off-peak Usage:</strong> Run heavy appliances (washing machine, dishwasher) during off-peak hours if your state offers Time-of-Day (ToD) tariffs.</li>
-        <li><strong>Fix Power Factor:</strong> For homes with many motors/compressors, install a capacitor bank to improve power factor and reduce reactive charges.</li>
+        <li><strong>Check the bill and appliance usage:</strong> Compare billed kWh over equivalent periods and use a qualified electrician for any electrical installation changes.</li>
         <li><strong>Smart Meters:</strong> Request a smart meter installation — they help track real-time consumption and identify energy-wasting appliances.</li>
       </ol>
 
       <h2>State-wise Electricity Rates in India</h2>
-      <p>Electricity rates vary significantly across Indian states. As of 2025, the average domestic tariff ranges from approximately ₹3.50/unit (Tamil Nadu first slab) to over ₹9.00/unit (higher slabs in Maharashtra and West Bengal). Southern states generally have lower base rates, while metro cities tend to have higher fixed charges but more subsidized slabs for low-consumption households.</p>
+      <p>There is no single current rate for an entire state. Obtain the tariff sheet or current bill from your distribution company, identify the correct consumer category and load, then use the billed figures. This page deliberately does not present unverified current state rates.</p>
 
       <h2>Related Utility & Budgeting Tools</h2>
       <p>
@@ -222,7 +206,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       </details>
       <details class="group rounded-xl border border-slate-200 p-4 dark:border-slate-800">
         <summary class="cursor-pointer list-none"><h3 class="flex items-center justify-between font-bold text-slate-900 dark:text-white">3. What is the electricity rate in Delhi?<span class="group-open:rotate-180 transition-transform">▼</span></h3></summary>
-        <p class="mt-2 text-slate-600 dark:text-slate-300">Delhi uses slab-based tariff: 0–200 units at ₹3.00–₹4.50/unit; 201–400 units at ₹6.50/unit; 400+ units at ₹8.00/unit. First 200 units are subsidized for households consuming below 400 units/month. Fixed charge is ₹125/month.</p>
+        <p class="mt-2 text-slate-600 dark:text-slate-300">Delhi tariffs depend on your distribution company, category, load, period and eligibility for subsidies. Use your latest bill or official tariff schedule; this calculator does not load current rates.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 p-4 dark:border-slate-800">
         <summary class="cursor-pointer list-none"><h3 class="flex items-center justify-between font-bold text-slate-900 dark:text-white">4. Which appliance consumes the most electricity?<span class="group-open:rotate-180 transition-transform">▼</span></h3></summary>
@@ -230,15 +214,15 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       </details>
       <details class="group rounded-xl border border-slate-200 p-4 dark:border-slate-800">
         <summary class="cursor-pointer list-none"><h3 class="flex items-center justify-between font-bold text-slate-900 dark:text-white">5. How can I get free electricity in India?<span class="group-open:rotate-180 transition-transform">▼</span></h3></summary>
-        <p class="mt-2 text-slate-600 dark:text-slate-300">The PM Surya Ghar Muft Bijli Yojana provides up to 300 units of free electricity per month to households that install rooftop solar panels. The government provides subsidies of ₹30,000–₹78,000 on installation costs. Additionally, several states offer free electricity to below-poverty-line (BPL) families.</p>
+        <p class="mt-2 text-slate-600 dark:text-slate-300">Solar support and electricity subsidies have eligibility requirements and may change. Verify current official program terms; this calculator estimates energy charges and does not determine entitlement.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 p-4 dark:border-slate-800">
         <summary class="cursor-pointer list-none"><h3 class="flex items-center justify-between font-bold text-slate-900 dark:text-white">6. What is electricity duty in India?<span class="group-open:rotate-180 transition-transform">▼</span></h3></summary>
-        <p class="mt-2 text-slate-600 dark:text-slate-300">Electricity duty is a state tax levied on electricity consumption, typically 5%–15% of the energy charge. It varies by state and consumer category (domestic, commercial, industrial). Delhi charges 5% electricity duty on domestic consumers; Maharashtra charges 16%.</p>
+        <p class="mt-2 text-slate-600 dark:text-slate-300">Electricity duty depends on the applicable state and consumer category. Use the duty from your bill; the calculation here applies that percentage to energy charges.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 p-4 dark:border-slate-800">
         <summary class="cursor-pointer list-none"><h3 class="flex items-center justify-between font-bold text-slate-900 dark:text-white">7. Is 5-star AC really better than 3-star for saving electricity?<span class="group-open:rotate-180 transition-transform">▼</span></h3></summary>
-        <p class="mt-2 text-slate-600 dark:text-slate-300">Yes, significantly. A 5-star 1.5-ton inverter AC typically consumes 1.5–1.6 units per hour; a 3-star fixed-speed equivalent consumes 2.0–2.4 units. Over a summer with 8 hours/day × 150 days, this difference saves 300–500 units — worth ₹1,500–₹3,500 in annual electricity savings.</p>
+        <p class="mt-2 text-slate-600 dark:text-slate-300">Compare the energy-use figures for the specific models and your usage pattern. If one consumes 0.5 kW less while operating for 6 hours daily over 30 days, the estimated difference is 90 kWh for that month.</p>
       </details>
     </div>
   </Fragment>
@@ -280,14 +264,32 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function fmtINR(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
 
-  document.getElementById('form-elec-units')?.addEventListener('submit', () => {
-    const units = parseFloat(document.getElementById('elec-units').value);
-    const rate = parseFloat(document.getElementById('elec-rate').value);
-    const fixed = parseFloat(document.getElementById('elec-fixed').value) || 0;
-    const taxPct = parseFloat(document.getElementById('elec-tax').value) || 0;
+  function calculateElectricityCost(units, rate, fixed, taxPct) {
+    if (![units, rate, fixed, taxPct].every(n => Number.isFinite(n) && n >= 0)) throw new Error('Enter valid, non-negative kWh, rate, fixed charge and duty.');
     const energyCharge = units * rate;
     const tax = energyCharge * taxPct / 100;
     const total = energyCharge + fixed + tax;
+    if (![energyCharge, tax, total, total * 12].every(Number.isFinite)) throw new Error('Result outside supported range.');
+    return {energyCharge, tax, total};
+  }
+  function calculateApplianceKwh(watts, qty, hours) {
+    if (![watts, qty, hours].every(n => Number.isFinite(n) && n >= 0) || hours > 24 || !Number.isInteger(qty)) throw new Error('Use non-negative watts and quantity, a whole number of appliances, and 0–24 hours per day.');
+    const total = watts / 1000 * qty * hours * 30;
+    if (!Number.isFinite(total)) throw new Error('Result outside supported range.');
+    return total;
+  }
+  function elecError(id, message) { const el = document.getElementById(id); if(el) { el.textContent = message; el.classList.toggle('hidden', !message); } if(message) elecResults?.classList.add('hidden'); }
+  document.getElementById('form-elec-units')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    elecError('elec-error','');
+    elecResults?.classList.add('hidden');
+    const units = Number(document.getElementById('elec-units').value || NaN);
+    const rate = Number(document.getElementById('elec-rate').value || NaN);
+    const fixed = Number(document.getElementById('elec-fixed').value || 0);
+    const taxPct = Number(document.getElementById('elec-tax').value || 0);
+    let energyCharge, tax, total;
+    try { ({energyCharge, tax, total} = calculateElectricityCost(units, rate, fixed, taxPct)); }
+    catch (error) { elecError('elec-error',error.message); return; }
 
     document.getElementById('elec-res-total').textContent = fmtINR(total);
     document.getElementById('elec-res-annual').textContent = fmtINR(total * 12) + '/year';
@@ -326,19 +328,25 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     });
   }
 
-  document.getElementById('form-appliance')?.addEventListener('submit', () => {
-    const rate = parseFloat(document.getElementById('app-rate').value) || 6.5;
+  document.getElementById('form-appliance')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    elecError('app-error','');
+    elecResults?.classList.add('hidden');
+    const rate = Number(document.getElementById('app-rate').value || NaN);
+    if (!Number.isFinite(rate) || rate < 0) { elecError('app-error','Enter a valid non-negative tariff.'); return; }
     const wattsEls = document.querySelectorAll('.app-watts');
     const qtyEls = document.querySelectorAll('.app-qty');
     const hrsEls = document.querySelectorAll('.app-hrs');
     let totalKWh = 0;
     for (let i = 0; i < wattsEls.length; i++) {
-      const w = parseFloat(wattsEls[i].value) || 0;
-      const q = parseFloat(qtyEls[i].value) || 0;
-      const h = parseFloat(hrsEls[i].value) || 0;
-      totalKWh += (w / 1000) * q * h * 30; // monthly
+      const w = Number(wattsEls[i].value || 0);
+      const q = Number(qtyEls[i].value || 0);
+      const h = Number(hrsEls[i].value || 0);
+      try { totalKWh += calculateApplianceKwh(w, q, h); }
+      catch (error) { elecError('app-error',error.message); return; }
     }
     const total = totalKWh * rate;
+    if (![totalKWh, total, total * 12].every(Number.isFinite)) { elecError("app-error","Result outside supported range."); return; }
     document.getElementById('elec-res-total').textContent = fmtINR(total);
     document.getElementById('elec-res-annual').textContent = fmtINR(total * 12) + '/year';
     document.getElementById('elec-res-units').textContent = Math.round(totalKWh) + ' kWh/month';

@@ -32,8 +32,8 @@ const screenResolutions = [
 ---
 
 <CalculatorLayout
-  title="Ratio Calculator: Solve Proportions, Scale & Simplify Ratios"
-  description="Free online ratio calculator to simplify ratios, solve missing proportion values (A:B = C:D, A:B:C = D:E:F), scale recipes and mixes up or down, and convert ratios to fractions with step-by-step proofs."
+  title="Ratio Calculator – Simplify & Solve Proportions"
+  description="Simplify ratios, solve a missing proportion, scale recipes or other mixtures, and calculate aspect ratios with worked steps."
   category="Math"
   calculatorName="Ratio Calculator"
   slug="ratio-calculator"
@@ -546,11 +546,11 @@ const screenResolutions = [
         </h2>
 
         <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          A ratio compares two or more numbers to illustrate relative magnitude rather than absolute quantity. When baking sourdough bread, blending aggregate on a construction job site, or resizing high-resolution digital artwork, ratios guarantee proportions stay identical regardless of total batch volume. This free online ratio calculator solves missing values in proportions, simplifies complex numbers to lowest terms using greatest common divisors, and scales multi-part recipes up or down.
+          Use the proportion mode for A:B = C:D. If A:B = 2:3 and C = 10, leave D empty: D = 3 × 10 ÷ 2 = 15. To compare two ratios, fill all four fields. Both denominators must be nonzero.
         </p>
 
         <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Whether you need an aspect ratio calculator for video resolutions, a proportion solver for chemistry titrations, or an equivalent ratio generator for architectural blueprints, this tool provides step-by-step mathematical proofs alongside your final results.
+          To simplify a ratio such as 12:18, divide both terms by their greatest common divisor, 6, to get 2:3. Fraction or decimal inputs are normalized and simplified within the numeric precision of the calculator; very long decimal ratios may be approximate. The scaling modes preserve proportions, not a recipe’s nutritional or engineering suitability.
         </p>
       </div>
 
@@ -785,23 +785,19 @@ const screenResolutions = [
   <script>
     // Safe numeric parser supporting decimals, scientific e-notation, and fractional expressions
     function parseNum(val: string): number | null {
-      if (!val) return null;
       const clean = val.trim();
       if (!clean) return null;
-
+      const numericPattern = /^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)(?:e[+-]?[0-9]+)?$/i;
+      const parsePart = (part: string) => numericPattern.test(part.trim()) ? Number(part.trim()) : NaN;
       if (clean.includes('/')) {
         const parts = clean.split('/');
-        if (parts.length === 2) {
-          const num = parseFloat(parts[0]);
-          const den = parseFloat(parts[1]);
-          if (!isNaN(num) && !isNaN(den) && den !== 0) {
-            return num / den;
-          }
-        }
+        if (parts.length !== 2) return null;
+        const num = parsePart(parts[0]), den = parsePart(parts[1]);
+        const result = num / den;
+        return Number.isFinite(num) && Number.isFinite(den) && den !== 0 && Number.isFinite(result) ? result : null;
       }
-
-      const num = Number(clean);
-      return isNaN(num) ? null : num;
+      const num = parsePart(clean);
+      return Number.isFinite(num) ? num : null;
     }
 
     // Euclidean Greatest Common Divisor for integers
@@ -813,7 +809,7 @@ const screenResolutions = [
         y = x % y;
         x = t;
       }
-      return x || 1;
+      return x;
     }
 
     // GCD for 3 integers
@@ -841,26 +837,30 @@ const screenResolutions = [
     // Simplify 2 terms
     function simplifyRatio2(a: number, b: number): { a: number; b: number; gcd: number } {
       if (a === 0 && b === 0) return { a: 0, b: 0, gcd: 1 };
-      const scale = getDecimalScale([a, b]);
-      const intA = Math.round(a * scale);
-      const intB = Math.round(b * scale);
-      const g = gcdInt(intA, intB);
-      return { a: intA / g, b: intB / g, gcd: g / scale };
+      const factor = Math.min(...[a, b].filter(n => n !== 0).map(Math.abs));
+      const normalized = [a / factor, b / factor];
+      const scale = getDecimalScale(normalized);
+      const [intA, intB] = normalized.map(n => Math.round(n * scale));
+      if (![intA, intB].every(Number.isSafeInteger)) return { a, b, gcd: 1 };
+      const g = gcdInt(intA, intB) || 1;
+      return { a: intA / g, b: intB / g, gcd: g * factor / scale };
     }
 
     // Simplify 3 terms
     function simplifyRatio3(a: number, b: number, c: number): { a: number; b: number; c: number; gcd: number } {
-      const scale = getDecimalScale([a, b, c]);
-      const intA = Math.round(a * scale);
-      const intB = Math.round(b * scale);
-      const intC = Math.round(c * scale);
-      const g = gcd3Int(intA, intB, intC);
-      return { a: intA / g, b: intB / g, c: intC / g, gcd: g / scale };
+      if (a === 0 && b === 0 && c === 0) return { a, b, c, gcd: 1 };
+      const factor = Math.min(...[a, b, c].filter(n => n !== 0).map(Math.abs));
+      const normalized = [a / factor, b / factor, c / factor];
+      const scale = getDecimalScale(normalized);
+      const [intA, intB, intC] = normalized.map(n => Math.round(n * scale));
+      if (![intA, intB, intC].every(Number.isSafeInteger)) return { a, b, c, gcd: 1 };
+      const g = gcd3Int(intA, intB, intC) || 1;
+      return { a: intA / g, b: intB / g, c: intC / g, gcd: g * factor / scale };
     }
 
     // Format number nicely
     function fmt(n: number, maxDec = 4): string {
-      if (!Number.isFinite(n)) return '0';
+      if (!Number.isFinite(n)) return 'Out of range';
       if (Number.isInteger(n)) return n.toLocaleString('en-US');
       const rounded = parseFloat(n.toFixed(maxDec));
       return rounded.toLocaleString('en-US', { maximumFractionDigits: maxDec });
@@ -945,12 +945,17 @@ const screenResolutions = [
 
     // 1. Calculate Proportion (A:B = C:D)
     function calcProp2() {
+      document.getElementById('ratio-result-section')?.classList.add('hidden');
       const aVal = parseNum((document.getElementById('inp-p2-a') as HTMLInputElement).value);
       const bVal = parseNum((document.getElementById('inp-p2-b') as HTMLInputElement).value);
       const cVal = parseNum((document.getElementById('inp-p2-c') as HTMLInputElement).value);
       const dVal = parseNum((document.getElementById('inp-p2-d') as HTMLInputElement).value);
 
-      const count = [aVal, bVal, cVal, dVal].filter((v) => v !== null).length;
+      const parsed = [aVal, bVal, cVal, dVal];
+      const rawValues = ['a','b','c','d'].map(v => (document.getElementById('inp-p2-'+v) as HTMLInputElement).value.trim());
+      if (parsed.some((v,i) => v === null && rawValues[i] !== '')) return alert('Enter valid finite numbers or fractions; leave only the intended unknown blank.');
+      if (bVal === 0 || dVal === 0) return alert('Ratio denominators must not be zero.');
+      const count = parsed.filter((v) => v !== null).length;
 
       let solvedA = aVal;
       let solvedB = bVal;
@@ -1008,7 +1013,8 @@ const screenResolutions = [
         const right = cVal / dVal;
         const crossL = aVal * dVal;
         const crossR = bVal * cVal;
-        const isEq = Math.abs(crossL - crossR) < 1e-7;
+        if (![left, right, crossL, crossR].every(Number.isFinite)) return alert("Result outside supported range.");
+        const isEq = Math.abs(left - right) <= 1e-10 * Math.max(1, Math.abs(left), Math.abs(right));
 
         steps = [
           `Cross Multiplication: A &times; D vs B &times; C`,
@@ -1017,11 +1023,11 @@ const screenResolutions = [
           `Fractions: ${aVal}/${bVal} = ${fmt(left, 5)} | ${cVal}/${dVal} = ${fmt(right, 5)}`,
           isEq
             ? `Conclusion: Cross products are equal. The ratios are EQUIVALENT (${aVal}:${bVal} = ${cVal}:${dVal})`
-            : crossL > crossR
-            ? `Conclusion: Cross product A&times;D > B&times;C. Ratio A:B is GREATER THAN C:D (${aVal}:${bVal} > ${cVal}:${dVal})`
-            : `Conclusion: Cross product A&times;D < B&times;C. Ratio A:B is LESS THAN C:D (${aVal}:${bVal} < ${cVal}:${dVal})`
+            : left > right
+            ? `Conclusion: The first quotient is greater. Ratio A:B is GREATER THAN C:D (${aVal}:${bVal} > ${cVal}:${dVal})`
+            : `Conclusion: The first quotient is smaller. Ratio A:B is LESS THAN C:D (${aVal}:${bVal} < ${cVal}:${dVal})`
         ];
-        targetFound = isEq ? 'Equivalent (=)' : crossL > crossR ? 'A:B > C:D' : 'A:B < C:D';
+        targetFound = isEq ? 'Equivalent (=)' : left > right ? 'A:B > C:D' : 'A:B < C:D';
       } else if (count === 2 && aVal !== null && bVal !== null) {
         // Simplify 2 terms
         const simp = simplifyRatio2(aVal, bVal);
@@ -1039,6 +1045,7 @@ const screenResolutions = [
         return alert('Please enter at least 2 values to simplify, or 3 values to find the missing 4th.');
       }
 
+      if (count === 3 && (![solvedA,solvedB,solvedC,solvedD].every(Number.isFinite) || solvedB === 0 || solvedD === 0)) return alert('No finite ratio with a nonzero denominator exists for these inputs.');
       const resPrimary = document.getElementById('res-primary-val');
       const resPrimarySub = document.getElementById('res-primary-sub');
       const resLowest = document.getElementById('res-lowest-val');
@@ -1051,7 +1058,10 @@ const screenResolutions = [
       const b = solvedB ?? bVal ?? 1;
       const simp = simplifyRatio2(a, b);
 
-      if (resPrimary) resPrimary.textContent = targetFound ? `${targetFound} = ${fmt(solvedD ?? solvedC ?? solvedB ?? solvedA ?? 0)}` : `${fmt(a)} : ${fmt(b)}`;
+      if (resPrimary) {
+        const resultByKey: Record<string, number | null> = { A: solvedA, B: solvedB, C: solvedC, D: solvedD };
+        resPrimary.textContent = count === 3 ? targetFound + ' = ' + fmt(resultByKey[targetFound] ?? 0) : targetFound;
+      }
       if (resPrimarySub) resPrimarySub.textContent = `${fmt(a)} : ${fmt(b)} = ${fmt(solvedC ?? 0)} : ${fmt(solvedD ?? 0)}`;
       if (resLowest) resLowest.textContent = `${simp.a} : ${simp.b}`;
       if (resLowestGcd) resLowestGcd.textContent = `GCD = ${fmt(simp.gcd)}`;

@@ -70,12 +70,12 @@ export function formatDateLocal(d: Date): string {
  * Parse YYYY-MM-DD string into UTC timestamp in milliseconds.
  */
 export function parseDateUtc(dateStr: string): number {
-  if (!dateStr || typeof dateStr !== 'string') return NaN;
-  const parts = dateStr.split('-').map((p) => parseInt(p, 10));
-  if (parts.length < 3 || isNaN(parts[0]) || isNaN(parts[1]) || isNaN(parts[2])) {
-    return NaN;
-  }
-  return Date.UTC(parts[0], parts[1] - 1, parts[2]);
+  if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return NaN;
+  const [y,m,d] = dateStr.split('-').map(Number);
+  if (y<1||m<1||m>12||d<1||d>31) return NaN;
+  const date = new Date(0); date.setUTCFullYear(y,m-1,d); date.setUTCHours(0,0,0,0);
+  if (date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d) return NaN;
+  return date.getTime();
 }
 
 /**
@@ -105,10 +105,10 @@ export function generateRecurringCashFlows(input: XirrRecurringInput): CashFlowI
   const recAmt = Math.abs(Number(recurringAmount) || 0);
   const matAmt = Math.abs(Number(maturityAmount) || 0);
 
-  if (recAmt <= 0) {
+  if (!Number.isFinite(recAmt) || recAmt <= 0) {
     throw new Error('Recurring investment amount must be greater than zero.');
   }
-  if (matAmt <= 0) {
+  if (!Number.isFinite(matAmt) || matAmt <= 0) {
     throw new Error('Maturity amount must be greater than zero.');
   }
 
@@ -127,7 +127,7 @@ export function generateRecurringCashFlows(input: XirrRecurringInput): CashFlowI
   const freqNorm = String(frequency || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
   while (currentUtc < tMaturity) {
-    if (count > 5000) break; // Safety cutoff against infinite loop
+    if (count >= 5000) throw new Error('Too many recurring cash flows; shorten the date range.');
 
     runningCumulative += recAmt;
     cashFlows.push({
@@ -198,7 +198,7 @@ export function generateRecurringCashFlows(input: XirrRecurringInput): CashFlowI
  * Pure numerical XIRR solver for an arbitrary list of cash flows.
  */
 export function solveXirrRate(cashFlows: CashFlowItem[]): number | null {
-  if (!cashFlows || cashFlows.length < 2) return null;
+  if (!cashFlows || cashFlows.length < 2 || cashFlows.some(c=>!Number.isFinite(c.amount)||!Number.isFinite(parseDateUtc(c.date)))) return null;
 
   // 1. Sort cash flows chronologically
   const sorted = [...cashFlows].sort((a, b) => {
@@ -347,6 +347,7 @@ export function calculateCustomXirr(cashFlows: CashFlowItem[]): XirrResult {
     throw new Error('At least two cash flows (one outflow and one inflow) are required.');
   }
 
+  if(cashFlows.some(c=>!Number.isFinite(c.amount)||!Number.isFinite(parseDateUtc(c.date)))) throw new Error('Every cash flow must have a valid date and finite amount.');
   const sorted = [...cashFlows].sort((a, b) => parseDateUtc(a.date) - parseDateUtc(b.date));
 
   const totalInvested = sorted

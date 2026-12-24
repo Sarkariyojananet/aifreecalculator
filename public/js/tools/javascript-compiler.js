@@ -118,8 +118,8 @@ console.log(\`Found \${primes.length} primes in range.\`);
   if (clearBtn) {
     clearBtn.addEventListener('click', function () {
       codeEditor.value = '';
-      outputConsole.textContent = 'Code cleared. Press "Run Code" or Ctrl+Enter to execute.';
-      statusBadge.textContent = 'Ready';
+      outputConsole.textContent = 'Editor cleared. Execution unavailable; edit or download the source.';
+      statusBadge.textContent = 'Editor only';
       statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
       if (executionTimeEl) executionTimeEl.textContent = '0ms';
     });
@@ -147,83 +147,11 @@ console.log(\`Found \${primes.length} primes in range.\`);
     });
   }
 
-  runBtn.addEventListener('click', async function () {
-    const code = codeEditor.value.trim();
-    if (!code) {
-      outputConsole.textContent = 'No code to execute. Please enter JavaScript code above.';
-      return;
-    }
-
-    outputConsole.textContent = '';
-    statusBadge.textContent = 'Running...';
-    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300';
-
-    const logs = [];
-    const originalLog = console.log;
-    const originalWarn = console.warn;
-    const originalError = console.error;
-    const originalTable = console.table;
-
-    function formatItem(item) {
-      if (typeof item === 'object' && item !== null) {
-        try {
-          return JSON.stringify(item, null, 2);
-        } catch {
-          return String(item);
-        }
-      }
-      return String(item);
-    }
-
-    console.log = (...args) => {
-      logs.push(args.map(formatItem).join(' '));
-      originalLog.apply(console, args);
-    };
-    console.warn = (...args) => {
-      logs.push('[WARN] ' + args.map(formatItem).join(' '));
-      originalWarn.apply(console, args);
-    };
-    console.error = (...args) => {
-      logs.push('[ERROR] ' + args.map(formatItem).join(' '));
-      originalError.apply(console, args);
-    };
-    console.table = (data) => {
-      logs.push(formatItem(data));
-      originalTable.apply(console, [data]);
-    };
-
-    const startTime = performance.now();
-
-    try {
-      // Async IIFE wrapper for supporting top-level await
-      const wrappedCode = `(async () => {\n${code}\n})()`;
-      const result = await eval(wrappedCode);
-
-      const elapsed = Math.round(performance.now() - startTime);
-      if (executionTimeEl) executionTimeEl.textContent = `${elapsed}ms`;
-
-      let output = logs.join('\n');
-      if (result !== undefined && !output.includes(String(result))) {
-        output += (output ? '\n\n' : '') + `[Return Value]: ${formatItem(result)}`;
-      }
-
-      outputConsole.textContent = output || 'Code executed successfully (no console output).';
-      statusBadge.textContent = 'Success';
-      statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
-    } catch (err) {
-      const elapsed = Math.round(performance.now() - startTime);
-      if (executionTimeEl) executionTimeEl.textContent = `${elapsed}ms`;
-
-      let output = logs.length ? logs.join('\n') + '\n\n' : '';
-      output += `[Runtime Error]: ${err.message || err}`;
-      outputConsole.textContent = output;
-      statusBadge.textContent = 'Error';
-      statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
-    } finally {
-      console.log = originalLog;
-      console.warn = originalWarn;
-      console.error = originalError;
-      console.table = originalTable;
-    }
-  });
+  // Execution disabled until an isolated, resource-limited engine is verified.
+  runBtn.disabled = true;
+  runBtn.title = 'Execution temporarily unavailable';
+  runBtn.textContent = 'Execution unavailable';
+  const unavailable = 'Execution is unavailable. Edit, copy or download the source code and run it in a trusted local environment.';
+  if (outputConsole) outputConsole.textContent = unavailable;
+  if (statusBadge) statusBadge.textContent = 'Editor only';
 })();

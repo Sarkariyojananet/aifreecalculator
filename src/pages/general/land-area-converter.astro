@@ -1,11 +1,17 @@
 ---
 import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 import { LAND_UNITS } from '../../lib/calculators/land-area';
+import { extractLocaleFromPath } from '../../i18n/utils';
+const isHindi = Astro.props.lang === 'hi' || extractLocaleFromPath(Astro.url.pathname).lang === 'hi';
+const labels = isHindi ? {"quick":"त्वरित रूपांतरण:","presetBigha":"1 बीघा (उत्तर प्रदेश)","presetGaj":"100 गज (प्लॉट)","presetAcre":"1 एकड़","presetGuntha":"1 गुंठा (महाराष्ट्र)","presetCent":"10 सेंट (दक्षिण भारत)","presetSqft":"1000 वर्ग फुट","enterArea":"जमीन का क्षेत्रफल दर्ज करें","areaValue":"क्षेत्रफल का मान","selectUnit":"इकाई चुनें","fromDimensions":"या प्लॉट की लंबाई × चौड़ाई से क्षेत्रफल निकालें","apply":"रूपांतरण में उपयोग करें →","length":"लंबाई (फुट)","width":"चौड़ाई (फुट)","e50":"जैसे 50","e30":"जैसे 30","plotArea":"प्लॉट का क्षेत्रफल","convert":"क्षेत्रफल बदलें →","clear":"साफ़ करें (✕)","ready":"रूपांतरण के लिए तैयार","instructions":"जमीन या प्लॉट का क्षेत्रफल और उसकी इकाई दर्ज करें। क्षेत्रफल बदलें बटन से सभी उपलब्ध इकाइयों के मान देखें।","total":"कुल मानक क्षेत्रफल","sqft":"वर्ग फुट","gaj":"गज","acre":"एकड़","guntha":"गुंठा","biswa":"बिस्वा","gajTitle":"गज / वर्ग गज","acreTitle":"एकड़","gunthaTitle":"गुंठा","biswaTitle":"बिस्वा (चयनित उदाहरण)","tip":"भारत में बीघा और बिस्वा का मान स्थान के अनुसार बदलता है। यहाँ उदाहरण के रूपांतरण गुणक हैं; जमीन के सौदे से पहले स्थानीय राजस्व अभिलेख से सही मान की पुष्टि करें।","matrix":"सभी इकाइयों में क्षेत्रफल का रूपांतरण","matrixDescription":"राष्ट्रीय और क्षेत्रीय सभी उपलब्ध इकाइयों में क्षेत्रफल एक साथ देखें।","all":"सभी","universal":"सार्वभौमिक","north":"उत्तर भारत","southWest":"दक्षिण व पश्चिम","east":"पूर्व भारत","invalid":"कृपया सही इकाई में कम से कम 0.0001 का क्षेत्रफल दर्ज करें।","invalidPlot":"सही, शून्य से अधिक लंबाई और चौड़ाई दर्ज करें।"} : {"quick":"Quick Conversions:","presetBigha":"1 Bigha (UP)","presetGaj":"100 Gaj (Plot)","presetAcre":"1 Acre","presetGuntha":"1 Guntha (MH)","presetCent":"10 Cent (South)","presetSqft":"1000 Sq Ft","enterArea":"Enter Land Area Value","areaValue":"Area Value","selectUnit":"Select Unit (इकाई)","fromDimensions":"Or Calculate from Plot Dimensions (Length × Width)","apply":"Apply to Converter →","length":"Length (Feet)","width":"Width (Feet)","e50":"e.g. 50","e30":"e.g. 30","plotArea":"Plot Area","convert":"Convert Land Area →","clear":"Clear (✕)","ready":"Ready to Convert","instructions":"Enter your land or plot area, pick the source measurement unit, then convert to see equivalents in all supported units.","total":"Total Standard Area","sqft":"Sq Ft","gaj":"Gaj","acre":"Acre","guntha":"Guntha","biswa":"Biswa","gajTitle":"Gaj / Sq Yards","acreTitle":"Acres (एकड़)","gunthaTitle":"Guntha (गुंठा)","biswaTitle":"Biswa (बिस्वा)","tip":"In India, Bigha and Biswa vary by locality. The calculator uses example factors; confirm the correct factor with the relevant local revenue records before a transaction.","matrix":"Complete All-Units Land Conversion Matrix","matrixDescription":"Equivalent area in all national and regional land units simultaneously.","all":"All","universal":"Universal","north":"North","southWest":"South & West","east":"East","invalid":"Enter an area of at least 0.0001 in a valid unit.","invalidPlot":"Enter valid, positive length and width."};
+const hindiUnitNames: Record<string, string> = {"sqft":"वर्ग फुट","gaj":"गज / वर्ग गज","sqm":"वर्ग मीटर (m²)","acre":"एकड़","hectare":"हेक्टेयर","are":"आर","bigha_up":"पक्का बीघा (क्षेत्रीय उदाहरण)","bigha_hr":"कच्चा बीघा (क्षेत्रीय उदाहरण)","biswa":"बिस्वा (पक्का बीघा का उदाहरण)","kanal":"कनाल","marla":"मरला","killa":"किल्ला","guntha":"गुंठा","cent":"सेंट","ground":"ग्राउंड (चेन्नई)","ankanam":"अंकणम","kattha_bihar":"कट्ठा (बिहार/झारखंड उदाहरण)","kattha_bengal":"काठा (बंगाल उदाहरण)","dhur":"धुर","decimal":"डिसमिल"};
+const hindiRegions: Record<string, string> = {"Universal":"सार्वभौमिक","North India":"उत्तर भारत","South & West":"दक्षिण व पश्चिम भारत","East India":"पूर्व भारत"};
+const unitsData = LAND_UNITS.map(u => ({ id:u.id, name:isHindi ? hindiUnitNames[u.id] || u.hindiName : u.name, secondary:isHindi ? hindiRegions[u.region] : u.hindiName, factor:u.sqftFactor, region:u.region, desc:isHindi ? `1 ${hindiUnitNames[u.id] || u.hindiName} = ${u.sqftFactor.toLocaleString('hi-IN', {maximumFractionDigits:6})} वर्ग फुट` : u.description }));
 ---
 
 <CalculatorLayout
-  title="Land Area Converter – Bigha, Gaj, Acre, Guntha & Sq Ft (जमीन नापने का कैलकुलेटर)"
-  description="Free online Indian land area converter. Convert Bigha, Biswa, Gaj, Guntha, Acre, Cent, Ground, Square Feet, and Square Meters with state-specific accurate formulas."
+  title="Land Area Converter – Bigha, Gaj, Acre & Sq Ft"
+  description="Convert land area between bigha, acre, gaj, kanal, marla, square feet and other units. Check regional factors and calculate rectangular plot area."
   category="General"
   calculatorName="Land Area Converter"
   slug="land-area-converter"
@@ -29,25 +35,25 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
     <div class="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
       <div class="flex flex-wrap items-center gap-1.5 text-xs">
         <span class="font-bold text-slate-600 dark:text-slate-400 mr-1 flex items-center gap-1">
-          <span>⚡</span> Quick Conversions:
+          <span>⚡</span> {labels.quick}
         </span>
         <button type="button" class="btn-land-preset rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer transition" data-val="1" data-unit="bigha_up">
-          1 Bigha (UP)
+          {labels.presetBigha}
         </button>
         <button type="button" class="btn-land-preset rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer transition" data-val="100" data-unit="gaj">
-          100 Gaj (Plot)
+          {labels.presetGaj}
         </button>
         <button type="button" class="btn-land-preset rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer transition" data-val="1" data-unit="acre">
-          1 Acre
+          {labels.presetAcre}
         </button>
         <button type="button" class="btn-land-preset rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer transition" data-val="1" data-unit="guntha">
-          1 Guntha (MH)
+          {labels.presetGuntha}
         </button>
         <button type="button" class="btn-land-preset rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer transition" data-val="10" data-unit="cent">
-          10 Cent (South)
+          {labels.presetCent}
         </button>
         <button type="button" class="btn-land-preset rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer transition" data-val="1000" data-unit="sqft">
-          1000 Sq Ft
+          {labels.presetSqft}
         </button>
       </div>
     </div>
@@ -59,14 +65,14 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
       <div class="lg:col-span-7 space-y-5 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-900 sm:p-7">
         
         <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <span>🗺️</span> Enter Land Area Value
+          <span>🗺️</span> {labels.enterArea}
         </h2>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Area Value -->
+          <!-- Area input -->
           <div class="space-y-1.5">
             <label for="land-val-input" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Area Value
+              {labels.areaValue}
             </label>
             <input
               type="number"
@@ -81,15 +87,15 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
           <!-- Unit Selector -->
           <div class="space-y-1.5">
             <label for="land-unit-select" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Select Unit (इकाई)
+              {labels.selectUnit}
             </label>
             <select
               id="land-unit-select"
               class="w-full rounded-xl border border-slate-300 bg-slate-50 py-3 px-3.5 text-sm font-semibold text-slate-900 focus:border-blue-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-800 dark:text-white"
             >
-              {LAND_UNITS.map(u => (
+              {unitsData.map(u => (
                 <option value={u.id} selected={u.id === 'bigha_up'}>
-                  {u.name} — {u.hindiName}
+                  {u.name} — {u.secondary}
                 </option>
               ))}
             </select>
@@ -100,40 +106,41 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
         <div class="rounded-2xl border border-dashed border-slate-200 p-4 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40">
           <div class="text-xs font-bold text-slate-700 dark:text-slate-300 mb-2 flex items-center justify-between">
             <span class="flex items-center gap-1.5">
-              <span>📐</span> Or Calculate from Plot Dimensions (Length × Width)
+              <span>📐</span> {labels.fromDimensions}
             </span>
-            <button type="button" id="btn-apply-plot" class="text-blue-600 hover:underline text-[11px] font-semibold">Apply to Converter →</button>
+            <button type="button" id="btn-apply-plot" class="text-blue-600 hover:underline text-[11px] font-semibold">{labels.apply}</button>
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <label class="text-slate-500 font-medium">Length (Feet)</label>
-              <input type="number" id="plot-length" placeholder="e.g. 50" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+              <label class="text-slate-500 font-medium">{labels.length}</label>
+              <input type="number" id="plot-length" placeholder={labels.e50} class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
             </div>
             <div>
-              <label class="text-slate-500 font-medium">Width (Feet)</label>
-              <input type="number" id="plot-width" placeholder="e.g. 30" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
+              <label class="text-slate-500 font-medium">{labels.width}</label>
+              <input type="number" id="plot-width" placeholder={labels.e30} class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-white" />
             </div>
           </div>
           <div class="mt-2 text-[11px] text-slate-500" id="plot-calc-summary">
-            Plot Area: <strong>0 Sq Ft</strong> (0 Gaj)
+            {labels.plotArea}: <strong>0 {labels.sqft}</strong> (0 {labels.gaj})
           </div>
         </div>
 
         <!-- Action Buttons -->
+        <p id="land-error" role="alert" class="hidden text-sm text-red-700 dark:text-red-300"></p>
         <div class="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
           <button
             type="button"
             id="btn-calc-land"
             class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3.5 text-center text-sm font-black text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer"
           >
-            Convert Land Area →
+            {labels.convert}
           </button>
           <button
             type="button"
             id="btn-clear-land"
             class="rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-center text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 cursor-pointer"
           >
-            Clear (✕)
+            {labels.clear}
           </button>
         </div>
 
@@ -142,21 +149,21 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
       <!-- RESULTS PLACEHOLDER (Visible until Calculate is clicked) -->
       <div id="land-results-placeholder" class="lg:col-span-5 flex flex-col items-center justify-center p-8 text-center rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 min-h-85">
         <span class="text-4xl mb-3">📐</span>
-        <h4 class="text-base font-bold text-slate-800 dark:text-slate-200">Ready to Convert</h4>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">Enter your land or plot area, pick your source measurement unit, then click <strong>Convert Land Area</strong> to see exact equivalents across all national and regional units.</p>
+        <h4 class="text-base font-bold text-slate-800 dark:text-slate-200">{labels.ready}</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{labels.instructions}</p>
       </div>
 
       <!-- HIGHLIGHT SUMMARY CARD (Hidden until Calculate is clicked) -->
       <div id="results-section" class="hidden lg:col-span-5 flex-col justify-between space-y-4 rounded-3xl border border-blue-200/80 bg-linear-to-b from-blue-50/60 to-white p-5 shadow-xl shadow-slate-900/5 dark:border-blue-900/40 dark:from-slate-900 dark:to-slate-950 sm:p-7">
         
         <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Total Standard Area</div>
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">{labels.total}</div>
           <div class="mt-2">
             <div class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white font-mono" id="res-total-sqft">
-              27,225 Sq Ft
+              27,225 {labels.sqft}
             </div>
             <div class="text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1" id="res-source-summary">
-              = 1 Bigha (UP, Rajasthan, Bihar)
+              = 1 {unitsData.find(u => u.id === 'bigha_up')?.name}
             </div>
           </div>
         </div>
@@ -164,25 +171,25 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
         <!-- Common Equivalents Grid -->
         <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
           <div class="rounded-xl border border-slate-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/80">
-            <div class="text-[11px] font-medium text-slate-500">Gaj / Sq Yards</div>
-            <div class="text-base font-bold text-blue-600 dark:text-blue-400 font-mono" id="res-quick-gaj">3,025 Gaj</div>
+            <div class="text-[11px] font-medium text-slate-500">{labels.gajTitle}</div>
+            <div class="text-base font-bold text-blue-600 dark:text-blue-400 font-mono" id="res-quick-gaj">3,025 {labels.gaj}</div>
           </div>
           <div class="rounded-xl border border-slate-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/80">
-            <div class="text-[11px] font-medium text-slate-500">Acres (एकड़)</div>
-            <div class="text-base font-bold text-slate-900 dark:text-white font-mono" id="res-quick-acre">0.625 Acre</div>
+            <div class="text-[11px] font-medium text-slate-500">{labels.acreTitle}</div>
+            <div class="text-base font-bold text-slate-900 dark:text-white font-mono" id="res-quick-acre">0.625 {labels.acre}</div>
           </div>
           <div class="rounded-xl border border-slate-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/80">
-            <div class="text-[11px] font-medium text-slate-500">Guntha (गुंठा)</div>
-            <div class="text-base font-bold text-slate-900 dark:text-white font-mono" id="res-quick-guntha">25 Guntha</div>
+            <div class="text-[11px] font-medium text-slate-500">{labels.gunthaTitle}</div>
+            <div class="text-base font-bold text-slate-900 dark:text-white font-mono" id="res-quick-guntha">25 {labels.guntha}</div>
           </div>
           <div class="rounded-xl border border-slate-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/80">
-            <div class="text-[11px] font-medium text-slate-500">Biswa (बिस्वा)</div>
-            <div class="text-base font-bold text-slate-900 dark:text-white font-mono" id="res-quick-biswa">20 Biswa</div>
+            <div class="text-[11px] font-medium text-slate-500">{labels.biswaTitle}</div>
+            <div class="text-base font-bold text-slate-900 dark:text-white font-mono" id="res-quick-biswa">20 {labels.biswa}</div>
           </div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white/80 p-3 text-xs text-slate-600 dark:border-slate-800 dark:bg-slate-900/80 dark:text-slate-400">
-          💡 <strong>Tip:</strong> In India, Bigha measurement varies by state. Standard "Pucca Bigha" equals 27,225 sq ft (3,025 sq yd).
+          💡 {labels.tip}
         </div>
 
       </div>
@@ -195,20 +202,20 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span>📊</span> Complete All-Units Land Conversion Matrix
+            <span>📊</span> {labels.matrix}
           </h3>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Equivalent area in all national and regional land units simultaneously.
+            {labels.matrixDescription}
           </p>
         </div>
 
         <!-- Filter tabs -->
         <div class="flex items-center gap-1 overflow-x-auto text-xs font-semibold">
-          <button type="button" class="btn-matrix-filter active rounded-lg bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950 dark:text-blue-300" data-filter="all">All</button>
-          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="Universal">Universal</button>
-          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="North India">North</button>
-          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="South & West">South & West</button>
-          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="East India">East</button>
+          <button type="button" class="btn-matrix-filter active rounded-lg bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950 dark:text-blue-300" data-filter="all">{labels.all}</button>
+          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="Universal">{labels.universal}</button>
+          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="North India">{labels.north}</button>
+          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="South & West">{labels.southWest}</button>
+          <button type="button" class="btn-matrix-filter rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300" data-filter="East India">{labels.east}</button>
         </div>
       </div>
 
@@ -225,10 +232,10 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
     <article class="prose prose-slate dark:prose-invert max-w-none text-sm leading-relaxed space-y-5 pt-4">
       <h2 class="text-xl font-bold text-slate-900 dark:text-white">How Indian Land Units Change Across State Borders</h2>
       <p>
-        Walk into a tehsil office in Hisar or Karnal and ask the size of a Bigha, and the patwari will quote 12,100 square feet. Cross into Uttar Pradesh or eastern Rajasthan, and the exact same word jumps to 27,225 square feet. That mismatch catches more rural land buyers and residential plot investors off guard than anything else on a sale deed or Jamabandi extract.
+        A bigha is not a single fixed area across India. For example, this calculator offers a 12,100 sq ft bigha used in some parts of Haryana and Punjab and a 27,225 sq ft pucca bigha used in some areas of Uttar Pradesh, Bihar and Rajasthan. Confirm the exact local factor on the relevant land record before selecting a preset.
       </p>
       <p>
-        Official registries increasingly log plots in Hectares and Square Meters, yet brokers and farmers still negotiate in Gaj, Kanal, Marla, Guntha, Cent, Ground, or Bigha. Historical chain surveys (<em>Jarib</em>) varied by district. Using a state-aware land area converter before signing an agreement prevents overpaying and avoids stamp duty disputes.
+        Choose the unit recorded in the deed or survey, enter the area and select Convert. Each result is calculated by first multiplying the entered area by its square-foot factor, then dividing by the factor of the target unit. For a rectangular plot measuring 50 ft × 30 ft, enter those dimensions and apply the result: 1,500 sq ft ÷ 9 = approximately 166.67 square yards (gaj). For irregular plots, use surveyed area; length × width is not a reliable substitute.
       </p>
 
       <h3 class="text-base font-bold text-slate-900 dark:text-white">Why One Bigha Isn't Equal Across India</h3>
@@ -371,7 +378,7 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
 
       <h3 class="text-base font-bold text-slate-900 dark:text-white">Quick Mental Conversions for Site Visits</h3>
       <p>
-        When a broker quotes plot sizes on site and you don't want to pull up a table, these five ratios handle almost every residential and farm deal:
+        Here are four ratios you can use to check the calculator against the figures on a land measurement record:
       </p>
       <ul class="list-disc pl-5 space-y-1.5 text-slate-700 dark:text-slate-300">
         <li>Multiply Gaj by 9 to get Square Feet (150 Gaj × 9 = 1,350 sq ft), and divide Square Feet by 9 to get Gaj.</li>
@@ -397,62 +404,44 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
     <div class="space-y-3">
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900" open>
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">1 Gaj me kitne square feet hote hain? (How many sq ft in 1 Gaj?)</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">1 Gaj (Square Yard) me exactly <strong>9 Square Feet</strong> hote hain (3 feet length × 3 feet width = 9 sq ft). For example, 100 Gaj ka plot = 900 sq ft, aur 200 Gaj ka plot = 1,800 sq ft hota hai.</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">One square yard (area gaj) is exactly <strong>9 sq ft</strong>. A 100 gaj plot is 900 sq ft; a 200 gaj plot is 1,800 sq ft. A linear yard is different: it measures length, not area.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">1 Acre me kitne Bigha, Gaj aur Square Feet hote hain?</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">1 Acre me standard <strong>43,560 Square Feet</strong> (4,840 Gaj / Square Yards) hote hain. UP, Bihar aur Rajasthan ke standard Pucca Bigha (27,225 sq ft) ke hisaab se 1 Acre me <strong>1.60 Bigha</strong> hote hain. Wahi Haryana/Punjab ke Kaccha Bigha (12,100 sq ft) me 1 Acre = <strong>3.60 Bigha</strong> hota hai.</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">One acre is exactly <strong>43,560 sq ft</strong> (4,840 sq yd). With a local 27,225 sq ft bigha, it equals 1.60 bigha; with a 12,100 sq ft bigha, it equals 3.60 bigha. Check which factor applies before converting.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">1 Guntha kitne square feet aur Gaj ke barabar hota hai?</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Maharashtra, Gujarat aur Karnataka me 1 Guntha exactly <strong>1,089 Square Feet</strong> (121 Gaj / Square Yards) ke barabar hota hai. Exactly <strong>40 Gunthas make 1 Acre</strong> (40 × 1,089 = 43,560 sq ft).</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Using the 1,089 sq ft guntha convention, one guntha is 121 sq yd, and 40 gunthas equal one acre (40 × 1,089 = 43,560 sq ft).</p>
       </details>
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">1 Cent kitne square feet hota hai South India me?</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Tamil Nadu, Kerala, Andhra Pradesh aur Telangana me 1 Cent exactly <strong>435.60 Square Feet</strong> (48.4 Gaj) ke barabar hota hai. Exactly <strong>100 Cents make 1 Acre</strong> (100 × 435.6 = 43,560 sq ft).</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">One cent is one hundredth of an acre: 435.6 sq ft or 48.4 sq yd. Therefore, 100 cents equal one acre.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">Punjab aur Haryana me Kanal aur Marla ka kya conversion rate hai?</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Punjab, Haryana aur Jammu & Kashmir me standard revenue system ke anusaar: 1 Marla = <strong>272.25 Square Feet</strong> (30.25 Gaj), 1 Kanal = 20 Marlas = <strong>5,445 Square Feet</strong> (605 Gaj), aur 8 Kanals make 1 standard Acre (43,560 sq ft).</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Under the 272.25 sq ft marla convention, 20 marlas equal a kanal (5,445 sq ft), and 8 kanals equal one acre. A 250 sq ft marla is used in some contexts, so confirm the local convention.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">1 Hectare me kitne Acre aur Square Feet hote hain?</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">1 Hectare me exactly <strong>10,000 Square Meters</strong> hote hain. Imperial units me convert karein to 1 Hectare = <strong>2.471 Acres</strong> ya <strong>1,07,639 Square Feet</strong> (11,960 Gaj) hota hai. Sabhi central government bhulekh records me land area hectare me darj hota hai.</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">One hectare is exactly <strong>10,000 m²</strong>, approximately 2.471 acres or 107,639 sq ft. Land records can use different units by location; use the unit stated on your own record.</p>
       </details>
       <details class="group rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <summary class="cursor-pointer font-semibold text-slate-900 dark:text-white">What is the difference between Pucca Bigha and Kaccha Bigha?</summary>
-        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Pucca Bigha is the standard revenue unit used in formal land registry deeds across Uttar Pradesh, Bihar, and Rajasthan, measuring exactly 27,225 sq ft (3,025 Gaj). Kaccha Bigha is an informal localized agricultural unit used in parts of Western UP, Punjab, and Haryana, measuring approximately one-third to one-half of a Pucca Bigha (commonly 12,100 sq ft or 9,075 sq ft).</p>
+        <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Pucca and kaccha bigha are regional terms, not nationwide legal standards. This calculator supplies example factors of 27,225 and 12,100 sq ft. Verify the officially applicable local factor, especially before a sale, valuation or measurement.</p>
       </details>
     </div>
   </Fragment>
 </CalculatorLayout>
 
-<script is:inline>
+<script is:inline define:vars={{ unitsData, labels, isHindi }}>
 (function initLandConverter() {
-  const unitsData = [
-    { id: 'sqft', name: 'Square Feet (sq ft)', hindi: 'वर्ग फुट', factor: 1, region: 'Universal', desc: '144 sq inches' },
-    { id: 'gaj', name: 'Gaj / Sq Yard', hindi: 'गज / वर्ग गज', factor: 9, region: 'Universal', desc: '1 Gaj = 9 sq ft' },
-    { id: 'sqm', name: 'Square Meter (m²)', hindi: 'वर्ग मीटर', factor: 10.7639104, region: 'Universal', desc: '1 m × 1 m' },
-    { id: 'acre', name: 'Acre', hindi: 'एकड़', factor: 43560, region: 'Universal', desc: '43,560 sq ft (4,840 Gaj)' },
-    { id: 'hectare', name: 'Hectare', hindi: 'हेक्टेयर', factor: 107639.104, region: 'Universal', desc: '10,000 m² (~2.471 Acres)' },
-    { id: 'are', name: 'Are', hindi: 'आर', factor: 1076.39104, region: 'Universal', desc: '100 m²' },
-    { id: 'bigha_up', name: 'Bigha (UP, Rajasthan, Bihar)', hindi: 'पक्का बीघा', factor: 27225, region: 'North India', desc: '3,025 Gaj (165 ft × 165 ft)' },
-    { id: 'bigha_hr', name: 'Bigha (Haryana, Punjab)', hindi: 'कच्चा बीघा', factor: 12100, region: 'North India', desc: '1,344 Gaj' },
-    { id: 'biswa', name: 'Biswa (UP, Delhi, Haryana)', hindi: 'बिस्वा', factor: 1361.25, region: 'North India', desc: '1/20th Bigha (1361.25 sq ft)' },
-    { id: 'kanal', name: 'Kanal (Punjab, Haryana)', hindi: 'कनाल', factor: 5445, region: 'North India', desc: '1/8th Acre (605 Gaj)' },
-    { id: 'marla', name: 'Marla (Punjab, Haryana)', hindi: 'मरला', factor: 272.25, region: 'North India', desc: '1/20th Kanal (30.25 Gaj)' },
-    { id: 'killa', name: 'Killa (Punjab, Haryana)', hindi: 'किल्ला', factor: 43560, region: 'North India', desc: 'Equivalent to 1 Acre' },
-    { id: 'guntha', name: 'Guntha (MH, Gujarat, Karnataka)', hindi: 'गुंठा', factor: 1089, region: 'South & West', desc: '121 Gaj (1/40th Acre)' },
-    { id: 'cent', name: 'Cent (Tamil Nadu, Kerala, AP)', hindi: 'सेंट', factor: 435.6, region: 'South & West', desc: '1/100th Acre' },
-    { id: 'ground', name: 'Ground (Chennai)', hindi: 'ग्राउंड', factor: 2400, region: 'South & West', desc: '2,400 sq ft (~5.5 Cents)' },
-    { id: 'ankanam', name: 'Ankanam (Andhra Pradesh)', hindi: 'अंकणम', factor: 72, region: 'South & West', desc: '72 sq ft' },
-    { id: 'kattha_bihar', name: 'Kattha (Bihar, Jharkhand)', hindi: 'कट्ठा', factor: 1361.25, region: 'East India', desc: '1/20th Bigha' },
-    { id: 'kattha_bengal', name: 'Kattha (West Bengal)', hindi: 'काठा (बंगाल)', factor: 720, region: 'East India', desc: '720 sq ft' },
-    { id: 'dhur', name: 'Dhur (Bihar, Jharkhand)', hindi: 'धुर', factor: 68.0625, region: 'East India', desc: '1/20th Kattha' },
-    { id: 'decimal', name: 'Decimal / Dismil (Odisha, WB)', hindi: 'डिसमिल', factor: 435.6, region: 'East India', desc: '1/100th Acre' },
-  ];
+
 
   let currentFilter = 'all';
+  const errorBox = document.getElementById('land-error');
+  function showError(message) { if (errorBox) {errorBox.textContent=message;errorBox.classList.remove('hidden');} }
+  function clearError() { if(errorBox) {errorBox.textContent='';errorBox.classList.add('hidden');} }
 
   const valInput = document.getElementById('land-val-input');
   const unitSelect = document.getElementById('land-unit-select');
@@ -471,22 +460,23 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
 
   function formatNum(num) {
     if (num >= 1000) {
-      return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      return num.toLocaleString(isHindi ? 'hi-IN' : 'en-IN', { maximumFractionDigits: 2 });
     } else if (num >= 1) {
-      return num.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+      return num.toLocaleString(isHindi ? 'hi-IN' : 'en-IN', { maximumFractionDigits: 4 });
     } else {
-      return num.toLocaleString('en-IN', { maximumFractionDigits: 6 });
+      return num.toLocaleString(isHindi ? 'hi-IN' : 'en-IN', { maximumFractionDigits: 6 });
     }
   }
 
   function render() {
-    const val = parseFloat(valInput?.value) || 0;
+    const val = valInput?.valueAsNumber;
     const unitId = unitSelect?.value || 'bigha_up';
-    const activeUnit = unitsData.find(u => u.id === unitId) || unitsData[0];
-
+    const activeUnit = unitsData.find(u => u.id === unitId);
+    if (!activeUnit || !Number.isFinite(val) || val < 0.0001 || !Number.isFinite(val * activeUnit.factor)) { showError(labels.invalid); hideResults(); return false; }
+    clearError();
     const totalSqFt = val * activeUnit.factor;
 
-    if (resSqft) resSqft.textContent = `${formatNum(totalSqFt)} Sq Ft`;
+    if (resSqft) resSqft.textContent = `${formatNum(totalSqFt)} ${labels.sqft}`;
     if (resSource) resSource.textContent = `= ${val} ${activeUnit.name}`;
 
     const totalGaj = totalSqFt / 9;
@@ -494,10 +484,10 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
     const totalGuntha = totalSqFt / 1089;
     const totalBiswa = totalSqFt / 1361.25;
 
-    if (resGaj) resGaj.textContent = `${formatNum(totalGaj)} Gaj`;
-    if (resAcre) resAcre.textContent = `${formatNum(totalAcre)} Acre`;
-    if (resGuntha) resGuntha.textContent = `${formatNum(totalGuntha)} Guntha`;
-    if (resBiswa) resBiswa.textContent = `${formatNum(totalBiswa)} Biswa`;
+    if (resGaj) resGaj.textContent = `${formatNum(totalGaj)} ${labels.gaj}`;
+    if (resAcre) resAcre.textContent = `${formatNum(totalAcre)} ${labels.acre}`;
+    if (resGuntha) resGuntha.textContent = `${formatNum(totalGuntha)} ${labels.guntha}`;
+    if (resBiswa) resBiswa.textContent = `${formatNum(totalBiswa)} ${labels.biswa}`;
 
     // Render matrix
     if (matrixContainer) {
@@ -512,7 +502,7 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
           <div class="rounded-xl border ${isCurrent ? 'border-blue-600 bg-blue-50/50 dark:border-blue-500 dark:bg-blue-950/40' : 'border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-800/40'} p-3.5 transition hover:shadow-xs">
             <div class="flex items-center justify-between text-xs">
               <span class="font-semibold text-slate-700 dark:text-slate-300">${u.name}</span>
-              <span class="rounded-md bg-white dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-300">${u.hindi}</span>
+              <span class="rounded-md bg-white dark:bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-500 dark:text-slate-300">${u.secondary}</span>
             </div>
             <div class="mt-2 text-lg font-black text-slate-900 dark:text-white font-mono">
               ${formatNum(convertedVal)}
@@ -522,6 +512,7 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
         `;
       }).join('');
     }
+    return true;
   }
 
   let hasCalculated = false;
@@ -531,20 +522,28 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
   const resultsSection = document.getElementById('results-section');
   const matrixSection = document.getElementById('land-matrix-section');
 
-  function showResults() {
+  function hideResults() {
+    resultsPlaceholder?.classList.remove('hidden');
+    resultsSection?.classList.add('hidden');
+    resultsSection?.classList.remove('flex');
+    matrixSection?.classList.add('hidden');
+    document.getElementById('calc-action-bar-container')?.classList.add('hidden');
+  }
+  function showResults(scrollResult = true) {
     hasCalculated = true;
-    render();
+    if (!render()) return;
     resultsPlaceholder?.classList.add('hidden');
     resultsSection?.classList.remove('hidden');
     resultsSection?.classList.add('flex');
     matrixSection?.classList.remove('hidden');
     const bar = document.getElementById('calc-action-bar-container');
     if (bar) bar.classList.remove('hidden');
-    resultsSection?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (scrollResult) resultsSection?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function clearCalculator() {
     hasCalculated = false;
+    clearError();
     if (valInput) valInput.value = '1';
     if (unitSelect) unitSelect.value = 'bigha_up';
     if (plotLen) plotLen.value = '';
@@ -559,17 +558,18 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
     if (bar) bar.classList.add('hidden');
   }
 
-  btnCalc?.addEventListener('click', showResults);
+  btnCalc?.addEventListener('click', () => showResults());
+  valInput?.addEventListener('keydown', e => {if(e.key==='Enter'){e.preventDefault();showResults();}});
   btnClear?.addEventListener('click', clearCalculator);
 
   // Plot dimension calculator
   function updatePlot() {
-    const l = parseFloat(plotLen?.value) || 0;
-    const w = parseFloat(plotWid?.value) || 0;
-    const sqft = l * w;
+    const l = plotLen?.valueAsNumber;
+    const w = plotWid?.valueAsNumber;
+    const sqft = Number.isFinite(l) && Number.isFinite(w) && l>0 && w>0 && Number.isFinite(l*w) ? l*w : 0;
     const gaj = sqft / 9;
     if (plotSummary) {
-      plotSummary.innerHTML = `Plot Area: <strong>${formatNum(sqft)} Sq Ft</strong> (${formatNum(gaj)} Gaj)`;
+      plotSummary.textContent = `${labels.plotArea}: ${formatNum(sqft)} ${labels.sqft} (${formatNum(gaj)} ${labels.gaj})`;
     }
   }
 
@@ -577,9 +577,10 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
   plotWid?.addEventListener('input', updatePlot);
 
   btnApplyPlot?.addEventListener('click', () => {
-    const l = parseFloat(plotLen?.value) || 0;
-    const w = parseFloat(plotWid?.value) || 0;
-    const sqft = l * w;
+    const l = plotLen?.valueAsNumber;
+    const w = plotWid?.valueAsNumber;
+    const sqft = l*w;
+    if (!Number.isFinite(l) || !Number.isFinite(w) || l<=0 || w<=0 || !Number.isFinite(sqft)) { showError(labels.invalidPlot); hideResults(); return; }
     if (sqft > 0 && valInput && unitSelect) {
       valInput.value = sqft;
       unitSelect.value = 'sqft';
@@ -587,8 +588,8 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
     }
   });
 
-  valInput?.addEventListener('input', () => { if (hasCalculated) render(); });
-  unitSelect?.addEventListener('change', () => { if (hasCalculated) render(); });
+  valInput?.addEventListener('input', () => { if (hasCalculated) showResults(false); });
+  unitSelect?.addEventListener('change', () => { if (hasCalculated) showResults(false); });
 
   // Quick presets
   document.querySelectorAll('.btn-land-preset').forEach(btn => {
@@ -609,7 +610,7 @@ import { LAND_UNITS } from '../../lib/calculators/land-area';
       btn.classList.add('active', 'bg-blue-50', 'text-blue-700', 'dark:bg-blue-950', 'dark:text-blue-300');
       btn.classList.remove('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-300');
       currentFilter = btn.dataset.filter;
-      if (hasCalculated) render();
+      if (hasCalculated) showResults(false);
     });
   });
 })();

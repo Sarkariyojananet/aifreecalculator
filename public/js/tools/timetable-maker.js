@@ -143,16 +143,19 @@
     items: []
   };
 
+  let hasSavedSchedule = false;
   try {
     const saved = localStorage.getItem(storageKey);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed && Array.isArray(parsed.items)) {
-        scheduleState.items = parsed.items;
+        hasSavedSchedule = true;
+        scheduleState.items = parsed.items.filter(item => item && typeof item.title === "string" && DAYS.includes(item.day));
         if (parsed.title) scheduleState.title = parsed.title;
-        if (parsed.daysCount) scheduleState.daysCount = parsed.daysCount;
+        if (parsed.daysCount === 5 || parsed.daysCount === 7) scheduleState.daysCount = parsed.daysCount;
         if (Array.isArray(parsed.timeSlots) && parsed.timeSlots.length > 0) {
-          scheduleState.timeSlots = parsed.timeSlots;
+          scheduleState.timeSlots = [...new Set(parsed.timeSlots.filter(slot => typeof slot === "string" && slot.trim()))];
+          if (!scheduleState.timeSlots.length) scheduleState.timeSlots = [...DEFAULT_TIMES];
         }
       }
     }
@@ -160,8 +163,8 @@
     console.warn('LocalStorage access error', e);
   }
 
-  // If no items loaded, populate with preset
-  if (!scheduleState.items || scheduleState.items.length === 0) {
+  // An intentionally cleared saved timetable must stay empty on reload.
+  if (!hasSavedSchedule) {
     scheduleState.items = Array.isArray(config.items) ? [...config.items] : [];
     if (!scheduleState.title && config.defaultTitle) {
       scheduleState.title = config.defaultTitle;
@@ -203,19 +206,15 @@
     let hours = parseInt(match[1], 10);
     const minutes = parseInt(match[2], 10);
     const ampm = match[3] ? match[3].toUpperCase() : null;
+    if (minutes > 59 || (ampm ? hours < 1 || hours > 12 : hours > 23)) return -1;
     if (ampm === 'PM' && hours < 12) hours += 12;
     if (ampm === 'AM' && hours === 12) hours = 0;
     return hours * 60 + minutes;
   }
 
   function parseHourKey(str) {
-    if (!str) return '';
-    const match = str.trim().match(/(\d{1,2}):(\d{2})(?:\s*([APap][Mm]))?/);
-    if (!match) return str.trim().toLowerCase();
-    let hours = parseInt(match[1], 10);
-    const ampm = match[3] ? match[3].toUpperCase() : (hours >= 12 ? 'PM' : 'AM');
-    if (hours > 12) hours -= 12;
-    return `${String(hours).padStart(2, '0')} ${ampm}`;
+    const minutes = timeToMinutes(str);
+    return minutes >= 0 ? String(Math.floor(minutes / 60)) : String(str || "").trim().toLowerCase();
   }
 
   function addMinutesToTime(timeStr, minsToAdd) {
@@ -230,13 +229,34 @@
     return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
   }
 
-  function matchItemToSlot(item, timeSlot) {
-    if (item.slot && item.slot === timeSlot) return true;
-    if (item.time && item.time === timeSlot) return true;
+  function resolveItemSlot(item, slots) {
+    if (item.slot && slots.includes(item.slot)) return item.slot;
+    if (item.time && slots.includes(item.time)) return item.time;
     const itemHour = parseHourKey(item.time);
-    const slotHour = parseHourKey(timeSlot);
-    if (itemHour && slotHour && itemHour === slotHour) return true;
-    return false;
+    return slots.find(slot => itemHour && itemHour === parseHourKey(slot));
+  }
+
+  function ensureScheduleSlots() {
+    const slots = scheduleState.timeSlots || [...DEFAULT_TIMES];
+    function addMissingSlot(label) {
+      const minutes = timeToMinutes(label);
+      const idx = minutes < 0 ? -1 : slots.findIndex(slot => timeToMinutes(slot) > minutes);
+      if (idx < 0) slots.push(label); else slots.splice(idx, 0, label);
+    }
+    for (const item of scheduleState.items) {
+      if (item.slot && !slots.includes(item.slot)) addMissingSlot(item.slot);
+      else if (!resolveItemSlot(item, slots) && item.time) addMissingSlot(item.time);
+    }
+    scheduleState.timeSlots = slots;
+  }
+
+  function matchItemToSlot(item, timeSlot) {
+    return resolveItemSlot(item, scheduleState.timeSlots || DEFAULT_TIMES) === timeSlot;
+  }
+
+  function escapeGridText(value) {
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
   // DOM Elements
@@ -337,6 +357,7 @@
 
   function renderGrid() {
     if (!gridContainer) return;
+    ensureScheduleSlots();
 
     if (printTitleHeader) {
       printTitleHeader.textContent = scheduleState.title || 'My Timetable Schedule';
@@ -372,8 +393,8 @@
             <tr class="border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
               <td class="p-2 sm:p-3 font-mono text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 text-center bg-slate-50/60 dark:bg-slate-900/60 border-r border-slate-200 dark:border-slate-800 whitespace-nowrap">
                 <div class="flex items-center justify-center gap-1.5 group/time">
-                  <span class="cursor-pointer hover:text-blue-600" title="Click to rename time slot" onclick="window.__TT_EDIT_SLOT('${timeSlot}')">${timeSlot}</span>
-                  <button type="button" class="hidden group-hover/time:inline-block text-[10px] text-slate-400 hover:text-blue-600 cursor-pointer print:hidden" title="Edit this time slot" onclick="event.stopPropagation(); window.__TT_EDIT_SLOT('${timeSlot}')">✏️</button>
+                  <span class="cursor-pointer hover:text-blue-600" title="Click to rename time slot" data-tt-edit-slot="${escapeGridText(timeSlot)}">${escapeGridText(timeSlot)}</span>
+                  <button type="button" class="hidden group-hover/time:inline-block text-[10px] text-slate-400 hover:text-blue-600 cursor-pointer print:hidden" title="Edit this time slot" data-tt-edit-slot="${escapeGridText(timeSlot)}">✏️</button>
                 </div>
               </td>`;
 
@@ -384,7 +405,7 @@
 
         html += `
               <td class="p-1.5 sm:p-2 border-r border-slate-100 dark:border-slate-800/60 last:border-r-0 align-top min-w-27.5 sm:min-w-32.5 h-16 relative group cursor-pointer hover:bg-blue-50/40 dark:hover:bg-blue-950/20"
-                  data-day="${d}" data-slot="${timeSlot}" onclick="window.__TT_OPEN_ADD('${d}', '${timeSlot}')">`;
+                  data-tt-add-day="${d}" data-tt-add-slot="${escapeGridText(timeSlot)}">`;
 
         if (eventsInCell.length > 0) {
           for (const ev of eventsInCell) {
@@ -392,12 +413,12 @@
             const timeRange = ev.endTime ? `${ev.time} - ${ev.endTime}` : ev.time;
             html += `
                 <div class="mb-1 p-1.5 rounded-lg border ${palette.border} ${palette.bg} ${palette.text} shadow-xs transition transform hover:scale-[1.02] cursor-pointer"
-                     onclick="event.stopPropagation(); window.__TT_OPEN_EDIT('${ev.id}')"
-                     title="${ev.title} (${timeRange}) ${ev.location ? '📍 ' + ev.location : ''}">
-                  <div class="font-bold text-xs leading-tight line-clamp-1">${ev.title}</div>
+                     data-tt-edit-id="${escapeGridText(ev.id)}"
+                     title="${escapeGridText(ev.title)} (${escapeGridText(timeRange)}) ${ev.location ? '📍 ' + escapeGridText(ev.location) : ''}">
+                  <div class="font-bold text-xs leading-tight line-clamp-1">${escapeGridText(ev.title)}</div>
                   <div class="flex items-center justify-between text-[10px] mt-0.5 opacity-85 font-mono">
-                    <span class="truncate font-semibold">${timeRange}</span>
-                    ${ev.location ? `<span class="truncate ml-1 font-sans">📍${ev.location}</span>` : ''}
+                    <span class="truncate font-semibold">${escapeGridText(timeRange)}</span>
+                    ${ev.location ? `<span class="truncate ml-1 font-sans">📍${escapeGridText(ev.location)}</span>` : ''}
                   </div>
                 </div>`;
           }
@@ -428,6 +449,9 @@
       </div>`;
 
     gridContainer.innerHTML = html;
+    gridContainer.querySelectorAll("[data-tt-edit-slot]").forEach(el => el.addEventListener("click", event => { event.stopPropagation(); window.__TT_EDIT_SLOT(el.dataset.ttEditSlot); }));
+    gridContainer.querySelectorAll("[data-tt-add-day]").forEach(el => el.addEventListener("click", () => window.__TT_OPEN_ADD(el.dataset.ttAddDay, el.dataset.ttAddSlot)));
+    gridContainer.querySelectorAll("[data-tt-edit-id]").forEach(el => el.addEventListener("click", event => { event.stopPropagation(); window.__TT_OPEN_EDIT(el.dataset.ttEditId); }));
 
     if (statsCount) {
       statsCount.textContent = scheduleState.items.length;
@@ -455,6 +479,7 @@
     const newSlot = prompt('Edit Time Slot Label (e.g. 08:30 AM or 08:30 - 09:15):', oldSlot);
     if (newSlot && newSlot.trim() && newSlot.trim() !== oldSlot) {
       const trimmed = newSlot.trim();
+      if (scheduleState.timeSlots.includes(trimmed)) { alert("That row already exists. Choose a different label."); return; }
       const idx = scheduleState.timeSlots.indexOf(oldSlot);
       if (idx >= 0) {
         scheduleState.timeSlots[idx] = trimmed;

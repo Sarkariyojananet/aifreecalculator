@@ -3,20 +3,12 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
 const faqs = [
   {
-    question: "How do I convert an SVG file to PNG format?",
-    answer: "Upload your SVG graphic or paste SVG code into our tool. Select your target scale (e.g. 1x, 2x for Retina, 4x for Ultra-HD) or custom pixel dimensions, and click Download PNG Image."
+    "question": "Create a PNG for a logo or icon – how do I do this?",
+    "answer": "For a 200 × 100 SVG logo, set a 2× scale to export 400 × 200 pixels. Keep the background transparent if needed and check the output. A PNG has fixed pixel dimensions even when its SVG source scales."
   },
   {
-    question: "Why convert vector SVG to raster PNG?",
-    answer: "SVG files are vector XML documents that may not render correctly in standard image viewers, social media platforms, or certain office apps. Converting to high-resolution PNG renders vectors into universally viewable raster images."
-  },
-  {
-    question: "Can I upscale SVG to very high resolutions without blurriness?",
-    answer: "Yes! Because SVG is vector-based, our converter rasterizes vectors at your chosen multiplier (such as 2x, 4x, or 8x) with crystal-clear edges and zero pixelation."
-  },
-  {
-    question: "Are my SVG graphics kept private?",
-    answer: "Yes. The conversion occurs entirely within your browser's local sandbox using the DOMParser, Blob URLs, and HTML5 Canvas APIs. No data is sent over the internet."
+    "question": "What should I check in the exported image?",
+    "answer": "SVG is rendered as an image, not inserted as live document markup. Some external resources, active content and unsupported SVG features may not render. Oversized or invalid input is rejected; retain the vector original."
   }
 ];
 
@@ -24,8 +16,8 @@ const faqs = [
 
 <CalculatorLayout
   layoutVariant="workspace"
-  title="SVG to PNG Converter - High Resolution Vector Rasterizer"
-  description="Convert SVG vector files to high-resolution PNG format online for free. Scale up to 8x (Retina & 4K), retain transparency, 100% private in-browser rasterizer."
+  title="SVG to PNG Converter – Rasterize Vectors"
+  description="Render a valid SVG as a PNG with a chosen pixel size. Image-only preview, 5 MB source and 8192px/32 MP output limits."
   category="Image Tools"
   calculatorName="SVG to PNG Converter"
   slug="svg-to-png"
@@ -234,106 +226,44 @@ const faqs = [
         return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
       }
 
+      let sourceUrl = '', outputUrl = '', sourceName = 'vector-export.svg', renderId = 0;
+      function clearResult() {
+        renderId++; if (outputUrl) URL.revokeObjectURL(outputUrl); outputUrl = '';
+        if (targetPreview) targetPreview.removeAttribute('src');
+        if (btnDownload) { btnDownload.removeAttribute('href'); btnDownload.setAttribute('aria-disabled','true'); }
+        if (targetSize) targetSize.textContent = '—'; if (targetDims) targetDims.textContent = '—';
+      }
+      function clearSource() { clearResult(); currentSvgText = ''; if (sourceUrl) URL.revokeObjectURL(sourceUrl); sourceUrl = ''; if (svgContainer) svgContainer.replaceChildren(); }
       function handleSvgString(svgText: string, fileName: string, fileSize: number) {
-        currentSvgText = svgText;
-
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(svgText, 'image/svg+xml');
-        const svgEl = doc.querySelector('svg');
-
-        if (!svgEl) {
-          alert('Could not parse valid SVG XML from this file.');
-          return;
-        }
-
-        // Determine base dimensions
-        let w = parseFloat(svgEl.getAttribute('width') || '');
-        let h = parseFloat(svgEl.getAttribute('height') || '');
-
-        if (isNaN(w) || isNaN(h)) {
-          const viewBox = svgEl.getAttribute('viewBox');
-          if (viewBox) {
-            const parts = viewBox.split(/[\s,]+/).map(Number);
-            if (parts.length === 4) {
-              w = parts[2];
-              h = parts[3];
-            }
-          }
-        }
-
-        baseWidth = Math.round(w) || 400;
-        baseHeight = Math.round(h) || 400;
-
-        if (srcSize) srcSize.textContent = formatBytes(fileSize);
-        if (srcDims) srcDims.textContent = `${baseWidth} × ${baseHeight}`;
-
-        if (customWidth) customWidth.value = String(baseWidth);
-        if (customHeight) customHeight.value = String(baseHeight);
-
-        if (svgContainer) {
-          svgContainer.innerHTML = '';
-          const cloned = svgEl.cloneNode(true) as SVGElement;
-          cloned.setAttribute('style', 'max-height: 260px; max-width: 100%; height: auto;');
-          svgContainer.appendChild(cloned);
-        }
-
-        if (uploadZone) uploadZone.classList.add('hidden');
-        if (workspaceZone) workspaceZone.classList.remove('hidden');
-
-        rasterize();
+        clearSource();
+        if (svgText.length > 5 * 1024 * 1024 || /<!DOCTYPE/i.test(svgText)) { alert('SVG exceeds the 5 MB text limit or contains an unsupported DOCTYPE.'); return; }
+        const doc = new DOMParser().parseFromString(svgText,'image/svg+xml'); const svgEl=doc.documentElement;
+        if (doc.querySelector('parsererror') || svgEl.localName !== 'svg' || svgEl.namespaceURI !== 'http://www.w3.org/2000/svg') { alert('Could not parse a valid SVG document.'); return; }
+        let w = Number(svgEl.getAttribute('width')?.replace(/px$/i,'') || NaN), h = Number(svgEl.getAttribute('height')?.replace(/px$/i,'') || NaN);
+        const vb = svgEl.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(Number);
+        if ((!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0) && vb?.length===4) { w=vb[2]; h=vb[3]; }
+        baseWidth = Math.max(1, Math.round(Number.isFinite(w)&&w>0?w:400)); baseHeight = Math.max(1, Math.round(Number.isFinite(h)&&h>0?h:400));
+        if (baseWidth>8192 || baseHeight>8192 || baseWidth*baseHeight>32000000) { alert('SVG dimensions exceed the supported canvas limit (8192 pixels per side, 32 MP).'); return; }
+        currentSvgText=svgText; sourceName=fileName;
+        if (srcSize) srcSize.textContent=formatBytes(fileSize); if (srcDims) srcDims.textContent=baseWidth+' × '+baseHeight;
+        if(customWidth)customWidth.value=String(baseWidth); if(customHeight)customHeight.value=String(baseHeight);
+        sourceUrl=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml;charset=utf-8'}));
+        if(svgContainer) { const preview=new Image(); preview.alt='SVG source preview'; preview.style.cssText='max-height:260px;max-width:100%;height:auto'; preview.src=sourceUrl; svgContainer.replaceChildren(preview); }
+        if(uploadZone)uploadZone.classList.add('hidden'); if(workspaceZone)workspaceZone.classList.remove('hidden'); rasterize();
       }
-
       function rasterize() {
-        if (!currentSvgText) return;
-
-        let targetW = parseInt(customWidth?.value || '0', 10);
-        let targetH = parseInt(customHeight?.value || '0', 10);
-
-        if (!targetW || targetW <= 0) targetW = baseWidth * currentScale;
-        if (!targetH || targetH <= 0) targetH = baseHeight * currentScale;
-
-        const svgBlob = new Blob([currentSvgText], { type: 'image/svg+xml;charset=utf-8' });
-        const URLObj = window.URL || window.webkitURL || window;
-        const blobURL = URLObj.createObjectURL(svgBlob);
-
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          canvas.width = targetW;
-          canvas.height = targetH;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return;
-
-          const bg = bgChoice?.value || 'transparent';
-          if (bg !== 'transparent') {
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          } else {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-          }
-
-          ctx.drawImage(img, 0, 0, targetW, targetH);
-          URLObj.revokeObjectURL(blobURL);
-
-          canvas.toBlob((blob) => {
-            if (!blob) return;
-            const pngUrl = URLObj.createObjectURL(blob);
-            if (targetPreview) targetPreview.src = pngUrl;
-            if (targetSize) targetSize.textContent = formatBytes(blob.size);
-            if (targetDims) targetDims.textContent = `${targetW} × ${targetH} px`;
-
-            if (btnDownload) {
-              btnDownload.href = pngUrl;
-              const baseName = currentFile?.name.replace(/\.[^/.]+$/, '') || 'vector-export';
-              btnDownload.download = `${baseName}-${targetW}x${targetH}.png`;
-            }
-          }, 'image/png');
-        };
-        img.src = blobURL;
+        clearResult(); if (!currentSvgText || !sourceUrl) return;
+        const targetW=Number(customWidth?.value), targetH=Number(customHeight?.value);
+        if(!Number.isInteger(targetW)||!Number.isInteger(targetH)||targetW<=0||targetH<=0||targetW>8192||targetH>8192||targetW*targetH>32000000) { if(targetDims)targetDims.textContent='Invalid size (8192px / 32 MP maximum)';return; }
+        const id=renderId, img=new Image();
+        img.onload=()=>{ if(id!==renderId)return; const canvas=document.createElement('canvas');canvas.width=targetW;canvas.height=targetH;const ctx=canvas.getContext('2d');if(!ctx)return;
+          const bg=bgChoice?.value||'transparent'; if(bg!=='transparent'){ctx.fillStyle=bg;ctx.fillRect(0,0,targetW,targetH);}
+          try {ctx.drawImage(img,0,0,targetW,targetH);canvas.toBlob((blob)=>{if(!blob||id!==renderId)return;outputUrl=URL.createObjectURL(blob);if(targetPreview)targetPreview.src=outputUrl;if(targetSize)targetSize.textContent=formatBytes(blob.size);if(targetDims)targetDims.textContent=targetW+' × '+targetH+' px';if(btnDownload){btnDownload.href=outputUrl;btnDownload.download=sourceName.replace(/\.[^/.]+$/,'')+'-'+targetW+'x'+targetH+'.png';btnDownload.removeAttribute('aria-disabled');}},'image/png');}catch{if(targetDims)targetDims.textContent='Could not rasterize this SVG.';}
+        };img.onerror=()=>{if(id===renderId&&targetDims)targetDims.textContent='Could not load this SVG.';};img.src=sourceUrl;
       }
-
       function handleFile(file: File) {
         if (!file) return;
+        if (file.size > 5 * 1024 * 1024) { clearSource(); alert('SVG file exceeds 5 MB.'); return; }
         currentFile = file;
         const reader = new FileReader();
         reader.onload = (e) => {
@@ -413,10 +343,12 @@ const faqs = [
       });
 
       btnReset?.addEventListener('click', () => {
+        clearSource();
         if (fileInput) fileInput.value = '';
         if (uploadZone) uploadZone.classList.remove('hidden');
         if (workspaceZone) workspaceZone.classList.add('hidden');
       });
     })();
   </script>
+<Fragment slot="content"><section class="space-y-3"><h2 class="text-xl font-bold">Create a PNG for a logo or icon</h2><p>For a 200 × 100 SVG logo, set a 2× scale to export 400 × 200 pixels. Keep the background transparent if needed and check the output. A PNG has fixed pixel dimensions even when its SVG source scales.</p><h2 class="text-xl font-bold">What to check before export</h2><p>SVG is rendered as an image, not inserted as live document markup. Some external resources, active content and unsupported SVG features may not render. Oversized or invalid input is rejected; retain the vector original.</p></section></Fragment>
 </CalculatorLayout>

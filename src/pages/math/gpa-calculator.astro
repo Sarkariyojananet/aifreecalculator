@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="GPA Calculator – College, High School & Cumulative GPA"
-  description="Calculate your GPA, cumulative GPA, weighted GPA, unweighted GPA, and percentage-to-GPA conversions with customizable grading scales."
+  title="GPA Calculator – College, School & Cumulative"
+  description="Calculate credit-weighted college GPA, high school and cumulative GPA or estimate a target GPA. Verify your institution’s grading scale."
   category="Math"
   calculatorName="GPA Calculator"
   slug="gpa-calculator"
@@ -345,6 +345,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   <!-- EDUCATIONAL SEO ARTICLE SLOT (Styled matching age.astro) -->
   <Fragment slot="content">
+<section class="space-y-2"><h2 class="text-xl font-bold">Calculate a credit-weighted GPA</h2><p>On a 4.0 scale, if a 3-credit course earns 4.0 grade points and a 2-credit course earns 3.0, GPA = (3 × 4 + 2 × 3) ÷ (3 + 2) = 3.60. Enter the credit hours and grades separately. Your school may use a different grade mapping, weighted courses or excluded subjects. A percentage-to-GPA conversion is an estimate, not an official transcript conversion.</p></section>
     <section class="gpa-content">
       <h2>GPA Calculator</h2>
       <p>
@@ -702,10 +703,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   });
 
   // Render College Rows
+  function escapeGpaText(value) { return String(value ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
   function renderCollegeRows() {
     collegeList.innerHTML = collegeCourses.map((c, idx) => `
       <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs">
-        <input type="text" value="${c.name}" data-idx="${idx}" class="col-name flex-1 min-w-[140px] rounded-xl border border-slate-300 bg-white p-2.5 font-semibold dark:border-slate-700 dark:bg-slate-900" placeholder="Course Name" />
+        <input type="text" value="${escapeGpaText(c.name)}" data-idx="${idx}" class="col-name flex-1 min-w-[140px] rounded-xl border border-slate-300 bg-white p-2.5 font-semibold dark:border-slate-700 dark:bg-slate-900" placeholder="Course Name" />
         <div class="flex items-center gap-2">
           <input type="number" value="${c.credits}" min="0.5" max="20" step="0.5" data-idx="${idx}" class="col-cr w-16 sm:w-20 rounded-xl border border-slate-300 bg-white p-2.5 text-center font-bold dark:border-slate-700 dark:bg-slate-900" placeholder="Credits" />
           <select data-idx="${idx}" class="col-gr w-24 rounded-xl border border-slate-300 bg-white p-2.5 font-bold dark:border-slate-700 dark:bg-slate-900 cursor-pointer">
@@ -747,7 +749,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   function renderHsRows() {
     hsList.innerHTML = hsCourses.map((c, idx) => `
       <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs">
-        <input type="text" value="${c.name}" data-idx="${idx}" class="hs-name flex-1 min-w-[140px] rounded-xl border border-slate-300 bg-white p-2.5 font-semibold dark:border-slate-700 dark:bg-slate-900" placeholder="Subject Name" />
+        <input type="text" value="${escapeGpaText(c.name)}" data-idx="${idx}" class="hs-name flex-1 min-w-[140px] rounded-xl border border-slate-300 bg-white p-2.5 font-semibold dark:border-slate-700 dark:bg-slate-900" placeholder="Subject Name" />
         <div class="flex items-center gap-2">
           <select data-idx="${idx}" class="hs-lvl w-24 rounded-xl border border-slate-300 bg-white p-2.5 font-bold dark:border-slate-700 dark:bg-slate-900 cursor-pointer">
             <option value="Regular" ${c.level === 'Regular' ? 'selected' : ''}>Regular (+0)</option>
@@ -797,17 +799,17 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     const rows = [];
 
     collegeCourses.forEach((c, i) => {
-      const cr = parseFloat(c.credits) || 0;
+      const cr = Number(c.credits);
       const base = gradePointsMap[c.grade] ?? 0;
       const pts = cr * base;
-      if (cr > 0) {
+      if (Number.isFinite(cr) && cr > 0 && Number.isFinite(pts)) {
         totCred += cr;
         totPts += pts;
         rows.push({ name: c.name || `Course ${i+1}`, level: 'College', cr, gr: c.grade, base, pts });
       }
     });
 
-    if (totCred === 0) {
+    if (!Number.isFinite(totCred) || !Number.isFinite(totPts) || totCred <= 0) {
       errCollege.textContent = 'Please enter at least one valid course with credit hours greater than 0.';
       errCollege.classList.remove('hidden');
       gpaResultsCard.classList.add('hidden');
@@ -836,7 +838,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
     resBreakdownTbody.innerHTML = rows.map(r => `
       <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-        <td class="p-2.5 font-bold text-slate-900 dark:text-white">${r.name}</td>
+        <td class="p-2.5 font-bold text-slate-900 dark:text-white">${escapeGpaText(r.name)}</td>
         <td class="p-2.5 text-slate-500">${r.level}</td>
         <td class="p-2.5 text-center font-bold">${r.cr}</td>
         <td class="p-2.5 text-center font-bold text-blue-600 dark:text-blue-400">${r.gr}</td>
@@ -915,7 +917,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
     resBreakdownTbody.innerHTML = rows.map(r => `
       <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-        <td class="p-2.5 font-bold text-slate-900 dark:text-white">${r.name}</td>
+        <td class="p-2.5 font-bold text-slate-900 dark:text-white">${escapeGpaText(r.name)}</td>
         <td class="p-2.5 text-purple-600 dark:text-purple-400 font-bold">${r.level}</td>
         <td class="p-2.5 text-center font-bold">${r.cr}</td>
         <td class="p-2.5 text-center font-bold text-blue-600 dark:text-blue-400">${r.gr}</td>
@@ -944,13 +946,10 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   // Calculate Cumulative GPA
   btnCumCalc.addEventListener('click', () => {
     errCum.classList.add('hidden');
-    const pGpa = parseFloat(cumPrevGpa.value) || 0;
-    const pCr = parseFloat(cumPrevCredits.value) || 0;
-    const nGpa = parseFloat(cumNewGpa.value) || 0;
-    const nCr = parseFloat(cumNewCredits.value) || 0;
+    const pGpa = Number(cumPrevGpa.value || NaN), pCr = Number(cumPrevCredits.value || NaN), nGpa = Number(cumNewGpa.value || NaN), nCr = Number(cumNewCredits.value || NaN);
 
-    if (nCr <= 0) {
-      errCum.textContent = 'New semester credit hours must be greater than zero.';
+    if (![pGpa,pCr,nGpa,nCr].every(Number.isFinite) || pCr < 0 || nCr <= 0 || pGpa < 0 || nGpa < 0 || !Number.isFinite(pGpa*pCr+nGpa*nCr)) {
+      errCum.textContent = 'Enter valid non-negative GPAs and previous credits, and positive new credits.';
       errCum.classList.remove('hidden');
       gpaResultsCard.classList.add('hidden');
       return;

@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Fraction Calculator – Solve, Simplify and Convert Fractions"
-  description="Free fraction calculator with step-by-step solutions. Add, subtract, multiply, and divide fractions, mixed numbers, decimal to fraction, fraction simplifier, and partial fraction decomposition."
+  title="Fraction Calculator – Add, Divide & Simplify"
+  description="Add, subtract, multiply or divide fractions and mixed numbers. Simplify fractions, convert decimals and see the calculation steps."
   category="Math"
   calculatorName="Fraction Calculator"
   slug="fraction-calculator"
@@ -428,6 +428,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   <!-- EDUCATIONAL SEO ARTICLE SLOT (Styled matching age.astro) -->
   <Fragment slot="content">
+<section class="space-y-2"><h2 class="text-xl font-bold">Worked fraction calculations</h2><p>For 1/2 + 1/3, use common denominator 6: 3/6 + 2/6 = 5/6. For division 2/3 ÷ 4/5, multiply by the reciprocal: 2/3 × 5/4 = 10/12 = 5/6. A denominator cannot be zero. For decimal conversion, 0.125 = 125/1000 = 1/8, and 1e−3 represents 1/1000. Exact arithmetic is limited to supported safe integer sizes.</p></section>
     <section class="fraction-content">
       <h2>Fraction Calculator – Solve, Simplify and Convert Fractions</h2>
       <p>
@@ -694,7 +695,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   }
 
   function simplify(num, den) {
-    if (den === 0) return { num: 0, den: 1, err: 'Denominator cannot be zero.' };
+    if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den) || den === 0) throw new Error('Fraction exceeds the supported integer range or has denominator zero.');
     const divisor = gcd(num, den);
     let sNum = num / divisor;
     let sDen = den / divisor;
@@ -748,13 +749,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function calculateBasic() {
     errBasic.classList.add('hidden');
-    const a = parseInt(basicN1.value);
-    const b = parseInt(basicD1.value);
-    const c = parseInt(basicN2.value);
-    const d = parseInt(basicD2.value);
+    resBasicCard.classList.add('hidden');
+    const a = Number(basicN1.value || NaN), b = Number(basicD1.value || NaN), c = Number(basicN2.value || NaN), d = Number(basicD2.value || NaN);
     const op = basicOp.value;
 
-    if (isNaN(a) || isNaN(b) || isNaN(c) || isNaN(d)) {
+    if (![a,b,c,d].every(Number.isSafeInteger)) {
       errBasic.textContent = 'Please enter valid integer numbers for all fraction fields.';
       errBasic.classList.remove('hidden');
       return;
@@ -802,6 +801,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       steps.push(`• Numerator = ${a} × ${d} = ${rawNum}, Denominator = ${b} × ${c} = ${rawDen}`);
     }
 
+    if (![rawNum,rawDen].every(Number.isSafeInteger) || rawDen === 0) {errBasic.textContent='Result outside supported integer range.';errBasic.classList.remove('hidden');return;}
     const simp = simplify(rawNum, rawDen);
     const div = gcd(rawNum, rawDen);
     if (div > 1) {
@@ -857,18 +857,10 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function calculateMixed() {
     errMixed.classList.add('hidden');
-    const w1 = parseInt(mixedW1.value) || 0;
-    const n1 = parseInt(mixedN1.value) || 0;
-    const d1 = parseInt(mixedD1.value) || 1;
-    const op = mixedOp.value;
-    const w2 = parseInt(mixedW2.value) || 0;
-    const n2 = parseInt(mixedN2.value) || 0;
-    const d2 = parseInt(mixedD2.value) || 1;
-
-    if (d1 === 0 || d2 === 0) {
-      errMixed.textContent = 'Denominator cannot be zero.';
-      errMixed.classList.remove('hidden');
-      return;
+    resMixedCard.classList.add('hidden');
+    const w1=Number(mixedW1.value || 0), n1=Number(mixedN1.value || 0), d1=Number(mixedD1.value || NaN), w2=Number(mixedW2.value || 0), n2=Number(mixedN2.value || 0), d2=Number(mixedD2.value || NaN), op=mixedOp.value;
+    if (![w1,n1,d1,w2,n2,d2].every(Number.isSafeInteger) || n1 < 0 || n2 < 0 || d1 <= 0 || d2 <= 0) {
+      errMixed.textContent='Enter whole numbers, non-negative fractional numerators, and positive denominators.';errMixed.classList.remove('hidden');return;
     }
 
     const imp1Num = (w1 < 0 ? -1 : 1) * (Math.abs(w1) * d1 + n1);
@@ -904,6 +896,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       steps.push(`• Multiply by reciprocal: (${imp1Num}/${d1}) × (${d2}/${imp2Num}) = ${rawNum}/${rawDen}`);
     }
 
+    if (![imp1Num,imp2Num,rawNum,rawDen].every(Number.isSafeInteger) || rawDen === 0) {errMixed.textContent='Result outside supported integer range.';errMixed.classList.remove('hidden');return;}
     const simp = simplify(rawNum, rawDen);
     const impStr = simp.den === 1 ? `${simp.num}` : `${simp.num}/${simp.den}`;
     const absNum = Math.abs(simp.num);
@@ -948,33 +941,21 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function calculateDecimal() {
     errDec.classList.add('hidden');
-    const str = decInput.value.trim();
-    const val = parseFloat(str);
-
-    if (isNaN(val)) {
-      errDec.textContent = 'Please enter a valid decimal number.';
-      errDec.classList.remove('hidden');
-      return;
-    }
-
-    const dotIdx = str.indexOf('.');
-    let num = 0;
-    let den = 1;
-    const steps = [];
-
-    if (dotIdx !== -1) {
-      const decPlaces = str.length - dotIdx - 1;
-      den = Math.pow(10, decPlaces);
-      num = Math.round(val * den);
-      steps.push(`• Number has ${decPlaces} decimal places ➔ ${val} = ${num}/${den}`);
-      const simp = simplify(num, den);
-      steps.push(`• Divide by GCD (${gcd(num, den)}): ${simp.num}/${simp.den}`);
-      num = simp.num;
-      den = simp.den;
-    } else {
-      num = val;
-      den = 1;
-    }
+    resDecCard.classList.add('hidden');
+    let num, den;
+    const steps=[];
+    try {
+      const raw=decInput.value.trim(), match=/^([+-]?)([0-9]*)(?:[.]([0-9]*))?(?:[eE]([+-]?[0-9]+))?$/.exec(raw);
+      if(!match || !(match[2]||match[3])) throw new Error('Enter a valid decimal number.');
+      const digits=(match[2]+(match[3]||'')).replace(/^0+/,'')||'0';
+      const exponent=Number(match[4]||0)-(match[3]||'').length;
+      if(!Number.isSafeInteger(exponent)||Math.abs(exponent)>15||digits.length>15)throw new Error('Decimal outside the supported exact integer range.');
+      num=Number(digits)*(match[1]==='-'?-1:1);den=1;
+      if(exponent>=0)num*=10**exponent;else den=10**(-exponent);
+      const reduced=simplify(num,den);
+      steps.push('Write the decimal as '+num+'/'+den+' and reduce to '+reduced.num+'/'+reduced.den+'.');
+      num=reduced.num;den=reduced.den;
+    }catch(error){errDec.textContent=error.message;errDec.classList.remove('hidden');return;}
 
     const fracStr = den === 1 ? `${num}` : `${num}/${den}`;
     const absNum = Math.abs(num);
@@ -1011,10 +992,10 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function calculateSimplifier() {
     errSimp.classList.add('hidden');
-    const n = parseInt(simpNum.value);
-    const d = parseInt(simpDen.value);
+    resSimpCard.classList.add('hidden');
+    const n=Number(simpNum.value || NaN), d=Number(simpDen.value || NaN);
 
-    if (isNaN(n) || isNaN(d)) {
+    if (![n,d].every(Number.isSafeInteger)) {
       errSimp.textContent = 'Please enter valid numerator and denominator integers.';
       errSimp.classList.remove('hidden');
       return;
@@ -1145,6 +1126,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function calculateExpression() {
     errExpr.classList.add('hidden');
+    resExprCard.classList.add('hidden');
     const raw = exprInput.value.trim();
     if (!raw) {
       errExpr.textContent = 'Please enter an expression.';
@@ -1173,6 +1155,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       let pos = 0;
       function parsePrimary() {
         const t = tokens[pos];
+        if (t === '+' || t === '-') {pos++; const result=parsePrimary(); return {num:t==='-'?-result.num:result.num,den:result.den};}
         if (t === '(') {
           pos++;
           const val = parseAddSub();
@@ -1182,7 +1165,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         }
         if (t && /^\d+$/.test(t)) {
           pos++;
-          return { num: parseInt(t), den: 1 };
+          const num=Number(t); if(!Number.isSafeInteger(num)) throw new Error('Integer outside supported range');return {num,den:1};
         }
         throw new Error('Unexpected syntax in expression');
       }
@@ -1217,6 +1200,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       }
 
       const res = parseAddSub();
+      if(pos !== tokens.length)throw new Error('Unexpected trailing input.');
       const fracStr = res.den === 1 ? `${res.num}` : `${res.num}/${res.den}`;
       const absNum = Math.abs(res.num);
       const whole = Math.floor(absNum / res.den) * (res.num < 0 ? -1 : 1);

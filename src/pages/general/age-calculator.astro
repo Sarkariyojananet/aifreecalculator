@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Age Calculator: Calculate Exact Age by Date of Birth Online"
-  description="Calculate your exact chronological age in years, months, weeks, days, and hours from your date of birth, with a live countdown to your next birthday."
+  title="Age Calculator – Years, Months & Days"
+  description="Calculate age on a chosen date in years, months and days from a date of birth. Compare two ages and estimate the next birthday."
   category="General"
   calculatorName="Age Calculator"
   slug="age-calculator"
@@ -422,7 +422,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
           Competitive Exam & Job Age Eligibility Checker
         </h3>
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Verify your exact age against official exam cutoffs (UPSC, SSC, Banking, Defense, School Admission) including category age relaxations.
+          Estimate age against the cutoff and limits you enter. Official recruitment eligibility, relaxations and leap-day rules must be checked separately.
         </p>
 
         <!-- Exam Presets -->
@@ -665,11 +665,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         </p>
 
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          For example, government recruitment examinations in India such as UPSC Civil Services, SSC, banking exams, state PSCs, and defense services define strict cutoff dates like August 1 or January 1. Being older or younger by a single day leads to technical rejection. You can use our dedicated Exam &amp; Job Eligibility tab to select any target cutoff date and verify compliance with age brackets.
+          Use the cutoff date published in the actual recruitment notice, not the date of application. The Exam &amp; Job Eligibility tab compares your age to the limits and relaxation you enter; it does not determine official eligibility or interpret exceptions. For a leap-day birthday, confirm the authority’s convention.
         </p>
 
         <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Similarly, school admissions worldwide require that children reach five or six years of age by September 1 of the enrollment year. Running an age calculator by dob against that benchmark confirms whether a child qualifies for kindergarten or primary school. On the career side, knowing your exact chronological age is essential when planning future pension milestones with a <a href="/finance/retirement-calculator/" class="font-medium text-blue-600 underline dark:text-blue-400">retirement calculator</a> or projecting early wealth compounding via a <a href="/finance/sip-calculator/" class="font-medium text-blue-600 underline dark:text-blue-400">SIP calculator</a>.
+          Age requirements for school admission and pension eligibility vary by place and program. Enter the exact cutoff date and verify the result against the actual rules rather than relying on generic age limits.
         </p>
       </div>
 
@@ -959,15 +959,50 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   const parseDateInput = (val, timeVal) => {
     const [year, month, day] = val.split('-').map(Number);
-    let hours = 0;
-    let mins = 0;
-    if (timeVal) {
-      const [th, tm] = timeVal.split(':').map(Number);
-      if (!isNaN(th)) hours = th;
-      if (!isNaN(tm)) mins = tm;
-    }
-    return new Date(year, month - 1, day, hours, mins, 0, 0);
+    const [hours, mins] = (timeVal || '00:00').split(':').map(Number);
+    const date = new Date(0);
+    date.setFullYear(year, month - 1, day);
+    date.setHours(hours || 0, mins || 0, 0, 0);
+    return date;
   };
+
+  function ageMonthAnchor(date, months) {
+    const d = new Date(date.getTime());
+    const day = d.getDate();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + months);
+    const last = new Date(d.getTime());
+    last.setMonth(last.getMonth() + 1, 0);
+    d.setDate(Math.min(day, last.getDate()));
+    return d;
+  }
+
+  function ageDayNumber(date) {
+    const utc = new Date(0);
+    utc.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate());
+    utc.setUTCHours(0, 0, 0, 0);
+    return utc.getTime() / 86400000;
+  }
+
+  function ageCalendarParts(birth, target) {
+    let totalMonths = (target.getFullYear() - birth.getFullYear()) * 12 +
+      target.getMonth() - birth.getMonth();
+    let anchor = ageMonthAnchor(birth, totalMonths);
+    if (anchor > target) {
+      totalMonths--;
+      anchor = ageMonthAnchor(birth, totalMonths);
+    }
+    let days = ageDayNumber(target) - ageDayNumber(anchor);
+    const dayAnchor = new Date(anchor.getTime());
+    dayAnchor.setDate(dayAnchor.getDate() + days);
+    if (dayAnchor > target) {
+      days--;
+      dayAnchor.setDate(dayAnchor.getDate() - 1);
+    }
+    const minutes = Math.floor((target.getTime() - dayAnchor.getTime()) / 60000);
+    return { y: Math.floor(totalMonths / 12), m: totalMonths % 12, d: days,
+      h: Math.floor(minutes / 60), mins: minutes % 60 };
+  }
 
   const todayStr = toDateInputValue(new Date());
   targetDateInput.value = todayStr;
@@ -1067,30 +1102,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
     hideError();
 
-    // Standard Calendar Subtraction
-    let y = target.getFullYear() - birth.getFullYear();
-    let m = target.getMonth() - birth.getMonth();
-    let d = target.getDate() - birth.getDate();
-    let h = target.getHours() - birth.getHours();
-    let mins = target.getMinutes() - birth.getMinutes();
-
-    if (mins < 0) {
-      h--;
-      mins += 60;
-    }
-    if (h < 0) {
-      d--;
-      h += 24;
-    }
-    if (d < 0) {
-      m--;
-      const prevMonthDays = new Date(target.getFullYear(), target.getMonth(), 0).getDate();
-      d += prevMonthDays;
-    }
-    if (m < 0) {
-      y--;
-      m += 12;
-    }
+    const { y, m, d, h, mins } = ageCalendarParts(birth, target);
 
     // Populate Hero Digits
     resHeroYears.textContent = y;
@@ -1112,7 +1124,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
     // Total Time Lived Equivalents
     const diffMs = target.getTime() - birth.getTime();
-    const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const totalDays = hasTime ? Math.floor(diffMs / (1000 * 60 * 60 * 24)) : ageDayNumber(target) - ageDayNumber(birth);
     const totalWeeks = Math.floor(totalDays / 7);
     const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
     const totalMinutes = Math.floor(diffMs / (1000 * 60));
@@ -1356,24 +1368,12 @@ Calculated on: ${new Date().toLocaleDateString()} via aifreecalculator.com/gener
       return;
     }
 
-    let y = youngerDate.getFullYear() - olderDate.getFullYear();
-    let m = youngerDate.getMonth() - olderDate.getMonth();
-    let d = youngerDate.getDate() - olderDate.getDate();
-
-    if (d < 0) {
-      m--;
-      const prevMonthDays = new Date(youngerDate.getFullYear(), youngerDate.getMonth(), 0).getDate();
-      d += prevMonthDays;
-    }
-    if (m < 0) {
-      y--;
-      m += 12;
-    }
+    const { y, m, d } = ageCalendarParts(olderDate, youngerDate);
 
     diffHeroText.textContent = `${olderName} is older than ${youngerName} by ${y} Years, ${m} Months, ${d} Days`;
 
     const diffMs = youngerDate.getTime() - olderDate.getTime();
-    const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const totalDays = ageDayNumber(youngerDate) - ageDayNumber(olderDate);
     diffResDays.textContent = totalDays.toLocaleString();
     diffResWeeks.textContent = Math.floor(totalDays / 7).toLocaleString();
     diffResHours.textContent = (totalDays * 24).toLocaleString();
@@ -1428,19 +1428,7 @@ Calculated on: ${new Date().toLocaleDateString()} via aifreecalculator.com/gener
 
     if (birth > cutoff) return;
 
-    let y = cutoff.getFullYear() - birth.getFullYear();
-    let m = cutoff.getMonth() - birth.getMonth();
-    let d = cutoff.getDate() - birth.getDate();
-
-    if (d < 0) {
-      m--;
-      const prevMonthDays = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0).getDate();
-      d += prevMonthDays;
-    }
-    if (m < 0) {
-      y--;
-      m += 12;
-    }
+    const { y, m, d } = ageCalendarParts(birth, cutoff);
 
     const effMax = baseMax + relax;
     examResEffMax.textContent = `${effMax} Years (${baseMax} + ${relax} relax)`;
@@ -1467,11 +1455,12 @@ Calculated on: ${new Date().toLocaleDateString()} via aifreecalculator.com/gener
     } else {
       // Eligible
       examStatusBadge.className = 'rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
-      examStatusBadge.textContent = '✅ ELIGIBLE';
+      examStatusBadge.textContent = '✅ WITHIN ENTERED LIMITS';
       examResultBox.classList.add('border-emerald-300', 'bg-emerald-50/60', 'dark:border-emerald-900', 'dark:bg-emerald-950/40');
-      examStatusTitle.textContent = `Eligible: You satisfy the age criteria on ${cutoff.toLocaleDateString()}.`;
-      const remainYears = effMax - 1 - y;
-      const remainMonths = 11 - m;
+      examStatusTitle.textContent = `Within the entered age limits on ${cutoff.toLocaleDateString()}.`;
+      const remainingMonths = Math.max(0, (effMax - y) * 12 - m - (d > 0 ? 1 : 0));
+      const remainYears = Math.floor(remainingMonths / 12);
+      const remainMonths = remainingMonths % 12;
       examStatusDesc.textContent = `You have approximately ${remainYears} years and ${remainMonths} months remaining before reaching the maximum age limit (${effMax} yrs).`;
       examResYearsLeft.textContent = `${effMax - y} years approx.`;
     }

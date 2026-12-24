@@ -113,8 +113,8 @@ account.withdraw(120.0)
   if (clearBtn) {
     clearBtn.addEventListener('click', function () {
       codeEditor.value = '';
-      outputConsole.textContent = 'Code cleared. Press "Run Code" or Ctrl+Enter to execute.';
-      statusBadge.textContent = 'Ready';
+      outputConsole.textContent = 'Editor cleared. Execution unavailable; edit or download the source.';
+      statusBadge.textContent = 'Editor only';
       statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
       if (executionTimeEl) executionTimeEl.textContent = '0ms';
     });
@@ -145,94 +145,11 @@ account.withdraw(120.0)
   let pyodideInstance = null;
   let isPyodideLoading = false;
 
-  async function loadPyodideEngine() {
-    if (pyodideInstance) return pyodideInstance;
-    if (isPyodideLoading) {
-      while (isPyodideLoading) {
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      return pyodideInstance;
-    }
-
-    isPyodideLoading = true;
-    statusBadge.textContent = 'Loading Python runtime...';
-    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300';
-
-    try {
-      if (typeof loadPyodide === 'undefined') {
-        await new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
-          script.onload = resolve;
-          script.onerror = reject;
-          document.head.appendChild(script);
-        });
-      }
-
-      pyodideInstance = await loadPyodide({
-        stdout: (text) => {
-          outputConsole.textContent += text + '\n';
-        },
-        stderr: (text) => {
-          outputConsole.textContent += text + '\n';
-        }
-      });
-      isPyodideLoading = false;
-      return pyodideInstance;
-    } catch (err) {
-      isPyodideLoading = false;
-      throw err;
-    }
-  }
-
-  runBtn.addEventListener('click', async function () {
-    const code = codeEditor.value.trim();
-    if (!code) {
-      outputConsole.textContent = 'No code to execute. Please enter Python code above.';
-      return;
-    }
-
-    outputConsole.textContent = '';
-    statusBadge.textContent = 'Running...';
-    statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 animate-pulse';
-    runBtn.disabled = true;
-
-    const startTime = performance.now();
-
-    try {
-      const pyodide = await loadPyodideEngine();
-      
-      // Redirect stdout buffer
-      await pyodide.runPythonAsync(`
-import sys
-from io import StringIO
-sys.stdout = StringIO()
-sys.stderr = StringIO()
-`);
-
-      await pyodide.runPythonAsync(code);
-
-      const stdout = await pyodide.runPythonAsync(`sys.stdout.getvalue()`);
-      const stderr = await pyodide.runPythonAsync(`sys.stderr.getvalue()`);
-
-      const elapsed = Math.round(performance.now() - startTime);
-      if (executionTimeEl) executionTimeEl.textContent = `${elapsed}ms`;
-
-      let output = '';
-      if (stdout) output += stdout;
-      if (stderr) output += '\n[Standard Error]:\n' + stderr;
-
-      outputConsole.textContent = output || 'Program finished with return code 0 (no output produced).';
-      statusBadge.textContent = 'Success (0)';
-      statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300';
-    } catch (err) {
-      const elapsed = Math.round(performance.now() - startTime);
-      if (executionTimeEl) executionTimeEl.textContent = `${elapsed}ms`;
-      outputConsole.textContent = String(err.message || err);
-      statusBadge.textContent = 'Error';
-      statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300';
-    } finally {
-      runBtn.disabled = false;
-    }
-  });
+    // Execution disabled until an isolated, resource-limited engine is verified.
+  runBtn.disabled = true;
+  runBtn.title = 'Execution temporarily unavailable';
+  runBtn.textContent = 'Execution unavailable';
+  const unavailable = 'Execution is unavailable. Edit, copy or download the source code and run it in a trusted local environment.';
+  if (outputConsole) outputConsole.textContent = unavailable;
+  if (statusBadge) statusBadge.textContent = 'Editor only';
 })();

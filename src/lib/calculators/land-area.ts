@@ -24,7 +24,7 @@ export const LAND_UNITS: LandUnitDef[] = [
 
   // North India
   { id: 'bigha_up', name: 'Bigha (UP, Rajasthan, Bihar)', hindiName: 'पक्का बीघा', sqftFactor: 27225, region: 'North India', description: '3,025 sq yards (165 ft x 165 ft)' },
-  { id: 'bigha_hr', name: 'Bigha (Haryana, Punjab)', hindiName: 'कच्चा बीघा', sqftFactor: 12100, region: 'North India', description: 'Used in parts of Haryana/Punjab (1,008 sq yards)' },
+  { id: 'bigha_hr', name: 'Bigha (Haryana, Punjab)', hindiName: 'कच्चा बीघा', sqftFactor: 12100, region: 'North India', description: 'Used in parts of Haryana/Punjab (~1,344.44 sq yards; confirm local factor)' },
   { id: 'biswa', name: 'Biswa (UP, Delhi, Haryana)', hindiName: 'बिस्वा', sqftFactor: 1361.25, region: 'North India', description: '1/20th of Standard Bigha (1361.25 sq ft)' },
   { id: 'kanal', name: 'Kanal (Punjab, Haryana, HP)', hindiName: 'कनाल', sqftFactor: 5445, region: 'North India', description: '1/8th of an Acre (605 sq yards)' },
   { id: 'marla', name: 'Marla (Punjab, Haryana)', hindiName: 'मरला', sqftFactor: 272.25, region: 'North India', description: '1/20th of a Kanal (30.25 sq yards)' },
@@ -56,7 +56,7 @@ export interface LandConversionResult {
 
 export function convertLandArea(value: number, fromUnitId: string): LandConversionResult {
   const sourceUnit = LAND_UNITS.find(u => u.id === fromUnitId) || LAND_UNITS[0];
-  const safeVal = isNaN(value) || value < 0 ? 0 : value;
+  const safeVal = !Number.isFinite(value) || value < 0 || !Number.isFinite(value * sourceUnit.sqftFactor) ? 0 : value;
   const totalSqFt = safeVal * sourceUnit.sqftFactor;
 
   const conversions = LAND_UNITS.map(targetUnit => {

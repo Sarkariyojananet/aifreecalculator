@@ -70,29 +70,21 @@
       return { error: 'Password length must be at least ' + pools.length + ' to include one character from each selected type.' };
     }
 
+    if (!Number.isInteger(length) || length < 4 || length > 128) return { error: 'Password length must be a whole number from 4 through 128.' };
     var combined = pools.join('');
-    var chars = [];
-
-    if (requireEach) {
-      // Guarantee at least one char from each pool
-      for (var p = 0; p < pools.length; p++) {
-        chars.push(pools[p][secureRandInt(pools[p].length)]);
-      }
+    // Uniform candidate generation followed by rejection when a required type is absent.
+    for (var attempt = 0; attempt < 4096; attempt++) {
+      var chars = [];
+      for (var k = 0; k < length; k++) chars.push(combined[secureRandInt(combined.length)]);
+      var password = chars.join('');
+      if (!requireEach || pools.every(function(pool) { return chars.some(function(c) { return pool.includes(c); }); })) return { password: password };
     }
-
-    // Fill remaining positions from combined pool
-    var remaining = length - chars.length;
-    for (var r = 0; r < remaining; r++) {
-      chars.push(combined[secureRandInt(combined.length)]);
-    }
-
-    secureShuffleArray(chars);
-    return { password: chars.join('') };
+    return { error: 'Unable to generate a matching password. Please try again.' };
   }
 
   // ─── Strength Calculation ─────────────────────────────────────────────────────
 
-  function calcStrength(password, useUpper, useLower, useDigits, useSymbols) {
+  function calcStrength(password, useUpper, useLower, useDigits, useSymbols, requireEach) {
     if (!password) return { level: 0, label: '', color: '', entropy: 0 };
 
     var poolSize = 0;
@@ -102,6 +94,17 @@
     if (useSymbols) poolSize += CHARS_SYMBOLS.length;
 
     var entropy = poolSize > 0 ? (password.length * Math.log2(poolSize)) : 0;
+    // Number of valid strings = full candidate space times probability of all selected types.
+    if (requireEach && poolSize > 0) {
+      var sizes = []; if (useUpper) sizes.push(26); if (useLower) sizes.push(26); if (useDigits) sizes.push(10); if (useSymbols) sizes.push(CHARS_SYMBOLS.length);
+      var probability = 0;
+      for (var mask = 0; mask < (1 << sizes.length); mask++) {
+        var excluded = 0, bits = 0;
+        for (var i = 0; i < sizes.length; i++) if (mask & (1 << i)) { excluded += sizes[i]; bits++; }
+        probability += (bits % 2 ? -1 : 1) * Math.pow((poolSize - excluded) / poolSize, password.length);
+      }
+      entropy += Math.log2(Math.max(Number.MIN_VALUE, probability));
+    }
 
     var level, label, colorClass, bgClass, textClass;
 
@@ -132,7 +135,7 @@
 
   function getOptions() {
     return {
-      length:      parseInt($('pg-length-input').value, 10) || DEFAULT_LENGTH,
+      length:      Number($('pg-length-input').value),
       useUpper:    $('pg-upper').checked,
       useLower:    $('pg-lower').checked,
       useDigits:   $('pg-digits').checked,
@@ -208,7 +211,7 @@
     }
 
     updatePasswordDisplay(result.password);
-    var strength = calcStrength(result.password, opts.useUpper, opts.useLower, opts.useDigits, opts.useSymbols);
+    var strength = calcStrength(result.password, opts.useUpper, opts.useLower, opts.useDigits, opts.useSymbols, opts.requireEach);
     updateStrengthUI(strength);
   }
 

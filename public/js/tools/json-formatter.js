@@ -265,7 +265,7 @@
 
     // Element node
     if (node.nodeType === Node.ELEMENT_NODE) {
-      const obj = {};
+      const obj = Object.create(null);
 
       // Attributes
       if (node.attributes && node.attributes.length > 0) {
@@ -319,6 +319,7 @@
   }
 
   function parseXmlToJsonObj(xmlString) {
+    if (/<!DOCTYPE/i.test(xmlString)) throw new Error('DOCTYPE declarations are not supported.');
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xmlString, 'text/xml');
 
@@ -331,7 +332,7 @@
     const root = xmlDoc.documentElement;
     if (!root) throw new Error('Empty or invalid XML document');
 
-    const result = {};
+    const result = Object.create(null);
     result[root.nodeName] = xmlNodeToJson(root);
     return result;
   }

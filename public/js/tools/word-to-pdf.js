@@ -192,8 +192,8 @@
     if (!file) return;
 
     var ext = file.name.toLowerCase();
-    if (!ext.endsWith('.docx') && !ext.endsWith('.doc')) {
-      showError('Please select a valid Word document (.docx or .doc)');
+    if (!ext.endsWith('.docx')) {
+      showError('Please select a DOCX file. Save old DOC files as DOCX first.');
       return;
     }
 

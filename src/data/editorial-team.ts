@@ -30,7 +30,7 @@ export const FOUNDER_PROFILE: EditorialMember = {
     'time-table-tools',
     'free-online-tools'
   ],
-  bio: 'Sachin Jangra is the founder, sole owner, and developer of AI Free Calculator. A B.Sc. Computer Science graduate from CRM Jat College, Hisar (PIN 125121), Haryana, India, he builds fast, privacy-first, client-side calculation engines and utility tools that run directly in the browser without uploading user files or personal data.',
+  bio: 'Sachin Jangra is the founder, sole owner, and developer of AI Free Calculator. A B.Sc. Computer Science graduate from CRM Jat College, Hisar (PIN 125121), Haryana, India, he maintains browser-based calculation engines and utility tools. Individual tools explain their assumptions and availability; the privacy policy describes website data processing.',
   verifiedStandards: [
     'IEEE 754 Floating-Point Precision',
     'Standard Financial & Banking Formulas',

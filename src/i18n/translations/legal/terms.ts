@@ -6,10 +6,10 @@ export const TERMS_TRANSLATIONS: Record<Locale, StaticPageTranslation> = {
     locale: 'en',
     status: 'translated',
     name: 'Terms of Use',
-    metaTitle: 'Terms of Use | AI Free Calculator',
-    metaDescription: 'Terms of Use for AI Free Calculator: Free informational tools provided as-is without warranties. Obligation of independent verification, intellectual property, and acceptable use.',
-    h1: 'Terms of Service',
-    intro: 'Please read these terms and conditions carefully before using our free calculation utilities, tools, and content.',
+    metaTitle: "Terms of Use",
+    metaDescription: "Review conditions for using the website and the limitations of its calculation tools.",
+    h1: "Terms of Use",
+    intro: "Read the terms and tool-specific limitations before relying on a result; independently verify consequential figures.",
     sections: [
       {
         title: '1. Agreement to Terms',
@@ -65,10 +65,10 @@ To resolve a complaint regarding the site or to receive further information rega
     locale: 'hi',
     status: 'translated',
     name: 'उपयोग की शर्तें',
-    metaTitle: 'उपयोग की शर्तें | AI Free Calculator',
-    metaDescription: 'AI Free Calculator उपयोग की शर्तें: सूचनात्मक टूल्स का बिना वारंटी उपयोग, बौद्धिक संपदा अधिकार, स्वतंत्र सत्यापन दायित्व और सेवा नियम।',
-    h1: 'उपयोग की शर्तें (Terms of Service)',
-    intro: 'हमारे निःशुल्क ऑनलाइन कैलकुलेटर, टूल्स और सामग्री का उपयोग करने से पहले कृपया इन नियमों और शर्तों को ध्यानपूर्वक पढ़ें।',
+    metaTitle: "उपयोग की शर्तें",
+    metaDescription: "साइट के उपयोग नियम और कैलकुलेटर की सीमाएँ समझें।",
+    h1: "उपयोग की शर्तें",
+    intro: "महत्वपूर्ण परिणाम पर भरोसा करने से पहले शर्तें और टूल की मान्यताएँ पढ़ें; स्वतंत्र जाँच करें।",
     sections: [
       {
         title: '1. सेवा की शर्तों की स्वीकृति',
@@ -123,10 +123,10 @@ To resolve a complaint regarding the site or to receive further information rega
     locale: 'es',
     status: 'translated',
     name: 'Términos de uso',
-    metaTitle: 'Términos de Uso | AI Free Calculator',
-    metaDescription: 'Términos de Uso de AI Free Calculator: Herramientas informativas gratuitas sin garantías, propiedad intelectual y deber de verificación independiente.',
-    h1: 'Términos de Servicio',
-    intro: 'Lea detenidamente estos términos y condiciones antes de utilizar nuestras herramientas de cálculo y contenidos gratuitos.',
+    metaTitle: "Condiciones de uso",
+    metaDescription: "Consulta las condiciones del sitio y las limitaciones de las herramientas.",
+    h1: "Condiciones de uso",
+    intro: "Lee las condiciones y los límites de cada herramienta. Verifica de forma independiente las cifras importantes.",
     sections: [
       {
         title: '1. Aceptación de los Términos',
@@ -181,10 +181,10 @@ Para cualquier duda o reclamación relativa a estos términos, comuníquese medi
     locale: 'ja',
     status: 'translated',
     name: '利用規約',
-    metaTitle: '利用規約 | AI Free Calculator',
-    metaDescription: 'AI Free Calculator 利用規約：無料の情報提供ツールの利用条件、知的財産権、自己責任原則および免責規定について。',
-    h1: '利用規約 (Terms of Service)',
-    intro: '当サイトの計算ツールおよび各種コンテンツをご利用いただく前に、本利用規約をよくお読みください。',
+    metaTitle: "利用規約",
+    metaDescription: "サイトの利用条件とツールの制限を確認してください。",
+    h1: "利用規約",
+    intro: "利用規約と各ツールの前提や制限を読み、重要な数値は独立して確認してください。",
     sections: [
       {
         title: '1. 規約への同意',
@@ -239,10 +239,10 @@ Para cualquier duda o reclamación relativa a estos términos, comuníquese medi
     locale: 'fr',
     status: 'translated',
     name: 'Conditions d’utilisation',
-    metaTitle: 'Conditions d’Utilisation | AI Free Calculator',
-    metaDescription: 'Conditions d’utilisation de AI Free Calculator : Outils informatifs gratuits fournis en l’état, propriété intellectuelle et obligation de vérification.',
-    h1: 'Conditions Générales d’Utilisation',
-    intro: 'Veuillez lire attentivement ces conditions générales avant d’utiliser nos calculatrices, outils et contenus gratuits.',
+    metaTitle: "Conditions d’utilisation",
+    metaDescription: "Consultez les conditions d’utilisation et les limites des outils.",
+    h1: "Conditions d’utilisation",
+    intro: "Lisez les conditions et les limites propres à chaque outil, et vérifiez indépendamment les chiffres importants.",
     sections: [
       {
         title: '1. Acceptation des Conditions',
@@ -297,10 +297,10 @@ Pour toute question ou demande d'information sur les présentes conditions, veui
     locale: 'de',
     status: 'translated',
     name: 'Nutzungsbedingungen',
-    metaTitle: 'Nutzungsbedingungen | AI Free Calculator',
-    metaDescription: 'Nutzungsbedingungen von AI Free Calculator: Kostenfreie Berechnungen zur Orientierung, Ausschluss gewerblicher Verwertung und Haftungsbeschränkung.',
-    h1: 'Nutzungsbedingungen (Terms of Service)',
-    intro: 'Bitte lesen Sie die nachfolgenden Nutzungsbedingungen sorgfältig durch, bevor Sie unsere Online-Rechner und Inhalte nutzen.',
+    metaTitle: "Nutzungsbedingungen",
+    metaDescription: "Lies die Bedingungen und die Grenzen der Werkzeuge.",
+    h1: "Nutzungsbedingungen",
+    intro: "Prüfe die Bedingungen sowie werkzeugspezifische Annahmen. Wichtige Ergebnisse unabhängig verifizieren.",
     sections: [
       {
         title: '1. Geltungsbereich und Vertragsgegenstand',
@@ -355,10 +355,10 @@ Bei Fragen zu diesen Nutzungsbedingungen erreichen Sie uns über die Kontaktseit
     locale: 'pt',
     status: 'translated',
     name: 'Termos de uso',
-    metaTitle: 'Termos de Uso | AI Free Calculator',
-    metaDescription: 'Termos de Uso do AI Free Calculator: Ferramentas gratuitas para fins informativos, direitos autorais e dever de checagem técnica independente.',
-    h1: 'Termos de Serviço',
-    intro: 'Leia atentamente estes termos e condições antes de utilizar nossas calculadoras e ferramentas online gratuitas.',
+    metaTitle: "Termos de uso",
+    metaDescription: "Leia as condições do site e limites das ferramentas.",
+    h1: "Termos de uso",
+    intro: "Consulte os termos e as limitações específicas de cada ferramenta. Verifique independentemente valores importantes.",
     sections: [
       {
         title: '1. Aceitação dos Termos',
@@ -413,10 +413,10 @@ Em caso de dúvidas ou notificações relacionadas a estes termos, favor entrar 
     locale: 'ko',
     status: 'translated',
     name: '이용약관',
-    metaTitle: '이용약관 | AI Free Calculator',
-    metaDescription: 'AI Free Calculator 이용약관: 정보 제공 목적의 무료 온라인 계산 도구 이용 조건, 지적재산권, 사전 검증 의무 및 책임 제한.',
-    h1: '서비스 이용약관 (Terms of Service)',
-    intro: '당사의 무료 온라인 계산기 및 콘텐츠를 이용하시기 전에 본 이용약관을 주의 깊게 확인해 주시기 바랍니다.',
+    metaTitle: "이용 약관",
+    metaDescription: "사이트 이용 조건 및 도구 제한 사항을 확인하세요.",
+    h1: "이용 약관",
+    intro: "약관과 도구별 가정 및 한계를 읽고 중요한 수치는 별도로 검증하세요.",
     sections: [
       {
         title: '1. 약관의 효력 및 동의',
@@ -471,10 +471,10 @@ Em caso de dúvidas ou notificações relacionadas a estes termos, favor entrar 
     locale: 'it',
     status: 'translated',
     name: 'Termini di utilizzo',
-    metaTitle: 'Termini di Utilizzo | AI Free Calculator',
-    metaDescription: 'Termini di Utilizzo di AI Free Calculator: Strumenti informativi gratuiti forniti nello stato in cui si trovano, proprietà intellettuale e limitazione di responsabilità.',
-    h1: 'Termini di Servizio',
-    intro: 'Ti preghiamo di leggere con attenzione i presenti termini e condizioni prima di utilizzare le nostre calcolatrici e i nostri strumenti gratuiti.',
+    metaTitle: "Condizioni d’uso",
+    metaDescription: "Consulta le condizioni del sito e i limiti degli strumenti.",
+    h1: "Condizioni d’uso",
+    intro: "Leggi le condizioni e i limiti specifici di ogni strumento e verifica indipendentemente i dati importanti.",
     sections: [
       {
         title: '1. Accettazione dei Termini',

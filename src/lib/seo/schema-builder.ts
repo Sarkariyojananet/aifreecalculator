@@ -1,4 +1,5 @@
 import { getReviewerForCategory } from '../../data/editorial-team';
+import { isPathTemporarilyPruned } from '../../i18n/indexability';
 
 /**
  * Advanced Multi-Schema Graph Generator (Rank Math Pro Standard)
@@ -134,6 +135,7 @@ export function buildCalculatorGraphSchema(params: CalculatorSchemaParams): Reco
     knowsAbout: reviewer.verifiedStandards,
   };
 
+  if (!isPathTemporarilyPruned(url)) { delete webAppSchema.reviewedBy; delete reviewerSchema.knowsAbout; }
   const graph: any[] = [webAppSchema, breadcrumbSchema, reviewerSchema];
 
   // 3. HowTo Schema (How to use this calculator)

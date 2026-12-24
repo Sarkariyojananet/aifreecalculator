@@ -3,8 +3,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 ---
 
 <CalculatorLayout
-  title="Height Converter - Feet, Inches, CM & Meters (Stature & Photo Sizing)"
-  description="Convert height between centimeters, meters, feet, and inches. Includes quick cm-to-feet conversion tables, biometric BMI insights, and photo width and height sizing guidelines."
+  title="Height Converter – Feet, Inches, CM & Meters"
+  description="Convert height or length between centimeters, meters, inches and decimal feet, with a feet-and-inches readout and worked examples."
   category="General"
   calculatorName="Height Converter"
   slug="height-calculator"
@@ -221,20 +221,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       Stature is also a key variable on our <a href="/health/body-fat-calculator/" class="font-medium text-blue-600 underline dark:text-blue-400">body fat percentage calculator</a>, which pairs height with waist circumference to estimate lean muscle mass without specialized hospital machinery. To evaluate pediatric development, parents can compare height percentiles against calendar milestones using our <a href="/general/age-calculator/" class="font-medium text-blue-600 underline dark:text-blue-400">chronological age calculator</a>.
     </p>
 
-    <h3>Digital Media: Photo Width and Height Sizing</h3>
-    <p>
-      Beyond physical human stature, people regularly search for a <strong>width and height converter</strong> or <strong>photo width and height converter</strong> to format passport pictures, visa submissions, and online job portal uploads.
-    </p>
-    <p>
-      A digital <strong>image width and height converter</strong> translates physical millimeter or centimeter requirements into screen pixels based on resolution DPI (dots per inch). For example:
-    </p>
-    <ul class="my-3 space-y-1.5 list-disc pl-5 text-sm text-slate-600 dark:text-slate-300">
-      <li>A standard 3.5 cm × 4.5 cm passport photo printed at 300 DPI measures roughly 413 × 531 pixels.</li>
-      <li>A 2 × 2 inch US visa photo printed at 300 DPI equals exactly 600 × 600 pixels.</li>
-    </ul>
-    <p>
-      Online portals frequently demand a specific <strong>photo weight and height converter</strong> solution, where you must match both physical dimensions and a maximum file weight (such as a <strong>jpg width and height converter</strong> output under 50 KB). You can resize dimensions directly with our <a href="/free-online-tools/image-resizer/" class="font-medium text-blue-600 underline dark:text-blue-400">online image resizer</a>, compress file size under strict upload limits using our <a href="/free-online-tools/image-compressor/" class="font-medium text-blue-600 underline dark:text-blue-400">image compressor</a>, or convert picture formats with our <a href="/pdf-tools/image-to-pdf/" class="font-medium text-blue-600 underline dark:text-blue-400">image to PDF converter</a>.
-    </p>
+    <h3>Feet and inches versus decimal feet</h3>
+    <p>5 feet 9 inches is not 5.9 feet. Multiply 5 by 12 and add 9 to get 69 inches. Select Inches and enter 69; the result is 175.26 cm (shown rounded). Alternatively, enter 5.75 in Decimal Feet. This calculator converts physical length and does not resize images.</p>
 
     <h3>International Measurement Standards and References</h3>
     <p>
@@ -338,7 +326,12 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       return;
     }
 
-    const val = parseFloat(heightVal.value) || 0;
+    const val = Number(rawVal);
+    if (!Number.isFinite(val) || val < 0) {
+      resFtIn.textContent = "Enter a valid non-negative height";
+      [resCm, resM, resIn, resFtDec].forEach(el => el.textContent = "—");
+      return false;
+    }
     const unit = heightUnit.value;
 
     let cm = 0;
@@ -347,10 +340,16 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     else if (unit === 'inches') cm = val * 2.54;
     else if (unit === 'feet') cm = val * 30.48;
 
+    if (!Number.isFinite(cm) || !Number.isSafeInteger(Math.round(cm / 2.54 * 10))) {
+      resFtIn.textContent = "Height is outside the supported range";
+      [resCm, resM, resIn, resFtDec].forEach(el => el.textContent = "—");
+      return false;
+    }
     const meters = (cm / 100).toFixed(3);
     const totalInches = (cm / 2.54);
-    const ft = Math.floor(totalInches / 12);
-    const inch = (totalInches % 12).toFixed(1);
+    const roundedInches = Math.round(totalInches * 10) / 10;
+    const ft = Math.floor(roundedInches / 12);
+    const inch = (roundedInches - ft * 12).toFixed(1);
 
     resFtIn.textContent = `${ft}' ${inch}"`;
     resCm.textContent = `${cm.toFixed(1)} cm`;
@@ -366,8 +365,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   if (btnCalcHeight) {
     btnCalcHeight.addEventListener('click', () => {
-      if (!heightVal.value) heightVal.value = '175';
-      convert();
+      if (!heightVal.value) { heightVal.focus(); return; }
+      if (convert() === false) return;
       const card = document.getElementById('results-card');
       if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const orig = btnCalcHeight.innerHTML;
