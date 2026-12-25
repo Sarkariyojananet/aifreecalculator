@@ -131,20 +131,16 @@
     try {
       var arrayBuffer = await readFileAsArrayBuffer(file);
 
-      // 1. Load via PDF.js for rendering
-      var loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer.slice(0) });
+      // Reject encrypted PDFs before rendering or exporting. PDF-Lib does not decrypt them.
+      pdfLibDoc = await window.PDFLib.PDFDocument.load(arrayBuffer.slice(0), { ignoreEncryption: false });
+
+      // Load via PDF.js for rendering
+      var loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer.slice(0), isEvalSupported: false });
       pdfjsDoc = await loadingTask.promise;
       totalPages = pdfjsDoc.numPages;
 
       if (totalPages === 0) {
         throw new Error('This PDF contains no pages.');
-      }
-
-      // 2. Load via PDF-Lib for metadata & document assembly
-      try {
-        pdfLibDoc = await window.PDFLib.PDFDocument.load(arrayBuffer.slice(0), { ignoreEncryption: true });
-      } catch (libErr) {
-        console.warn('[PDF Compress] PDF-Lib load warning:', libErr);
       }
 
       uploadedFile = file;
@@ -701,7 +697,7 @@
         '</div>' +
 
         '<div class="flex flex-col sm:flex-row items-center gap-3 pt-1">' +
-          '<a href="' + downloadUrl + '" download="' + downloadName + '" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition no-underline cursor-pointer">' +
+          '<a href="' + downloadUrl + '" download="' + downloadName.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 px-6 py-3 text-sm font-bold text-white shadow-md transition no-underline cursor-pointer">' +
             '<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>' +
             'Download PDF (' + formatBytes(res.compressedSize) + ')' +
           '</a>' +

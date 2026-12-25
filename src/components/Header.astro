@@ -801,7 +801,7 @@ const categoryLinks = [
       resultsContainer.innerHTML = `
         <div class="py-8 text-center text-xs text-slate-400">
           <p class="text-2xl mb-1">🔍</p>
-          <p class="font-bold text-slate-600 dark:text-slate-300">No calculators matching "${q}"</p>
+          <p class="font-bold text-slate-600 dark:text-slate-300">No calculators matching "${escapeHeaderHtml(q)}"</p>
           <p class="mt-1">Try keywords like 'EMI', 'Cement', 'Weight', 'Tax', or 'Age'</p>
         </div>
       `;
@@ -817,26 +817,26 @@ const categoryLinks = [
           : cleanItemPath;
         return `
       <a
-        href="${itemUrl}"
+        href="${escapeHeaderHtml(safeHeaderSearchPath(itemUrl))}"
         data-index="${idx}"
         class="search-result-item flex items-center justify-between p-3 rounded-2xl transition hover:bg-blue-50/80 dark:hover:bg-slate-800/80 group ${
           idx === activeIndex ? 'bg-blue-50 dark:bg-slate-800 ring-1 ring-blue-500/30' : ''
         }"
       >
         <div class="flex items-center gap-3 min-w-0 pr-3">
-          <span class="text-2xl shrink-0 p-2 rounded-xl bg-slate-100 dark:bg-slate-800">${item.icon}</span>
+          <span class="text-2xl shrink-0 p-2 rounded-xl bg-slate-100 dark:bg-slate-800">${escapeHeaderHtml(item.icon)}</span>
           <div class="min-w-0">
             <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 truncate">
-              ${item.name}
+              ${escapeHeaderHtml(item.name)}
             </div>
             <div class="text-[11px] text-slate-400 line-clamp-1">
-              ${item.desc}
+              ${escapeHeaderHtml(item.desc)}
             </div>
           </div>
         </div>
         <div class="shrink-0 flex items-center gap-2">
           <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            ${item.category}
+            ${escapeHeaderHtml(item.category)}
           </span>
           <span class="text-slate-400 text-xs group-hover:translate-x-0.5 transition-transform">→</span>
         </div>
@@ -892,6 +892,12 @@ const categoryLinks = [
   // =================================================================
   // My Saved Projects Functionality (Global Header & Navigation)
   // =================================================================
+  function safeHeaderSearchPath(path: string): string {
+    // All generated search routes use same-site slash-delimited ASCII slugs.
+    // Reject protocol-relative or malformed paths without changing valid routes.
+    return /^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\/?$/.test(path) ? path : '/';
+  }
+
   function escapeHeaderHtml(str: string | number | null | undefined): string {
     return String(str || '')
       .replace(/&/g, '&amp;')

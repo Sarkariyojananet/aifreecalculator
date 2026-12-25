@@ -54,6 +54,8 @@ export function calculateMacros(input: MacroInput): MacroResult {
     mealsPerDay = 4,
   } = input;
 
+  if (![age,heightCm,weightKg,activityLevel,mealsPerDay].every(Number.isFinite) || !Number.isInteger(age) || age<18 || age>95 || heightCm<100 || heightCm>250 || weightKg<30 || weightKg>300 || ![1.2,1.375,1.55,1.725,1.9].includes(activityLevel) || ![3,4,5].includes(mealsPerDay)) throw new Error("Enter valid adult measurements and activity assumptions.");
+
   // 1. Calculate Basal Metabolic Rate (BMR) - Mifflin-St Jeor
   let bmr = 10 * weightKg + 6.25 * heightCm - 5 * age;
   if (gender === 'male') {
@@ -77,9 +79,8 @@ export function calculateMacros(input: MacroInput): MacroResult {
     targetCalories = Math.round(tdee * 1.18); // 18% surplus
   }
 
-  // Safety floor
-  const floor = gender === 'female' ? 1200 : 1500;
-  targetCalories = Math.max(floor, targetCalories);
+  // Guard against unsupported low estimates, rather than changing the calculated number.
+  if (!(bmr > 0) || !(targetCalories >= (gender === "female" ? 1200 : 1500))) throw new Error("The calculated estimate is below this tool’s display limit. This is not a clinical minimum.");
 
   // 4. Macro Splits by Diet Type (percentages of total calories)
   let pRatio = 0.30;

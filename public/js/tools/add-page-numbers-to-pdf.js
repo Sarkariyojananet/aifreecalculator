@@ -136,19 +136,23 @@
     reader.onload = async function (e) {
       fileArrayBuffer = e.target.result;
       try {
-        if (typeof window.PDFLib !== 'undefined') {
+        if (typeof window.PDFLib === 'undefined') throw new Error('PDF library is loading. Please try again.');
+        {
           var PDFDocument = window.PDFLib.PDFDocument;
-          var doc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: true });
+          var doc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: false });
           totalPages = doc.getPageCount();
           if (pageCountEl) pageCountEl.textContent = totalPages + (totalPages === 1 ? ' page' : ' pages');
         }
       } catch (err) {
-        console.warn('Could not read page count', err);
+        resetAll();
+        showError(/encrypt|password/i.test(err.message || '') ? 'This PDF is encrypted or cannot be opened. Use an unencrypted copy that you are authorized to edit.' : 'Could not open PDF: ' + err.message);
+        return;
       }
       if (dropZone) dropZone.classList.add('hidden');
       if (optionsSection) optionsSection.classList.remove('hidden');
     };
     reader.onerror = function () {
+      resetAll();
       showError('Could not read the selected PDF file. Please try again.');
     };
     reader.readAsArrayBuffer(file);
@@ -207,7 +211,11 @@
 
       var position = (positionSelect ? positionSelect.value : 'bottom-center');
       var format = (formatSelect ? formatSelect.value : 'page-n-of-total');
-      var startNum = parseInt(startNumInput ? startNumInput.value : '1', 10) || 1;
+      var startNum = Number(startNumInput ? startNumInput.value : '1');
+      if (!Number.isSafeInteger(startNum) || startNum < 1) {
+        showError('Start numbering from a whole number of 1 or greater.');
+        return;
+      }
       var fontSize = parseInt(fontSizeSelect ? fontSizeSelect.value : '10', 10) || 10;
       var skipCover = skipCoverCheck ? skipCoverCheck.checked : false;
 
@@ -222,10 +230,13 @@
         var StandardFonts = window.PDFLib.StandardFonts;
         var rgb = window.PDFLib.rgb;
 
-        var pdfDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: true });
+        var pdfDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: false });
         var helveticaFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
         var pages = pdfDoc.getPages();
         var total = pages.length;
+        if (!Number.isSafeInteger(startNum + Math.max(0, total - (skipCover ? 2 : 1)))) {
+          throw new Error('Starting number is too large for the number of pages.');
+        }
 
         var textColor = rgb(0.25, 0.25, 0.25);
         var margin = 28; // points from edge

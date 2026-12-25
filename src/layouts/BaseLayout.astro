@@ -51,7 +51,9 @@ const selfCanonical = canonicalUrl || buildCanonicalUrl(pathname);
 // Robots policy: keep 404/500 & CMS overrides as noindex, nofollow;
 // temporarily pruned thin non-EN calculator pages emit noindex, follow.
 const isPrunedNoindexFollow = !noindex && (noindexFollow || isPathTemporarilyPruned(pathname));
-const shouldLoadAdSense = ADS_CONFIG.isConfigured && !disableAds && !noindex && !isPrunedNoindexFollow;
+const cleanPath = extractLocaleFromPath(pathname).cleanPath.replace(/\/+$/, "") || "/";
+const nonAdPaths = new Set(["/about", "/contact", "/privacy-policy", "/terms", "/disclaimer", "/sitemap", "/all-calculators"]);
+const shouldLoadAdSense = ADS_CONFIG.isConfigured && !disableAds && !noindex && !isPrunedNoindexFollow && !nonAdPaths.has(cleanPath);
 const robotsContent = noindex
   ? 'noindex, nofollow'
   : isPrunedNoindexFollow
@@ -274,6 +276,12 @@ const resolvedOgImage = ogImage.startsWith('http')
       </main>
 
       <Footer lang={currentLang} />
+      <div class="mx-auto max-w-7xl px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+        <label for="afc-analytics-consent" class="inline-flex items-center gap-2">
+          <input type="checkbox" id="afc-analytics-consent" />
+          <span>{({en:"Allow optional website analytics",hi:"वैकल्पिक वेबसाइट विश्लेषण की अनुमति दें",es:"Permitir análisis opcionales del sitio",de:"Optionale Website-Analyse erlauben",fr:"Autoriser les statistiques facultatives",it:"Consenti analisi facoltative del sito",pt:"Permitir análises opcionais do site",ja:"任意のサイト分析を許可する",ko:"선택적 웹사이트 분석 허용"})[currentLang]}</span>
+        </label>
+      </div>
     </div>
 
     <!-- Language Confirmation Banner -->

@@ -333,13 +333,13 @@ export function calculateWallBrickwork(input: WallBrickInput): WallBrickResult {
 
   if (wallThicknessType === 'half_brick') {
     wallThicknessMeters = (brickWidthMm + jointSafe) / 1000;
-    wallThicknessLabel = `Half Brick Wall (${Math.round(wallThicknessMeters * 1000)} mm / 4.5")`;
+    wallThicknessLabel = `Half Brick Wall (${Math.round(wallThicknessMeters * 1000)} mm)`;
   } else if (wallThicknessType === 'one_brick') {
     wallThicknessMeters = (brickLengthMm + jointSafe) / 1000;
-    wallThicknessLabel = `One Brick Wall (${Math.round(wallThicknessMeters * 1000)} mm / 9")`;
+    wallThicknessLabel = `One Brick Wall (${Math.round(wallThicknessMeters * 1000)} mm)`;
   } else if (wallThicknessType === 'one_half_brick') {
     wallThicknessMeters = (brickLengthMm + brickWidthMm + 2 * jointSafe) / 1000;
-    wallThicknessLabel = `One & Half Brick Wall (${Math.round(wallThicknessMeters * 1000)} mm / 13.5")`;
+    wallThicknessLabel = `One & Half Brick Wall (${Math.round(wallThicknessMeters * 1000)} mm)`;
   } else {
     wallThicknessMeters = Number.isFinite(customThicknessMeters) && customThicknessMeters > 0 ? customThicknessMeters : 0.23;
     wallThicknessLabel = `Custom Thickness (${Math.round(wallThicknessMeters * 1000)} mm)`;

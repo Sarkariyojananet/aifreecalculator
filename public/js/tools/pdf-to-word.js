@@ -117,16 +117,7 @@
   // Generate valid DOCX container using JSZip or lightweight ZIP package
   async function generateDocxBlob(pageParagraphs) {
     if (typeof window.JSZip === 'undefined') {
-      // Load JSZip dynamically if not already available
-      await new Promise(function (resolve, reject) {
-        var script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-        script.onload = resolve;
-        script.onerror = function () {
-          reject(new Error('Failed to load document formatting engine.'));
-        };
-        document.head.appendChild(script);
-      });
+      throw new Error('The local document formatting component could not load. Reload this page and try again.');
     }
 
     var zip = new window.JSZip();
@@ -201,22 +192,10 @@
 
   async function extractTextFromPdf(pdfBytes) {
     if (typeof window.pdfjsLib === 'undefined') {
-      // Load PDF.js dynamically
-      await new Promise(function (resolve, reject) {
-        var script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        script.onload = function () {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          resolve();
-        };
-        script.onerror = function () {
-          reject(new Error('Failed to load PDF extraction engine.'));
-        };
-        document.head.appendChild(script);
-      });
+      throw new Error('The local PDF extraction component could not load. Reload this page and try again.');
     }
 
-    var loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes });
+    var loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes, isEvalSupported: false });
     var pdf = await loadingTask.promise;
     var pageCount = pdf.numPages;
     var allPages = [];

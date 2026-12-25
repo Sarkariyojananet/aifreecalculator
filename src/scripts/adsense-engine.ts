@@ -278,47 +278,10 @@ import {
   }
 
   function loadGoogleAnalytics(gaId: string) {
-    if (!gaId || !gaId.startsWith('G-')) return;
-    try {
-      const host = window.location?.hostname || '';
-      if (!/^(?:www\.)?aifreecalculator\.com$/i.test(host)) return;
-      if (navigator?.webdriver === true) return;
-    } catch {}
-
-    // Install or preserve standard gtag queue
-    (window as any).dataLayer = (window as any).dataLayer || [];
-    if (!(window as any).gtag) {
-      (window as any).gtag = function (...args: any[]) {
-        (window as any).dataLayer.push(args);
-      };
-      (window as any).gtag('js', new Date());
-    }
-
-    // Configure only if not already configured with this ID
-    if ((window as any).__afcCurrentGAId !== gaId) {
-      (window as any).__afcCurrentGAId = gaId;
-      (window as any).gtag('config', gaId);
-    }
-
-    // If script is already loaded or being fetched, prevent duplicate
-    if (
-      (window as any).__afcGALoaded ||
-      document.querySelector('script[src*="googletagmanager.com/gtag/js"]')
-    ) {
-      return;
-    }
-
-    // Delegate to deferred loader from GoogleAnalytics.astro if available
+    // Use the single consent-aware loader; never bypass it with a direct tag.
     if (typeof (window as any).__afcLoadGA === 'function') {
-      (window as any).__afcLoadGA();
-      return;
+      (window as any).__afcLoadGA(gaId);
     }
-
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
-    (window as any).__afcGALoaded = true;
-    document.head.appendChild(script);
   }
 
   function escapeText(str: unknown): string {

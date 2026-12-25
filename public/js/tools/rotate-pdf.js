@@ -126,7 +126,7 @@
       }
 
       var PDFDocument = window.PDFLib.PDFDocument;
-      pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+      pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: false });
       totalPages = pdfDoc.getPageCount();
 
       if (pageCountEl) pageCountEl.textContent = totalPages + (totalPages === 1 ? ' page' : ' pages');
@@ -173,7 +173,8 @@
       }
     } catch (err) {
       console.error(err);
-      showError('Could not load PDF pages: ' + err.message);
+      resetAll();
+      showError(/encrypt|password/i.test(err.message || '') ? 'This PDF is encrypted or cannot be opened. Use an unencrypted copy that you are authorized to edit.' : 'Could not open PDF: ' + err.message);
     }
   }
 
@@ -254,6 +255,7 @@
       await renderPageThumbnails(fileArrayBuffer);
     };
     reader.onerror = function () {
+      resetAll();
       showError('Could not read the selected PDF file. Please try again.');
     };
     reader.readAsArrayBuffer(file);
@@ -320,7 +322,7 @@
         var PDFDocument = window.PDFLib.PDFDocument;
         var degrees = window.PDFLib.degrees;
 
-        var loadedDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: true });
+        var loadedDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: false });
         var pages = loadedDoc.getPages();
 
         for (var i = 0; i < pages.length; i++) {

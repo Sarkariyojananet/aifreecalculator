@@ -179,29 +179,19 @@
 
   // Time manipulation & parsing helpers
   function parseTimeToParts(timeStr) {
-    if (!timeStr) return { h: '08', m: '00', ampm: 'AM' };
-    const match = timeStr.trim().match(/(\d{1,2}):(\d{2})(?:\s*([APap][Mm]))?/);
-    if (!match) return { h: '08', m: '00', ampm: 'AM' };
-    let h = parseInt(match[1], 10);
-    let m = parseInt(match[2], 10);
-    let ampm = match[3] ? match[3].toUpperCase() : 'AM';
-    if (h > 12) {
-      h -= 12;
-      ampm = 'PM';
-    } else if (h === 0) {
-      h = 12;
-      ampm = 'AM';
-    }
+    const total = timeToMinutes(timeStr);
+    if (total < 0) return { h: '08', m: '00', ampm: 'AM' };
+    const hours = Math.floor(total / 60);
     return {
-      h: String(h).padStart(2, '0'),
-      m: String(m).padStart(2, '0'),
-      ampm: ampm
+      h: String(hours % 12 || 12).padStart(2, '0'),
+      m: String(total % 60).padStart(2, '0'),
+      ampm: hours >= 12 ? 'PM' : 'AM'
     };
   }
 
   function timeToMinutes(str) {
-    if (!str) return -1;
-    const match = str.trim().match(/(\d{1,2}):(\d{2})(?:\s*([APap][Mm]))?/);
+    if (typeof str !== 'string' || !str.trim()) return -1;
+    const match = str.trim().match(/^(\d{1,2}):(\d{2})(?:\s*([APap][Mm]))?$/i);
     if (!match) return -1;
     let hours = parseInt(match[1], 10);
     const minutes = parseInt(match[2], 10);
@@ -220,7 +210,7 @@
   function addMinutesToTime(timeStr, minsToAdd) {
     let total = timeToMinutes(timeStr);
     if (total === -1) total = 8 * 60;
-    let endTotal = (total + minsToAdd) % (24 * 60);
+    let endTotal = ((total + minsToAdd) % (24 * 60) + 24 * 60) % (24 * 60);
     let h = Math.floor(endTotal / 60);
     let m = endTotal % 60;
     let ampm = h >= 12 ? 'PM' : 'AM';
@@ -572,7 +562,18 @@
       const currentId = entryIdInput ? entryIdInput.value : '';
       const customStartTime = getFormattedStartTime();
       const customEndTime = getFormattedEndTime();
-      const activeSlot = entrySlotInput ? entrySlotInput.value : customStartTime;
+      const requestedSlot = entrySlotInput ? entrySlotInput.value : customStartTime;
+      // A numeric grid row follows the activity's selected start time.
+      // Deliberately named/custom rows (e.g. Lunch or 08:30 - 09:15) keep their label.
+      const startMinutes = timeToMinutes(customStartTime);
+      const rowMinutes = timeToMinutes(requestedSlot);
+      let activeSlot = requestedSlot;
+      if (startMinutes >= 0 && rowMinutes >= 0 && startMinutes !== rowMinutes) {
+        const slots = scheduleState.timeSlots || DEFAULT_TIMES;
+        activeSlot = slots.find(slot => timeToMinutes(slot) === startMinutes)
+          || slots.find(slot => timeToMinutes(slot) >= 0 && Math.floor(timeToMinutes(slot) / 60) === Math.floor(startMinutes / 60))
+          || customStartTime;
+      }
 
       const newItem = {
         id: currentId || 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000),

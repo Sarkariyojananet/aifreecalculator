@@ -91,17 +91,19 @@
       if (part.includes('-')) {
         var range = part.split('-');
         if (range.length !== 2) throw new Error('Invalid range: ' + part);
-        var start = parseInt(range[0].trim(), 10);
-        var end = parseInt(range[1].trim(), 10);
-        if (isNaN(start) || isNaN(end)) throw new Error('Invalid range: ' + part);
+        if (!/^\d+$/.test(range[0].trim()) || !/^\d+$/.test(range[1].trim())) throw new Error('Invalid range: ' + part);
+        var start = Number(range[0].trim());
+        var end = Number(range[1].trim());
+        if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) throw new Error('Invalid range: ' + part);
         if (start < 1 || end > maxPage) throw new Error('Range out of bounds: ' + part);
         if (start > end) throw new Error('Invalid range (start > end): ' + part);
         for (var p = start; p <= end; p++) {
           pages.add(p);
         }
       } else {
-        var page = parseInt(part, 10);
-        if (isNaN(page)) throw new Error('Invalid page number: ' + part);
+        if (!/^\d+$/.test(part)) throw new Error('Invalid page number: ' + part);
+        var page = Number(part);
+        if (!Number.isSafeInteger(page)) throw new Error('Invalid page number: ' + part);
         if (page < 1 || page > maxPage) throw new Error('Page out of bounds: ' + page);
         pages.add(page);
       }
@@ -158,8 +160,8 @@
       if (msg.toLowerCase().includes('encrypt') || msg.toLowerCase().includes('password')) {
         msg = 'This PDF is password-protected. Remove the password before splitting.';
       }
-      showError(msg);
       resetTool();
+      showError(msg);
     }
   }
 

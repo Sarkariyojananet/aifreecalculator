@@ -10,33 +10,33 @@
   var isProcessing = false;
 
   // DOM Elements
-  var dropZone = document.getElementById('pg-drop-zone');
-  var fileInput = document.getElementById('pg-file-input');
-  var selectBtn = document.getElementById('pg-select-btn');
-  var optionsSection = document.getElementById('pg-options-section');
-  var filenameEl = document.getElementById('pg-filename');
-  var fileSizeEl = document.getElementById('pg-file-size');
-  var clearBtn = document.getElementById('pg-clear-btn');
-  var convertBtn = document.getElementById('pg-convert-btn');
+  var dropZone = document.getElementById('gs-drop-zone');
+  var fileInput = document.getElementById('gs-file-input');
+  var selectBtn = document.getElementById('gs-select-btn');
+  var optionsSection = document.getElementById('gs-options-section');
+  var filenameEl = document.getElementById('gs-filename');
+  var fileSizeEl = document.getElementById('gs-file-size');
+  var pageCountEl = document.getElementById('gs-page-count');
+  var clearBtn = document.getElementById('gs-clear-btn');
+  var convertBtn = document.getElementById('gs-convert-btn');
 
-  var qualitySelect = document.getElementById('pg-quality');
-  var contrastSelect = document.getElementById('pg-contrast');
+  var qualitySelect = document.getElementById('gs-dpi-select');
 
-  var statusSection = document.getElementById('pg-status-section');
-  var statusIcon = document.getElementById('pg-status-icon');
-  var statusTitle = document.getElementById('pg-status-title');
-  var statusBody = document.getElementById('pg-status-body');
-  var progressBar = document.getElementById('pg-progress-bar');
-  var progressFill = document.getElementById('pg-progress-fill');
+  var statusSection = document.getElementById('gs-status-section');
+  var statusIcon = document.getElementById('gs-status-icon');
+  var statusTitle = document.getElementById('gs-status-title');
+  var statusBody = document.getElementById('gs-status-body');
+  var progressBar = document.getElementById('gs-progress-bar');
+  var progressFill = document.getElementById('gs-progress-fill');
 
-  var downloadSection = document.getElementById('pg-download-section');
-  var downloadBtn = document.getElementById('pg-download-btn');
-  var downloadFilename = document.getElementById('pg-download-filename');
-  var downloadSize = document.getElementById('pg-download-size');
-  var startOverBtn = document.getElementById('pg-start-over-btn');
+  var downloadSection = document.getElementById('gs-download-section');
+  var downloadBtn = document.getElementById('gs-download-btn');
+  var downloadFilename = document.getElementById('gs-download-filename');
+  var downloadSize = document.getElementById('gs-download-size');
+  var startOverBtn = document.getElementById('gs-start-over-btn');
 
-  var errorBox = document.getElementById('pg-error-box');
-  var errorText = document.getElementById('pg-error-text');
+  var errorBox = document.getElementById('gs-error-box');
+  var errorText = document.getElementById('gs-error-text');
 
   function formatBytes(bytes) {
     if (bytes < 1024) return bytes + ' B';
@@ -107,32 +107,13 @@
 
   async function ensurePdfJs() {
     if (typeof window.pdfjsLib === 'undefined') {
-      await new Promise(function (resolve, reject) {
-        var script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-        script.onload = function () {
-          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          resolve();
-        };
-        script.onerror = function () {
-          reject(new Error('Failed to load PDF rendering engine.'));
-        };
-        document.head.appendChild(script);
-      });
+      throw new Error('The local PDF rendering component could not load. Reload this page and try again.');
     }
   }
 
   async function ensurePdfLib() {
     if (typeof window.PDFLib === 'undefined') {
-      await new Promise(function (resolve, reject) {
-        var script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
-        script.onload = resolve;
-        script.onerror = function () {
-          reject(new Error('Failed to load PDF library.'));
-        };
-        document.head.appendChild(script);
-      });
+      throw new Error('The local PDF component could not load. Reload this page and try again.');
     }
   }
 
@@ -140,14 +121,16 @@
     await ensurePdfJs();
     await ensurePdfLib();
 
-    var loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes });
+    var loadingTask = window.pdfjsLib.getDocument({ data: pdfBytes.slice(0), isEvalSupported: false });
     var pdf = await loadingTask.promise;
     var numPages = pdf.numPages;
 
     var PDFDocument = window.PDFLib.PDFDocument;
     var outPdfDoc = await PDFDocument.create();
 
-    var scale = (scaleDpi === 'high' ? 2.0 : (scaleDpi === 'low' ? 1.0 : 1.5));
+    var dpi = Number(scaleDpi);
+    if (![72, 150, 300].includes(dpi)) dpi = 150;
+    var scale = dpi / 72;
 
     for (var i = 1; i <= numPages; i++) {
       setStatus('⚙️', 'Processing Page ' + i + ' of ' + numPages, 'Converting color layers to grayscale luminance.');
@@ -157,6 +140,9 @@
       var viewport = page.getViewport({ scale: scale });
       var unscaledViewport = page.getViewport({ scale: 1.0 });
 
+      if (viewport.width > 8192 || viewport.height > 8192 || viewport.width * viewport.height > 16000000) {
+        throw new Error('A page is too large at this rendering quality. Select a lower DPI and try again.');
+      }
       var canvas = document.createElement('canvas');
       var ctx = canvas.getContext('2d');
       canvas.width = viewport.width;
@@ -226,10 +212,20 @@
     if (fileSizeEl) fileSizeEl.textContent = formatBytes(file.size);
 
     var reader = new FileReader();
-    reader.onload = function (e) {
-      fileArrayBuffer = e.target.result;
-      if (dropZone) dropZone.classList.add('hidden');
-      if (optionsSection) optionsSection.classList.remove('hidden');
+    reader.onload = async function (e) {
+      try {
+        await ensurePdfLib();
+        var bytes = e.target.result;
+        var document = await window.PDFLib.PDFDocument.load(bytes, { ignoreEncryption: false });
+        if (!document.getPageCount()) throw new Error('This PDF contains no pages.');
+        fileArrayBuffer = bytes;
+        if (pageCountEl) pageCountEl.textContent = String(document.getPageCount());
+        if (dropZone) dropZone.classList.add('hidden');
+        if (optionsSection) optionsSection.classList.remove('hidden');
+      } catch (err) {
+        resetAll();
+        showError(/encrypt|password/i.test(err.message || '') ? 'This PDF is encrypted or cannot be opened. Use an unencrypted copy you are authorized to edit.' : 'Could not open PDF: ' + err.message);
+      }
     };
     reader.onerror = function () {
       showError('Could not read the selected PDF file. Please try again.');
@@ -288,8 +284,8 @@
         return;
       }
 
-      var quality = qualitySelect ? qualitySelect.value : 'medium';
-      var contrast = contrastSelect ? (contrastSelect.value === 'high') : false;
+      var quality = qualitySelect ? qualitySelect.value : '150';
+      var contrast = false; // UI has no contrast control; preserve standard grayscale luma.
 
       try {
         isProcessing = true;

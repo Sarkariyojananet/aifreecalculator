@@ -281,7 +281,10 @@ export function calculateNavyBodyFat(input: NavyCalculationInput): BodyFatResult
     }
 
     bodyFatPercentage = 495 / density - 450;
-    bodyFatPercentage = Number(Math.max(2, Math.min(65, bodyFatPercentage)).toFixed(1));
+    if (!Number.isFinite(bodyFatPercentage) || bodyFatPercentage <= 0 || bodyFatPercentage >= 100) {
+    throw new Error("These inputs produce a body-fat estimate outside the mathematical percentage range. Check your measurements; the model may not apply.");
+  }
+  bodyFatPercentage = Number(bodyFatPercentage.toFixed(1));
 
     steps.push(
       `1. Circumference Difference: Waist (${waistCm.toFixed(1)} cm) − Neck (${neckCm.toFixed(1)} cm) = ${diff.toFixed(1)} cm`,
@@ -301,7 +304,10 @@ export function calculateNavyBodyFat(input: NavyCalculationInput): BodyFatResult
     }
 
     bodyFatPercentage = 495 / density - 450;
-    bodyFatPercentage = Number(Math.max(5, Math.min(65, bodyFatPercentage)).toFixed(1));
+    if (!Number.isFinite(bodyFatPercentage) || bodyFatPercentage <= 0 || bodyFatPercentage >= 100) {
+    throw new Error("These inputs produce a body-fat estimate outside the mathematical percentage range. Check your measurements; the model may not apply.");
+  }
+  bodyFatPercentage = Number(bodyFatPercentage.toFixed(1));
 
     steps.push(
       `1. Female Circumference Factor: Waist (${waistCm.toFixed(1)} cm) + Hip (${safeHip.toFixed(1)} cm) − Neck (${neckCm.toFixed(1)} cm) = ${sumDiff.toFixed(1)} cm`,
@@ -369,7 +375,10 @@ export function calculateBmiBodyFat(input: BmiCalculationInput): BodyFatResult {
   const sexFactor = gender === 'male' ? 1 : 0;
   // Formula: BF% = (1.20 * BMI) + (0.23 * Age) - (10.8 * Sex) - 5.4
   let bodyFatPercentage = 1.20 * bmi + 0.23 * age - 10.8 * sexFactor - 5.4;
-  bodyFatPercentage = Number(Math.max(2, Math.min(65, bodyFatPercentage)).toFixed(1));
+  if (!Number.isFinite(bodyFatPercentage) || bodyFatPercentage <= 0 || bodyFatPercentage >= 100) {
+    throw new Error("These inputs produce a body-fat estimate outside the mathematical percentage range. Check your measurements; the model may not apply.");
+  }
+  bodyFatPercentage = Number(bodyFatPercentage.toFixed(1));
 
   const steps: string[] = [
     `1. Body Mass Index (BMI): ${weightKg.toFixed(1)} kg ÷ (${heightMeters.toFixed(2)} m)² = ${bmi.toFixed(1)} kg/m²`,
@@ -429,7 +438,10 @@ export function calculateArmyBodyFat(input: ArmyCalculationInput): BodyFatResult
 
     // Army Male Formula: %BF = 86.010 * log10(waist - neck) - 70.041 * log10(height) + 36.76
     bodyFatPercentage = 86.010 * logDiff - 70.041 * logHeight + 36.76;
-    bodyFatPercentage = Number(Math.max(2, Math.min(65, bodyFatPercentage)).toFixed(1));
+    if (!Number.isFinite(bodyFatPercentage) || bodyFatPercentage <= 0 || bodyFatPercentage >= 100) {
+    throw new Error("These inputs produce a body-fat estimate outside the mathematical percentage range. Check your measurements; the model may not apply.");
+  }
+  bodyFatPercentage = Number(bodyFatPercentage.toFixed(1));
 
     steps.push(
       `1. Imperial Measurements: Height = ${heightIn.toFixed(1)}", Waist = ${waistIn.toFixed(1)}", Neck = ${neckIn.toFixed(1)}"`,
@@ -446,7 +458,10 @@ export function calculateArmyBodyFat(input: ArmyCalculationInput): BodyFatResult
 
     // Army Female Formula: %BF = 163.205 * log10(waist + hip - neck) - 97.684 * log10(height) - 78.387
     bodyFatPercentage = 163.205 * logSumDiff - 97.684 * logHeight - 78.387;
-    bodyFatPercentage = Number(Math.max(5, Math.min(65, bodyFatPercentage)).toFixed(1));
+    if (!Number.isFinite(bodyFatPercentage) || bodyFatPercentage <= 0 || bodyFatPercentage >= 100) {
+    throw new Error("These inputs produce a body-fat estimate outside the mathematical percentage range. Check your measurements; the model may not apply.");
+  }
+  bodyFatPercentage = Number(bodyFatPercentage.toFixed(1));
 
     steps.push(
       `1. Imperial Measurements: Height = ${heightIn.toFixed(1)}", Waist = ${waistIn.toFixed(1)}", Hip = ${hipIn.toFixed(1)}", Neck = ${neckIn.toFixed(1)}"`,

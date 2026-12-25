@@ -46,7 +46,7 @@ for (const loc of locales) {
       desc: t?.shortDescription || c.description,
       icon: c.icon,
       path: getLocalizedPath(c.path, loc),
-      keywords: c.keywords || [],
+      keywords: Array.isArray(t?.searchKeywords) ? t.searchKeywords : (c.keywords || []),
     };
   });
 }

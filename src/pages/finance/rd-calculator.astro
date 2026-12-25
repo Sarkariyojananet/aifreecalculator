@@ -112,7 +112,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
               <input
                 type="number"
                 id="rd-rate"
-                min="3"
+                min="0"
                 max="12"
                 step="0.1"
                 value="7.1"
@@ -120,7 +120,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
               />
               <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 text-sm">%</span>
             </div>
-            <input type="range" id="slider-rd-rate" min="5" max="9" step="0.1" value="7.1" class="w-full accent-blue-600 cursor-pointer" />
+            <input type="range" id="slider-rd-rate" min="0" max="12" step="0.1" value="7.1" class="w-full accent-blue-600 cursor-pointer" />
           </div>
 
           <!-- Senior Citizen Checkbox -->
@@ -133,6 +133,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
           </label>
         </div>
 
+        <p id="rd-input-error" role="alert" class="hidden rounded-xl border border-red-200 p-3 text-xs text-red-700 dark:text-red-300"></p>
         <!-- Action Buttons -->
         <div class="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
           <button
@@ -275,14 +276,31 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   }
 
   function calculate() {
-    const p = parseFloat(amountInput?.value) || 0;
-    const yrs = parseInt(yearsInput?.value) || 0;
-    const extraMo = parseInt(monthsSelect?.value) || 0;
-    const baseRate = parseFloat(rateInput?.value) || 0;
+    const p = parseFloat(amountInput?.value);
+    const yrs = Number(yearsInput?.value);
+    const extraMo = Number(monthsSelect?.value);
+    const baseRate = parseFloat(rateInput?.value);
     const isSenior = seniorCheck?.checked || false;
     const effectiveRate = baseRate + (isSenior ? 0.5 : 0);
 
     const totalMonths = yrs * 12 + extraMo;
+    const error = document.getElementById('rd-input-error');
+    if (!Number.isFinite(p) || p < 500 || p > 200000 || !yearsInput?.value.trim() ||
+      !Number.isInteger(yrs) || yrs < 0 || yrs > 10 || ![0,3,6,9].includes(extraMo) || totalMonths <= 0 ||
+      !Number.isFinite(baseRate) || baseRate < 0 || baseRate > 12) {
+      if (error) {
+        error.textContent = 'Enter a monthly deposit of 500 to 200,000, a valid tenure greater than zero, and an annual rate of 0 to 12%.';
+        error.classList.remove('hidden');
+      }
+      hasCalculated = false;
+      resultsPlaceholder?.classList.remove('hidden');
+      resultsSection?.classList.add('hidden');
+      resultsSection?.classList.remove('flex');
+      scheduleSection?.classList.add('hidden');
+      document.getElementById('calc-action-bar-container')?.classList.add('hidden');
+      return false;
+    }
+    error?.classList.add('hidden');
 
     if (displayAmount) displayAmount.textContent = formatInr(p);
     if (sliderAmount) sliderAmount.value = p;
@@ -292,13 +310,6 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     if (sliderRate) sliderRate.value = baseRate;
 
     const totalInvested = p * totalMonths;
-
-    if (p <= 0 || totalMonths <= 0 || effectiveRate <= 0) {
-      if (resMaturity) resMaturity.textContent = formatInr(0);
-      if (resInvested) resInvested.textContent = formatInr(0);
-      if (resInterest) resInterest.textContent = formatInr(0);
-      return;
-    }
 
     const quarters = Math.ceil(totalMonths / 3);
     const qRate = effectiveRate / 400;
@@ -366,6 +377,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         </tr>
       `).join('');
     }
+    return true;
   }
 
   let hasCalculated = false;
@@ -376,8 +388,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   const scheduleSection = document.getElementById('schedule-section');
 
   function showResults() {
+    if (!calculate()) return;
     hasCalculated = true;
-    calculate();
     resultsPlaceholder?.classList.add('hidden');
     resultsSection?.classList.remove('hidden');
     resultsSection?.classList.add('flex');
@@ -389,6 +401,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function clearCalculator() {
     hasCalculated = false;
+    document.getElementById("rd-input-error")?.classList.add("hidden");
     if (amountInput) amountInput.value = '5000';
     if (sliderAmount) sliderAmount.value = '5000';
     if (yearsInput) yearsInput.value = '3';

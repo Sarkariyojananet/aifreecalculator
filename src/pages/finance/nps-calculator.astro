@@ -114,7 +114,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-pen-calc" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer">Estimate Monthly Pension →</button>
             <button type="button" id="btn-pen-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Reset</button>
           </div>
-        </form>
+        <p id="err-nps-pen" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- TAX PANEL -->
@@ -123,7 +124,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
           <h2 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2"><span>💰</span> NPS Tax Saving Calculator (Section 80CCD)</h2>
           <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">Calculate annual income tax deduction across 80CCD(1), exclusive ₹50K under 80CCD(1B), and employer contribution 80CCD(2).</p>
         </div>
-        <form id="form-nps-tax" class="space-y-4" novalidate onsubmit="return false;">
+        <p class="text-xs text-slate-600">Illustration using historical deduction assumptions, not a current eligibility or tax assessment. Verify your applicable scheme and regime.</p><form id="form-nps-tax" class="space-y-4" novalidate onsubmit="return false;">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label for="tax-contrib" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Annual NPS Contribution (₹)</label>
@@ -149,7 +150,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-tax-nps-calc" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer">Calculate Tax Savings →</button>
             <button type="button" id="btn-tax-nps-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Reset</button>
           </div>
-        </form>
+        <p id="err-nps-tax" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- RESULTS SECTION -->
@@ -179,11 +181,11 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
               <div id="res-total-returns" class="mt-1 text-sm sm:text-base font-bold text-emerald-600 dark:text-emerald-400">₹95,96,627</div>
             </div>
             <div class="rounded-xl border border-blue-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <span class="text-slate-500 font-semibold block uppercase text-[10.5px]">Lump Sum (60%)</span>
+              <span class="text-slate-500 font-semibold block uppercase text-[10.5px]">Lump Sum</span>
               <div id="res-lumpsum-amount" class="mt-1 text-sm sm:text-base font-bold text-slate-900 dark:text-white">₹68,37,976</div>
             </div>
             <div class="rounded-xl border border-blue-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <span class="text-slate-500 font-semibold block uppercase text-[10.5px]">Annuity Corpus (40%)</span>
+              <span class="text-slate-500 font-semibold block uppercase text-[10.5px]">Annuity Corpus</span>
               <div id="res-annuity-corpus" class="mt-1 text-sm sm:text-base font-bold text-purple-600 dark:text-purple-400">₹45,58,651</div>
             </div>
             <div class="rounded-xl border border-blue-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
@@ -240,8 +242,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
                   <th class="p-2.5 font-bold text-right">Total Invested</th>
                   <th class="p-2.5 font-bold text-right">Interest Earned</th>
                   <th class="p-2.5 font-bold text-right">Closing NPS Corpus</th>
-                  <th class="p-2.5 font-bold text-right">Lump Sum (60%)</th>
-                  <th class="p-2.5 font-bold text-right">Annuity Value (40%)</th>
+                  <th class="p-2.5 font-bold text-right">Lump Sum</th>
+                  <th class="p-2.5 font-bold text-right">Annuity Value</th>
                 </tr>
               </thead>
               <tbody id="nps-schedule-tbody" class="divide-y divide-slate-200/60 dark:divide-slate-800">
@@ -274,4 +276,274 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   :global(.dark) .nps-content p, :global(.dark) .nps-content li { color: #cbd5e1; }
 </style>
 
+<script is:inline>
+  (function () {
+    const npsTabs = document.querySelectorAll('.btn-nps-tab');
+    const npsPanels = document.querySelectorAll('.nps-panel');
+    const npsResults = document.getElementById('nps-results');
 
+    npsTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        npsTabs.forEach(t => {
+          t.classList.remove('bg-blue-600', 'text-white', 'shadow-xs');
+          t.classList.add('border', 'border-slate-300', 'bg-white', 'text-slate-700', 'dark:border-slate-700', 'dark:bg-slate-800', 'dark:text-slate-200');
+        });
+        tab.classList.add('bg-blue-600', 'text-white', 'shadow-xs');
+        tab.classList.remove('border', 'border-slate-300', 'bg-white', 'text-slate-700');
+        npsPanels.forEach(p => p.classList.add('hidden'));
+        document.getElementById('panel-' + tab.dataset.tab)?.classList.remove('hidden');
+
+        // Trigger corresponding calculation for the active tab
+        if (tab.dataset.tab === 'corpus') calculateCorpus();
+        else if (tab.dataset.tab === 'pension') calculatePension();
+        else if (tab.dataset.tab === 'tax') calculateTax();
+      });
+    });
+
+    document.querySelectorAll('.btn-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('nps-age').value = btn.dataset.age;
+        document.getElementById('nps-ret-age').value = btn.dataset.ret;
+        document.getElementById('nps-contrib').value = btn.dataset.contrib;
+        document.getElementById('nps-return').value = btn.dataset.retRate;
+        calculateCorpus();
+      });
+    });
+
+    function labels(names){['res-total-invested','res-total-returns','res-lumpsum-amount','res-annuity-corpus','res-annual-pension','res-tax-saved'].forEach((id,i)=>{const e=document.getElementById(id)?.previousElementSibling;if(e)e.textContent=names[i]});}
+    function valid(n,min,max){return Number.isFinite(n)&&n>=min&&n<=max;} function bad(id,msg){npsResults.classList.add('hidden');const el=document.getElementById(id);el.textContent=msg;el.classList.remove('hidden');} function ok(id){document.getElementById(id).classList.add('hidden');}
+    function fmtINR(n) {
+      return '₹' + Math.round(n).toLocaleString('en-IN');
+    }
+
+    function calculateCorpus() {
+      const age = parseFloat(document.getElementById('nps-age').value);
+      const retAge = parseFloat(document.getElementById('nps-ret-age').value);
+      const P = parseFloat(document.getElementById('nps-contrib').value);
+      const annualReturn = parseFloat(document.getElementById('nps-return').value);
+      const annuityPct = (parseFloat(document.getElementById('nps-annuity').value)) / 100;
+      const annuityRate = parseFloat(document.getElementById('nps-annuity-rate').value);
+
+      const errEl = document.getElementById('err-nps');
+      if (!valid(age,18,65)||!valid(retAge,50,75)||!Number.isInteger(age)||!Number.isInteger(retAge)||retAge <= age||!valid(P,0,1e9)||!valid(annualReturn,0,20)||!valid(annuityPct,0,1)||!valid(annuityRate,0,15)) {
+        npsResults.classList.add('hidden');
+        if (errEl) {
+          errEl.textContent = 'Enter valid ages, non-negative contributions and rates. Retirement age must exceed current age.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+
+      const years = retAge - age;
+      const n = years * 12;
+      const r = annualReturn / 100 / 12;
+
+      // Future value of annuity: P * ((1+r)^n - 1) / r * (1+r)
+      const corpus = r===0 ? P*n : P * (Math.pow(1 + r, n) - 1) / r * (1 + r);
+      const invested = P * n;
+      const returns = corpus - invested;
+      const annuityCorpus = corpus * annuityPct;
+      const lumpSum = corpus * (1 - annuityPct);
+      const monthlyPension = (annuityCorpus * (annuityRate / 100)) / 12;
+      const annualPension = monthlyPension * 12;
+
+      // Update Result Elements
+      labels(['Total invested','Returns generated','Lump sum','Annuity corpus','Annual pension','Tax savings']);
+      document.getElementById('nps-badge').textContent = 'Total NPS Corpus at Retirement';
+      document.getElementById('res-future-val').textContent = fmtINR(corpus);
+      document.getElementById('res-monthly-pension').textContent = fmtINR(monthlyPension) + '/month';
+      document.getElementById('res-total-invested').textContent = fmtINR(invested);
+      document.getElementById('res-total-returns').textContent = fmtINR(returns);
+      document.getElementById('res-lumpsum-amount').textContent = fmtINR(lumpSum);
+      document.getElementById('res-annuity-corpus').textContent = fmtINR(annuityCorpus);
+      document.getElementById('res-annual-pension').textContent = fmtINR(annualPension) + '/yr';
+      document.getElementById('res-tax-saved').textContent = 'Not estimated; verify eligibility';
+
+      // Update Donut Chart
+      const retPct = corpus>0 ? Math.max(0, Math.min(100, Math.round((returns / corpus) * 100))) : 0;
+      const invPct = 100 - retPct;
+      const donutEl = document.getElementById('nps-donut');
+      if (donutEl) donutEl.setAttribute('stroke-dasharray', retPct + ' ' + invPct);
+      const donutCenterEl = document.getElementById('nps-donut-center');
+      if (donutCenterEl) donutCenterEl.textContent = retPct + '%';
+      const legendInv = document.getElementById('nps-legend-inv');
+      if (legendInv) legendInv.textContent = fmtINR(invested) + ' (' + invPct + '%)';
+      const legendRet = document.getElementById('nps-legend-ret');
+      if (legendRet) legendRet.textContent = fmtINR(returns) + ' (' + retPct + '%)';
+
+      // Generate Year-by-Year Growth Table
+      document.getElementById('nps-schedule-accordion').classList.remove('hidden'); document.getElementById('svg-nps-donut').parentElement.parentElement.parentElement.classList.remove('hidden'); renderScheduleTable(age, retAge, P, r, annualReturn, annuityPct);
+
+      if (npsResults) npsResults.classList.remove('hidden');
+      document.dispatchEvent(new CustomEvent('calculator:updated'));
+    }
+
+    function renderScheduleTable(startAge, endAge, monthlyDeposit, monthlyRate, annualReturn, annuityPct) {
+      const tbody = document.getElementById('nps-schedule-tbody');
+      if (!tbody) return;
+
+      var currentBalance = 0;
+      var cumulativeInvested = 0;
+      var rowsHtml = '';
+      var currentYear = new Date().getFullYear();
+
+      for (var y = 1; y <= (endAge - startAge); y++) {
+        var ageAtYear = startAge + y;
+        var calendarYear = currentYear + y;
+        var startBalYear = currentBalance;
+        var annualDeposit = monthlyDeposit * 12;
+        cumulativeInvested += annualDeposit;
+
+        for (var m = 1; m <= 12; m++) {
+          currentBalance = (currentBalance + monthlyDeposit) * (1 + monthlyRate);
+        }
+
+        var interestEarnedThisYear = currentBalance - startBalYear - annualDeposit;
+        var lumpSumVal = currentBalance * (1 - annuityPct);
+        var annuityVal = currentBalance * annuityPct;
+
+        var bg = y % 2 === 0 ? 'bg-white dark:bg-slate-900' : 'bg-slate-50/70 dark:bg-slate-800/40';
+
+        rowsHtml += '<tr class="' + bg + '">' +
+          '<td class="p-2.5 font-bold text-slate-800 dark:text-slate-200">' + ageAtYear + ' yrs</td>' +
+          '<td class="p-2.5 text-slate-600 dark:text-slate-400 font-mono">' + calendarYear + '</td>' +
+          '<td class="p-2.5 text-right font-mono text-slate-700 dark:text-slate-300">' + fmtINR(annualDeposit) + '</td>' +
+          '<td class="p-2.5 text-right font-mono text-slate-700 dark:text-slate-300">' + fmtINR(cumulativeInvested) + '</td>' +
+          '<td class="p-2.5 text-right font-mono text-emerald-600 dark:text-emerald-400">+' + fmtINR(interestEarnedThisYear) + '</td>' +
+          '<td class="p-2.5 text-right font-mono font-bold text-blue-600 dark:text-blue-400">' + fmtINR(currentBalance) + '</td>' +
+          '<td class="p-2.5 text-right font-mono text-slate-600 dark:text-slate-400">' + fmtINR(lumpSumVal) + '</td>' +
+          '<td class="p-2.5 text-right font-mono text-purple-600 dark:text-purple-400">' + fmtINR(annuityVal) + '</td>' +
+          '</tr>';
+      }
+
+      tbody.innerHTML = rowsHtml;
+    }
+
+    function calculatePension() {
+      const corpus = parseFloat(document.getElementById('pen-corpus').value);
+      const annuityPct = (parseFloat(document.getElementById('pen-annuity-pct').value)) / 100;
+      const annuityRate = parseFloat(document.getElementById('pen-annuity-rate').value);
+
+      if(!valid(corpus,0,1e12)||!valid(annuityPct,0,1)||!valid(annuityRate,0,15)){bad('err-nps-pen','Enter valid corpus, allocation and rates.');return;} ok('err-nps-pen'); document.getElementById('nps-schedule-accordion').classList.add('hidden'); document.getElementById('svg-nps-donut').parentElement.parentElement.parentElement.classList.add('hidden');
+      const annuityCorpus = corpus * annuityPct;
+      const lumpSum = corpus - annuityCorpus;
+      const monthlyPension = (annuityCorpus * (annuityRate / 100)) / 12;
+      const annualPension = monthlyPension * 12;
+
+      labels(['Annuity corpus','Annual pension','Lump sum','Annuity corpus','Annual pension','Tax savings']);
+      document.getElementById('nps-badge').textContent = 'Corpus used for pension estimate';
+      document.getElementById('res-future-val').textContent = fmtINR(corpus);
+      document.getElementById('res-monthly-pension').textContent = fmtINR(monthlyPension) + '/month';
+      document.getElementById('res-total-invested').textContent = fmtINR(annuityCorpus);
+      document.getElementById('res-total-returns').textContent = fmtINR(annualPension) + '/year';
+      document.getElementById('res-lumpsum-amount').textContent = fmtINR(lumpSum);
+      document.getElementById('res-annuity-corpus').textContent = fmtINR(annuityCorpus);
+      document.getElementById('res-annual-pension').textContent = fmtINR(annualPension) + '/yr';
+      document.getElementById('res-tax-saved').textContent = 'N/A (At Retirement)';
+
+      const pct = Math.round(annuityPct * 100);
+      const donutEl = document.getElementById('nps-donut');
+      if (donutEl) donutEl.setAttribute('stroke-dasharray', pct + ' ' + (100 - pct));
+      const donutCenterEl = document.getElementById('nps-donut-center');
+      if (donutCenterEl) donutCenterEl.textContent = pct + '%';
+      const legendInv = document.getElementById('nps-legend-inv');
+      if (legendInv) legendInv.textContent = fmtINR(annuityCorpus) + ' (' + pct + '% Annuity)';
+      const legendRet = document.getElementById('nps-legend-ret');
+      if (legendRet) legendRet.textContent = fmtINR(lumpSum) + ' (' + (100 - pct) + '% Lump Sum)';
+
+      if (npsResults) npsResults.classList.remove('hidden');
+      document.dispatchEvent(new CustomEvent('calculator:updated'));
+    }
+
+    function calculateTax() {
+      const contrib = parseFloat(document.getElementById('tax-contrib').value);
+      const slab = (parseFloat(document.getElementById('tax-slab-nps').value)) / 100;
+      const employer = parseFloat(document.getElementById('tax-employer').value);
+
+      if(!valid(contrib,0,1e12)||!valid(slab,0,1)||!valid(employer,0,1e12)){bad('err-nps-tax','Enter valid non-negative contributions and assumed tax rate.');return;} ok('err-nps-tax'); document.getElementById('nps-schedule-accordion').classList.add('hidden');
+      const deduction80C = Math.min(contrib, 150000);
+      const deduction1B = Math.min(Math.max(0, contrib - 150000), 50000);
+      const deductionEmployer = employer;
+      const totalDeduction = deduction80C + deduction1B + deductionEmployer;
+      const taxSaved = totalDeduction * slab * 1.04; // 4% health and education cess
+
+      labels(['Annual contribution','Illustrative additional deduction','Illustrative base deduction','Employer contribution','Total assumed deduction','Illustrative tax savings']);
+      document.getElementById('nps-badge').textContent = 'Illustrative Annual Tax Savings';
+      document.getElementById('res-future-val').textContent = fmtINR(taxSaved);
+      document.getElementById('res-monthly-pension').textContent = 'Not applicable';
+      document.getElementById('res-total-invested').textContent = fmtINR(contrib);
+      document.getElementById('res-total-returns').textContent = fmtINR(deduction1B) + ' (80CCD 1B)';
+      document.getElementById('res-lumpsum-amount').textContent = fmtINR(deduction80C) + ' (80C)';
+      document.getElementById('res-annuity-corpus').textContent = fmtINR(deductionEmployer) + ' (80CCD 2)';
+      document.getElementById('res-annual-pension').textContent = fmtINR(totalDeduction) + ' Total Ded.';
+      document.getElementById('res-tax-saved').textContent = fmtINR(taxSaved) + ' / year';
+
+      const taxRatio = contrib+employer>0 ? Math.max(0,Math.min(100,Math.round(taxSaved/(contrib+employer)*100))) : 0;
+      const donutEl = document.getElementById('nps-donut');
+      if (donutEl) donutEl.setAttribute('stroke-dasharray', taxRatio + ' ' + (100 - taxRatio));
+      const donutCenterEl = document.getElementById('nps-donut-center');
+      if (donutCenterEl) donutCenterEl.textContent = taxRatio + '%';
+      const legendInv = document.getElementById('nps-legend-inv');
+      if (legendInv) legendInv.textContent = fmtINR(contrib) + ' (Contribution)';
+      const legendRet = document.getElementById('nps-legend-ret');
+      if (legendRet) legendRet.textContent = fmtINR(taxSaved) + ' (Tax Saved)';
+
+      if (npsResults) npsResults.classList.remove('hidden');
+      document.dispatchEvent(new CustomEvent('calculator:updated'));
+    }
+
+    // Event listeners for forms and inputs
+    document.getElementById('form-nps-corpus')?.addEventListener('submit', calculateCorpus);
+        document.getElementById('form-nps-pension')?.addEventListener('submit', calculatePension);
+        document.getElementById('form-nps-tax')?.addEventListener('submit', calculateTax);
+
+    // Live recalculate on input change
+    const corpusInputs = ['nps-age', 'nps-ret-age', 'nps-contrib', 'nps-return', 'nps-annuity', 'nps-annuity-rate'];
+    corpusInputs.forEach(id => {
+      document.getElementById(id)?.addEventListener('input', calculateCorpus);
+    });
+
+    const pensionInputs = ['pen-corpus', 'pen-annuity-pct', 'pen-annuity-rate'];
+    pensionInputs.forEach(id => {
+      document.getElementById(id)?.addEventListener('input', calculatePension);
+    });
+
+    const taxInputs = ['tax-contrib', 'tax-slab-nps', 'tax-employer'];
+    taxInputs.forEach(id => {
+      document.getElementById(id)?.addEventListener('input', calculateTax);
+    });
+
+    // Reset handlers
+    document.getElementById('btn-nps-clear')?.addEventListener('click', () => {
+      document.getElementById('nps-age').value = '30';
+      document.getElementById('nps-ret-age').value = '60';
+      document.getElementById('nps-contrib').value = '5000';
+      document.getElementById('nps-return').value = '10';
+      document.getElementById('nps-annuity').value = '40';
+      document.getElementById('nps-annuity-rate').value = '6';
+      calculateCorpus();
+    });
+
+    document.getElementById('btn-pen-clear')?.addEventListener('click', () => {
+      document.getElementById('pen-corpus').value = '5000000';
+      document.getElementById('pen-annuity-pct').value = '40';
+      document.getElementById('pen-annuity-rate').value = '6';
+      calculatePension();
+    });
+
+    document.getElementById('btn-tax-nps-clear')?.addEventListener('click', () => {
+      document.getElementById('tax-contrib').value = '200000';
+      document.getElementById('tax-slab-nps').value = '30';
+      document.getElementById('tax-employer').value = '0';
+      calculateTax();
+    });
+
+    // Initial calculation on load
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', calculateCorpus);
+    } else {
+      calculateCorpus();
+    }
+  })();
+</script>

@@ -106,35 +106,13 @@
   }
 
   async function convertDocxToPdf(arrayBuffer, pageSize, marginVal) {
-    // 1. Ensure Mammoth is loaded
-    if (typeof window.mammoth === 'undefined') {
-      await new Promise(function (resolve, reject) {
-        var script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
-        script.onload = resolve;
-        script.onerror = function () {
-          reject(new Error('Failed to load Word document reader library.'));
-        };
-        document.head.appendChild(script);
-      });
-    }
-
-    // 2. Ensure jsPDF is loaded
-    if (typeof window.jspdf === 'undefined') {
-      await new Promise(function (resolve, reject) {
-        var script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-        script.onload = resolve;
-        script.onerror = function () {
-          reject(new Error('Failed to load PDF generation engine.'));
-        };
-        document.head.appendChild(script);
-      });
+    if (typeof window.mammoth === 'undefined' || typeof window.jspdf === 'undefined') {
+      throw new Error('The local Word conversion component could not load. Reload this page and try again.');
     }
 
     updateProgress(40);
     // Parse DOCX with Mammoth to raw text and structured HTML
-    var result = await window.mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+    var result = await window.mammoth.extractRawText({ arrayBuffer: arrayBuffer }, { externalFileAccess: false });
     var rawText = result.value || '';
     if (!rawText.trim()) {
       throw new Error('The Word document does not contain readable text.');

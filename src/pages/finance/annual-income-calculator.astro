@@ -651,13 +651,13 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     errIncome?.classList.add('hidden');
 
     const unpaidWeeks = Math.max(0, parseFloat(inpUnpaidWeeks?.value) || 0);
-    const taxRate = Math.max(0, parseFloat(inpTaxRate?.value) || 0);
+    let taxRate = inpTaxRate?.value?.trim() ? parseFloat(inpTaxRate.value) : 0;
 
     if (unpaidWeeks < 0 || unpaidWeeks >= 52) {
       showError('Unpaid leave weeks must be between 0 and 51.');
       return;
     }
-    if (taxRate < 0 || taxRate >= 100) {
+    if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate >= 100) {
       showError('Estimated tax rate must be between 0% and 99.99%.');
       return;
     }
@@ -879,7 +879,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       }
 
       netAnnual = parseFloat(netVal);
-      const customTax = customTaxVal !== '' ? parseFloat(customTaxVal) : (taxRate || 10);
+      const customTax = customTaxVal ? parseFloat(customTaxVal) : taxRate;
 
       if (isNaN(netAnnual) || netAnnual <= 0) {
         showError('Desired net income must be greater than zero.');
@@ -892,7 +892,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         return;
       }
 
-      grossAnnual = netAnnual / (1 - customTax / 100);
+      taxRate = customTax; grossAnnual = netAnnual / (1 - customTax / 100);
       taxAmount = grossAnnual - netAnnual;
       hoursPerWeek = 40;
       workingWeeks = 52 - unpaidWeeks;

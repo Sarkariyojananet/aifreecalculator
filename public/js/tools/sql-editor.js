@@ -17,6 +17,10 @@
 
   if (!queryInput || !runBtn) return;
 
+  // Build-time local asset URLs supplied by the Astro page (no remote fallback).
+  const loaderUrl = document.currentScript?.dataset.sqlLoader;
+  const wasmUrl = document.currentScript?.dataset.sqlWasm;
+
   const TEMPLATES = {
     select_all: `-- Select all employees with department names
 SELECT 
@@ -117,33 +121,39 @@ INSERT INTO orders VALUES
 `;
 
   let dbInstance = null;
+  let dbPromise = null;
   let lastResultData = null;
 
-  async function initDatabase() {
-    if (dbInstance) return dbInstance;
+  function initDatabase() {
+    if (dbInstance) return Promise.resolve(dbInstance);
+    if (dbPromise) return dbPromise;
 
-    try {
-      if (typeof initSqlJs === 'undefined') {
+    dbPromise = (async () => {
+      if (!loaderUrl || !wasmUrl) throw new Error('Local SQLite assets are unavailable.');
+      if (typeof window.initSqlJs !== 'function') {
         await new Promise((resolve, reject) => {
           const script = document.createElement('script');
-          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/sql-wasm.js';
+          script.src = loaderUrl;
           script.onload = resolve;
-          script.onerror = reject;
+          script.onerror = () => {
+            script.remove();
+            reject(new Error('Could not load the local SQLite library.'));
+          };
           document.head.appendChild(script);
         });
       }
 
-      const SQL = await initSqlJs({
-        locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.11.0/${file}`
-      });
-
-      dbInstance = new SQL.Database();
-      dbInstance.run(SAMPLE_DB_SQL);
+      const SQL = await window.initSqlJs({ locateFile: () => wasmUrl });
+      const db = new SQL.Database();
+      db.run(SAMPLE_DB_SQL);
+      dbInstance = db;
       return dbInstance;
-    } catch (err) {
-      console.warn('WASM SQLite load fallback:', err);
+    })().catch((err) => {
+      dbPromise = null;
+      console.warn('SQLite library could not be initialised:', err);
       throw err;
-    }
+    });
+    return dbPromise;
   }
 
   if (templateSelect) {
@@ -158,6 +168,7 @@ INSERT INTO orders VALUES
   if (clearBtn) {
     clearBtn.addEventListener('click', function () {
       queryInput.value = '';
+      lastResultData = null;
       tableResultContainer.innerHTML = '<div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Query editor cleared. Type SQL query and click "Run Query" (Ctrl+Enter).</div>';
       statusBadge.textContent = 'Ready';
       statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
@@ -176,6 +187,13 @@ INSERT INTO orders VALUES
     });
   }
 
+  // Prefix formula-like text including headers; real numeric SQLite values stay numeric.
+  function csvCell(val) {
+    let text = String(val ?? '');
+    if (typeof val !== 'number' && /^(?:[\t\r\n]|\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20])/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
   if (exportCsvBtn) {
     exportCsvBtn.addEventListener('click', function () {
       if (!lastResultData || !lastResultData.columns || !lastResultData.values) {
@@ -185,7 +203,7 @@ INSERT INTO orders VALUES
 
       const rows = [lastResultData.columns, ...lastResultData.values];
       const csvContent = rows
-        .map((r) => r.map((val) => `"${String(val ?? '').replace(/"/g, '""')}"`).join(','))
+        .map((r) => r.map(csvCell).join(','))
         .join('\n');
 
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -214,6 +232,7 @@ INSERT INTO orders VALUES
       return;
     }
 
+    lastResultData = null;
     statusBadge.textContent = 'Executing...';
     statusBadge.className = 'text-xs px-2.5 py-1 rounded-full font-medium bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 animate-pulse';
     runBtn.disabled = true;

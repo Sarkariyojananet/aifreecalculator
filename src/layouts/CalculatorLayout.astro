@@ -209,7 +209,12 @@ const feedbackCardTranslations: Record<Locale, { prompt: string; linkText: strin
 };
 const tFeedback = feedbackCardTranslations[lang] || feedbackCardTranslations.en;
 
-const graphFaqs = resolvedFaqs?.map((f) => ({
+const unavailableSlugs = new Set([
+  "protect-pdf", "unlock-pdf", "cpp-compiler", "csharp-compiler",
+  "java-compiler", "javascript-compiler", "php-compiler", "python-compiler"
+]);
+const isUnavailable = unavailableSlugs.has(slug);
+const graphFaqs = (lang === "en" && Astro.slots.has("faq") ? undefined : resolvedFaqs)?.map((f) => ({
   question: f.question,
   answer: f.answer,
 }));
@@ -284,7 +289,8 @@ const graphSchema = buildCalculatorGraphSchema({
   description: effectiveDescription,
   url: canonicalTarget,
   category,
-  faqs: graphFaqs,
+  faqs: isUnavailable ? undefined : graphFaqs,
+  unavailable: isUnavailable,
   lang: bcp47Lang,
   homeName: tCommon.nav.home,
   categoryName: localizedCategoryName,
@@ -305,6 +311,7 @@ const graphSchema = buildCalculatorGraphSchema({
   ]}
   ogImage={resolvedOgImage}
   lang={lang}
+  disableAds={isUnavailable}
 >
   <Fragment slot="head">
     <!-- JSON-LD Multi-Schema @graph (WebApplication + BreadcrumbList + HowTo) -->
@@ -540,7 +547,7 @@ const graphSchema = buildCalculatorGraphSchema({
                 </h2>
                 <slot name="faq" />
               </div>
-            ) : resolvedFaqs && resolvedFaqs.length > 0 ? (
+            ) : !isUnavailable && resolvedFaqs && resolvedFaqs.length > 0 ? (
               <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:p-8">
                 <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white mb-6 flex items-center gap-2">
                   <span>❓</span> {tCommon.sections.faq}
@@ -559,7 +566,7 @@ const graphSchema = buildCalculatorGraphSchema({
                 </div>
               </div>
             ) : null
-          ) : resolvedFaqs && resolvedFaqs.length > 0 ? (
+          ) : !isUnavailable && resolvedFaqs && resolvedFaqs.length > 0 ? (
             <div class="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900/60 sm:p-8">
               <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white mb-6 flex items-center gap-2">
                 <span>❓</span> {tCommon.sections.faq}
@@ -712,7 +719,7 @@ const graphSchema = buildCalculatorGraphSchema({
       // =========================================================
       function trackAnalytics(eventName: string) {
         try {
-          if (typeof (window as any).gtag === "function") {
+          if ((window as any).__afcAnalyticsAllowed?.() && typeof (window as any).gtag === "function") {
             (window as any).gtag("event", eventName, {
               calculator_slug: slug,
               event_category: "calculator_funnel",

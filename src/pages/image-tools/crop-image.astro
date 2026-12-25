@@ -65,7 +65,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             Choose an image or drag &amp; drop here
           </h2>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            Supports <strong>JPG, JPEG, PNG, and WebP</strong>. Crop freely or choose standard aspect ratios.
+            Supports <strong>JPG, JPEG, PNG, and WebP</strong> up to 15 MB, 16 megapixels and 8192 pixels on either side. Crop freely or choose standard aspect ratios.
           </p>
         </div>
         <div class="flex flex-col sm:flex-row items-center gap-3">
@@ -80,6 +80,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         </div>
       </div>
     </section>
+
+    <p id="crop-error" role="alert" class="hidden rounded-lg bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950 dark:text-rose-200"></p>
 
     <!-- Cropping Workspace (Hidden until image selected) -->
     <section id="workspace-zone" class="hidden space-y-5">
@@ -185,6 +187,27 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       const ratioBtns = document.querySelectorAll<HTMLButtonElement>('.ratio-btn');
 
       // Crop box state in image coordinate system
+      const maxFileBytes = 15 * 1024 * 1024;
+      const maxPixels = 16_000_000;
+      const maxSide = 8192;
+      let generation = 0;
+      let pendingUrl: string | null = null;
+      const errorBox = document.getElementById("crop-error");
+      function showError(message: string) {
+        if (errorBox) { errorBox.textContent = message; errorBox.classList.toggle("hidden", !message); }
+      }
+      function resetImage() {
+        generation++;
+        if (pendingUrl) { URL.revokeObjectURL(pendingUrl); pendingUrl = null; }
+        originalImage = null; originalFile = null; isDragging = false; dragHandle = null;
+        if (canvas) { canvas.width = 1; canvas.height = 1; }
+        if (fileInput) fileInput.value = "";
+        uploadZone?.classList.remove("hidden"); workspaceZone?.classList.add("hidden");
+        showError("");
+      }
+      function validDimensions(w: number, h: number) {
+        return w > 0 && h > 0 && w <= maxSide && h <= maxSide && w*h <= maxPixels;
+      }
       let cropX = 0;
       let cropY = 0;
       let cropW = 0;
@@ -201,31 +224,37 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       let startCropH = 0;
 
       function handleFile(file: File) {
-        if (!file || !file.type.startsWith('image/')) return;
-        originalFile = file;
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            originalImage = img;
-            if (origDims) origDims.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
-
-            // Initialize default crop to center 80%
-            cropW = Math.round(img.naturalWidth * 0.8);
-            cropH = Math.round(img.naturalHeight * 0.8);
-            cropX = Math.round((img.naturalWidth - cropW) / 2);
-            cropY = Math.round((img.naturalHeight - cropH) / 2);
-
-            applyAspectConstraint();
-
-            if (uploadZone) uploadZone.classList.add('hidden');
-            if (workspaceZone) workspaceZone.classList.remove('hidden');
-
-            renderCanvas();
-          };
-          img.src = e.target?.result as string;
+        resetImage();
+        if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { showError('Choose a JPG, PNG or WebP image.'); return; }
+        if (!file.size || file.size > maxFileBytes) { showError('Choose an image no larger than 15 MB.'); return; }
+        const token = generation;
+        const url = URL.createObjectURL(file);
+        pendingUrl = url;
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          if (token !== generation) return;
+          pendingUrl = null;
+          if (!validDimensions(img.naturalWidth, img.naturalHeight)) { showError('Image dimensions exceed 16 megapixels or 8192 pixels on one side. Resize the image first.'); return; }
+          originalImage = img;
+          originalFile = file;
+          if (origDims) origDims.textContent = img.naturalWidth + ' x ' + img.naturalHeight + ' px';
+          cropW = Math.max(1, Math.round(img.naturalWidth * 0.8));
+          cropH = Math.max(1, Math.round(img.naturalHeight * 0.8));
+          cropX = Math.round((img.naturalWidth - cropW) / 2);
+          cropY = Math.round((img.naturalHeight - cropH) / 2);
+          applyAspectConstraint();
+          uploadZone?.classList.add('hidden');
+          workspaceZone?.classList.remove('hidden');
+          renderCanvas();
         };
-        reader.readAsDataURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (token !== generation) return;
+          pendingUrl = null;
+          showError('Could not decode this image. Choose another file.');
+        };
+        img.src = url;
       }
 
       function applyAspectConstraint() {
@@ -245,8 +274,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
           newH = Math.round(newW / targetAspect);
         }
 
-        cropW = Math.max(20, newW);
-        cropH = Math.max(20, newH);
+        cropW = Math.min(originalImage.naturalWidth, Math.max(1, newW));
+        cropH = Math.min(originalImage.naturalHeight, Math.max(1, newH));
 
         // Keep within bounds
         if (cropX + cropW > originalImage.naturalWidth) {
@@ -262,8 +291,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        canvas.width = originalImage.naturalWidth;
-        canvas.height = originalImage.naturalHeight;
+        if (canvas.width !== originalImage.naturalWidth) canvas.width = originalImage.naturalWidth;
+        if (canvas.height !== originalImage.naturalHeight) canvas.height = originalImage.naturalHeight;
 
         // Draw main image
         ctx.drawImage(originalImage, 0, 0);
@@ -436,6 +465,9 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       // Export Cropped Result
       btnPerformCrop?.addEventListener('click', () => {
         if (!originalImage) return;
+        const token = generation;
+        if (!validDimensions(Math.round(cropW), Math.round(cropH))) { showError("Select a valid crop area."); return; }
+        showError("");
         const outCanvas = document.createElement('canvas');
         outCanvas.width = Math.round(cropW);
         outCanvas.height = Math.round(cropH);
@@ -459,7 +491,9 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         const baseName = originalFile?.name.replace(/\.[^/.]+$/, '') || 'cropped-image';
 
         outCanvas.toBlob((blob) => {
-          if (!blob) return;
+          outCanvas.width = 1; outCanvas.height = 1;
+          if (token !== generation) return;
+          if (!blob || blob.type !== mime) { showError("This browser could not export the selected format."); return; }
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -510,9 +544,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       });
 
       btnReset?.addEventListener('click', () => {
-        if (fileInput) fileInput.value = '';
-        if (uploadZone) uploadZone.classList.remove('hidden');
-        if (workspaceZone) workspaceZone.classList.add('hidden');
+        resetImage();
       });
     })();
   </script>

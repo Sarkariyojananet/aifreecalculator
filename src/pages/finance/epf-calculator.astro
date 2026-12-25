@@ -154,7 +154,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <input
               type="number"
               id="epf-rate"
-              min="6"
+              min="0"
               max="12"
               step="0.05"
               value="8.25"
@@ -162,12 +162,13 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             />
             <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 text-sm">%</span>
           </div>
-          <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">★ Official EPFO interest rate is 8.25% per annum.</p>
+          <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">★ Example assumed rate: 8.25% per annum. Verify the applicable rate.</p>
         </div>
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-          <button
+          <p id="err-epf" role="alert" class="hidden text-sm text-red-600 dark:text-red-300"></p>
+<button
             type="button"
             id="btn-calc-epf"
             class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3.5 text-center text-sm font-black text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer"
@@ -298,12 +299,12 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   }
 
   function calculate() {
-    const salary = parseFloat(salaryInput?.value) || 0;
-    const currAge = parseInt(currentAgeInput?.value) || 25;
-    const retireAge = parseInt(retireAgeInput?.value) || 58;
-    const existingBal = parseFloat(balanceInput?.value) || 0;
-    const hike = (parseFloat(hikeInput?.value) || 0) / 100;
-    const rate = (parseFloat(rateInput?.value) || 8.25) / 100;
+    const salary = parseFloat(salaryInput?.value);
+    const currAge = parseFloat(currentAgeInput?.value);
+    const retireAge = parseFloat(retireAgeInput?.value);
+    const existingBal = parseFloat(balanceInput?.value);
+    const hike = parseFloat(hikeInput?.value) / 100;
+    const rate = parseFloat(rateInput?.value) / 100;
 
     if (displaySalary) displaySalary.textContent = formatInr(salary);
     if (sliderSalary) sliderSalary.value = salary;
@@ -311,7 +312,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     if (displayHike) displayHike.textContent = `${(hike * 100).toFixed(1)}%`;
     if (displayRate) displayRate.textContent = `${(rate * 100).toFixed(2)}%`;
 
-    const totalYears = Math.max(1, retireAge - currAge);
+    const err = document.getElementById('err-epf'); if(!Number.isFinite(salary)||salary<0||salary>1e9||!Number.isFinite(existingBal)||existingBal<0||existingBal>1e12||!Number.isFinite(hike)||hike<0||hike>0.3||!Number.isInteger(currAge)||!Number.isInteger(retireAge)||currAge<18||retireAge>100||retireAge<=currAge||!Number.isFinite(rate)||rate<0||rate>0.3){if(err){err.textContent='Enter valid salary, balance, rate and hike assumptions. Retirement age must exceed current age.';err.classList.remove('hidden');} document.getElementById('results-section')?.classList.add('hidden'); document.getElementById('results-section')?.classList.remove('flex'); document.getElementById('schedule-section')?.classList.add('hidden'); document.getElementById('calc-action-bar-container')?.classList.add('hidden'); document.getElementById('epf-results-placeholder')?.classList.remove('hidden'); return false;} err?.classList.add('hidden');
+    const totalYears = retireAge - currAge;
     const monthlyRate = rate / 12;
 
     let bal = existingBal;
@@ -379,6 +381,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         </tr>
       `).join('');
     }
+    return true;
   }
 
     let hasCalculated = false;
@@ -388,20 +391,21 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     const resultsSection = document.getElementById('results-section');
     const scheduleSection = document.getElementById('schedule-section');
 
-    function showResults() {
+    function showResults(scroll = true) {
+      if (!calculate()) return;
       hasCalculated = true;
-      calculate();
       resultsPlaceholder?.classList.add('hidden');
       resultsSection?.classList.remove('hidden');
       resultsSection?.classList.add('flex');
       scheduleSection?.classList.remove('hidden');
       const bar = document.getElementById('calc-action-bar-container');
       if (bar) bar.classList.remove('hidden');
-      resultsSection?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (scroll) resultsSection?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function clearCalculator() {
       hasCalculated = false;
+      document.getElementById('err-epf')?.classList.add('hidden');
       if (salaryInput) salaryInput.value = '35000';
       if (sliderSalary) sliderSalary.value = '35000';
       if (currentAgeInput) currentAgeInput.value = '25';
@@ -428,7 +432,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
     [salaryInput, currentAgeInput, retireAgeInput, balanceInput, hikeInput, rateInput].forEach(el => {
       el?.addEventListener('input', () => {
-        if (hasCalculated) calculate();
+        if (hasCalculated) showResults(false);
         else {
           // Keep display labels synced
           if (salaryInput && displaySalary) displaySalary.textContent = formatInr(parseFloat(salaryInput.value) || 0);
@@ -443,7 +447,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     sliderSalary?.addEventListener('input', (e) => {
       if (salaryInput) salaryInput.value = e.target.value;
       if (displaySalary) displaySalary.textContent = formatInr(parseFloat(e.target.value) || 0);
-      if (hasCalculated) calculate();
+      if (hasCalculated) showResults(false);
     });
 
     // Presets

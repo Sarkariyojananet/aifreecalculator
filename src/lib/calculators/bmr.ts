@@ -188,8 +188,8 @@ export function calculateHarrisBmr(gender: Gender, weightKg: number, heightCm: n
  * Validates BMR input values.
  */
 export function validateBmrInputs(gender: Gender, age: number, heightCm: number, weightKg: number): void {
-  if (isNaN(age) || age < 10 || age > 125) {
-    throw new Error('Please enter a valid age between 10 and 120 years.');
+  if (!Number.isInteger(age) || age < 18 || age > 120) {
+    throw new Error('Please enter a valid age between 18 and 120 years.');
   }
   if (isNaN(heightCm) || heightCm < 50 || heightCm > 270) {
     throw new Error('Please enter a valid height between 50 cm (1.6 ft) and 270 cm (8.9 ft).');
@@ -211,6 +211,7 @@ export function calculateBmr(input: BmrCalculationInput): BmrCalculationResult {
   const harrisVal = calculateHarrisBmr(gender, weightKg, heightCm, age);
 
   const selectedBmr = formula === 'mifflin' ? mifflinVal : harrisVal;
+  if (selectedBmr <= 0 || mifflinVal <= 0 || harrisVal <= 0) throw new Error("These measurements are outside the useful range of these equations.");
   const formulaLabel = formula === 'mifflin' ? 'Mifflin-St Jeor' : 'Revised Harris-Benedict';
 
   const otherFormula: { formula: BmrFormula; formulaLabel: string; bmr: number } =
@@ -277,7 +278,8 @@ export function calculateBmr(input: BmrCalculationInput): BmrCalculationResult {
       const gInfo = GOAL_MAP[goal];
       goalLabel = gInfo.label;
       goalAdjustmentKcal = gInfo.adjustmentKcal;
-      dailyCalorieTarget = Math.max(800, maintenanceCalories + goalAdjustmentKcal);
+      dailyCalorieTarget = maintenanceCalories + goalAdjustmentKcal;
+      if(dailyCalorieTarget <= 0) throw new Error("This modeled adjustment gives a nonpositive calorie estimate.");
 
       steps.push(
         `7. Goal Adjustment (${goalLabel}): ${maintenanceCalories} kcal ${goalAdjustmentKcal >= 0 ? '+' : '−'} ${Math.abs(goalAdjustmentKcal)} kcal = ${dailyCalorieTarget} kcal/day`

@@ -442,7 +442,8 @@ export async function getCalculatorStats(): Promise<Record<string, number>> {
  * Writes to both the `contact_messages` table AND `site_settings` (`cms_contact_messages`),
  * guaranteeing zero data loss even if D1 table creation or permissions encounter issues.
  */
-export async function saveContactMessage(db: D1Database, msg: ContactMessage): Promise<void> {
+export async function saveContactMessage(db: D1Database, msg: ContactMessage): Promise<boolean> {
+  let persisted = false;
   // 1. Write to contact_messages table in Cloudflare D1
   try {
     await db.exec(
@@ -455,7 +456,7 @@ export async function saveContactMessage(db: D1Database, msg: ContactMessage): P
       await db.exec("ALTER TABLE contact_messages ADD COLUMN calculator_name TEXT");
     } catch {}
 
-    await db
+    const primaryResult = await db
       .prepare(
         'INSERT OR REPLACE INTO contact_messages (id, name, email, category, subject, message, status, created_at, calculator_slug, calculator_name) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
       )
@@ -472,6 +473,7 @@ export async function saveContactMessage(db: D1Database, msg: ContactMessage): P
         msg.calculator_name || null
       )
       .run();
+    persisted = primaryResult.success === true && primaryResult.meta.changes > 0;
   } catch (tableErr) {
     console.error('[Contact DB Table Write Error]:', tableErr);
   }
@@ -484,29 +486,21 @@ export async function saveContactMessage(db: D1Database, msg: ContactMessage): P
     if (row?.value) {
       try { list = JSON.parse(row.value); } catch {}
     }
-    if (!list.some((m) => m.id === msg.id)) {
+    if (list.some((m) => m.id === msg.id)) persisted = true;
+    else {
       list.unshift(msg);
       if (list.length > 500) list = list.slice(0, 500);
-      await db
+      const backupResult = await db
         .prepare('INSERT INTO site_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
         .bind('cms_contact_messages', JSON.stringify(list))
         .run();
+      persisted ||= backupResult.success === true && backupResult.meta.changes > 0;
     }
   } catch (backupErr) {
     console.error('[Contact site_settings Backup Error]:', backupErr);
   }
 
-  // 3. Fallback to local storage for Node/dev environment
-  try {
-    const store = await getLocalFileStorage();
-    const raw = store['_contact_messages_list'] || '[]';
-    let list: ContactMessage[] = [];
-    try { list = JSON.parse(raw); } catch {}
-    if (!list.some((m) => m.id === msg.id)) {
-      list.unshift(msg);
-      await writeLocalFileStorage('_contact_messages_list', JSON.stringify(list));
-    }
-  } catch {}
+  return persisted;
 }
 
 /**

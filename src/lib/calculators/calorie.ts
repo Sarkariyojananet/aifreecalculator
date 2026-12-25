@@ -323,8 +323,8 @@ export function calculateMacros(
 export function calculateDailyCalories(input: CalorieProfileInput): CalorieCalculationResult {
   const { gender, age, heightCm, weightKg, activityLevel, formula = 'mifflin', goal = 'maintain' } = input;
 
-  if (isNaN(age) || age < 12 || age > 120) {
-    throw new Error('Please enter a valid age between 12 and 120 years.');
+  if (!Number.isInteger(age) || age < 18 || age > 120) {
+    throw new Error('Please enter a valid age between 18 and 120 years.');
   }
   if (isNaN(heightCm) || heightCm < 60 || heightCm > 260) {
     throw new Error('Please enter a valid height (between 60 cm and 260 cm).');
@@ -334,6 +334,7 @@ export function calculateDailyCalories(input: CalorieProfileInput): CalorieCalcu
   }
 
   const { bmr, steps } = calculateBmr(gender, age, heightCm, weightKg, formula);
+  if (bmr <= 0) throw new Error("These measurements produce a nonpositive estimate.");
 
   const actInfo = ACTIVITY_LEVEL_MAP[activityLevel] || ACTIVITY_LEVEL_MAP.sedentary;
   const maintenanceCalories = Math.round(bmr * actInfo.multiplier);
@@ -347,6 +348,7 @@ export function calculateDailyCalories(input: CalorieProfileInput): CalorieCalcu
   const goalInfo = GOAL_MAP[goal] || GOAL_MAP.maintain;
   const goalAdjustmentKcal = goalInfo.adjustment;
   let dailyCalorieTarget = maintenanceCalories + goalAdjustmentKcal;
+  if(dailyCalorieTarget <= 0) throw new Error("This modeled adjustment gives a nonpositive calorie estimate.");
 
   // Minimum threshold check
   const minThreshold = gender === 'female' ? 1200 : 1500;

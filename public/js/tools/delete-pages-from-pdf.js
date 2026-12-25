@@ -20,12 +20,12 @@
   var filenameEl = document.getElementById('dp-filename');
   var fileSizeEl = document.getElementById('dp-file-size');
   var pageCountEl = document.getElementById('dp-page-count');
-  var pagesGrid = document.getElementById('dp-pages-grid');
+  var pagesGrid = document.getElementById('dp-pages-container');
   var rangeInput = document.getElementById('dp-range-input');
   var applyRangeBtn = document.getElementById('dp-apply-range');
   var selectAllBtn = document.getElementById('dp-select-all');
   var deselectAllBtn = document.getElementById('dp-deselect-all');
-  var deleteInfoText = document.getElementById('dp-delete-info');
+  var deleteInfoText = document.getElementById('dp-delete-summary');
 
   var clearBtn = document.getElementById('dp-clear-btn');
   var deleteBtn = document.getElementById('dp-delete-btn');
@@ -166,25 +166,13 @@
     var pages = new Set();
     var parts = str.split(',');
     for (var i = 0; i < parts.length; i++) {
-      var part = parts[i].trim();
-      if (!part) continue;
-      if (part.indexOf('-') !== -1) {
-        var range = part.split('-');
-        var start = parseInt(range[0].trim(), 10);
-        var end = parseInt(range[1].trim(), 10);
-        if (!isNaN(start) && !isNaN(end)) {
-          for (var p = Math.min(start, end); p <= Math.max(start, end); p++) {
-            if (p >= 1 && p <= max) {
-              pages.add(p - 1);
-            }
-          }
-        }
-      } else {
-        var num = parseInt(part, 10);
-        if (!isNaN(num) && num >= 1 && num <= max) {
-          pages.add(num - 1);
-        }
-      }
+      var match = parts[i].trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!match) return null;
+      var first = Number(match[1]);
+      var last = match[2] === undefined ? first : Number(match[2]);
+      if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) ||
+          first < 1 || last < first || last > max) return null;
+      for (var p = first; p <= last; p++) pages.add(p - 1);
     }
     return pages;
   }
@@ -200,10 +188,10 @@
       }
 
       var PDFDocument = window.PDFLib.PDFDocument;
-      pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+      pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: false });
       totalPages = pdfDoc.getPageCount();
 
-      if (pageCountEl) pageCountEl.textContent = totalPages + (totalPages === 1 ? ' page' : ' pages');
+      if (pageCountEl) pageCountEl.textContent = String(totalPages);
 
       for (var i = 0; i < totalPages; i++) {
         var card = document.createElement('div');
@@ -237,7 +225,8 @@
       updateVisualCards();
     } catch (err) {
       console.error(err);
-      showError('Could not load PDF pages: ' + err.message);
+      resetAll();
+      showError(/encrypt|password/i.test(err.message || '') ? 'This PDF is encrypted or cannot be opened. Use an unencrypted copy that you are authorized to edit.' : 'Could not open PDF: ' + err.message);
     }
   }
 
@@ -246,6 +235,10 @@
       var val = rangeInput.value.trim();
       if (!val) return;
       var parsed = parsePageRange(val, totalPages);
+      if (!parsed) {
+        showError('Enter valid page numbers and ranges from 1 to ' + totalPages + '.');
+        return;
+      }
       if (parsed.size >= totalPages) {
         showError('You cannot delete all pages. Please specify fewer pages.');
         return;
@@ -292,6 +285,7 @@
       await renderThumbnails(fileArrayBuffer);
     };
     reader.onerror = function () {
+      resetAll();
       showError('Could not read the selected PDF file. Please try again.');
     };
     reader.readAsArrayBuffer(file);
@@ -366,7 +360,7 @@
         updateProgress(30);
 
         var PDFDocument = window.PDFLib.PDFDocument;
-        var loadedDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: true });
+        var loadedDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: false });
         var freshDoc = await PDFDocument.create();
 
         var retainIndices = [];

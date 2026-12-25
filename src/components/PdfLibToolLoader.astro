@@ -1,0 +1,22 @@
+---
+interface Props {
+  controller: 'add-page-numbers-to-pdf' | 'image-to-pdf' | 'pdf-merge' | 'pdf-split' | 'rotate-pdf' | 'delete-pages-from-pdf' | 'reorder-pdf-pages';
+}
+const { controller } = Astro.props;
+---
+<div hidden data-pdf-lib-controller={controller}></div>
+
+<script>
+  import * as PDFLib from 'pdf-lib';
+
+  // The existing browser controllers consume this namespace. Bundle the
+  // project's pinned PDF library instead of requesting a third-party CDN.
+  (window as any).PDFLib = PDFLib;
+  for (const element of document.querySelectorAll<HTMLElement>('[data-pdf-lib-controller]')) {
+    const controller = element.dataset.pdfLibController;
+    if (!controller) continue;
+    const script = document.createElement('script');
+    script.src = '/js/tools/' + controller + '.js';
+    document.body.appendChild(script);
+  }
+</script>

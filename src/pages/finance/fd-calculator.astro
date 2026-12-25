@@ -135,7 +135,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-compare-calc" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer">Compare Banks →</button>
             <button type="button" id="btn-compare-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
           </div>
-        </form>
+        <p id="err-fd-compare" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- SENIOR CITIZEN PANEL -->
@@ -155,7 +156,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-senior-calc" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer">Calculate Senior FD →</button>
             <button type="button" id="btn-senior-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
           </div>
-        </form>
+        <p id="err-fd-senior" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- TAX ON FD PANEL -->
@@ -164,23 +166,23 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
           <h2 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2"><span>💰</span> Tax on FD Interest Calculator</h2>
           <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">FD interest is taxable as per your income tax slab. TDS is deducted at 10% if annual interest exceeds ₹40,000 (₹50,000 for senior citizens).</p>
         </div>
-        <form id="form-fd-tax" class="space-y-4" novalidate onsubmit="return false;">
+        <p class="text-xs text-slate-600">Illustrative tax scenario only; thresholds and withholding rate are historical assumptions, not verified current rules.</p><form id="form-fd-tax" class="space-y-4" novalidate onsubmit="return false;">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Annual FD Interest Earned (₹)</label><input type="number" id="tax-interest" value="75000" step="1000" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
             <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Your Tax Slab</label>
               <select id="tax-slab" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer">
-                <option value="0">0% – No Tax (&lt; ₹3L)</option>
-                <option value="5">5% – (₹3L – ₹7L)</option>
-                <option value="10">10% – (₹7L – ₹10L)</option>
-                <option value="15">15% – (₹10L – ₹12L)</option>
-                <option value="20">20% – (₹12L – ₹15L)</option>
-                <option value="30" selected>30% – (&gt; ₹15L)</option>
+                <option value="0">0%</option>
+                <option value="5">5%</option>
+                <option value="10">10%</option>
+                <option value="15">15%</option>
+                <option value="20">20%</option>
+                <option value="30" selected>30%</option>
               </select>
             </div>
             <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Senior Citizen (60+)?</label>
               <select id="tax-senior" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white cursor-pointer">
-                <option value="no" selected>No (TDS limit: ₹40,000)</option>
-                <option value="yes">Yes (TDS limit: ₹50,000)</option>
+                <option value="no" selected>No (illustrative threshold ₹40,000)</option>
+                <option value="yes">Yes (illustrative threshold ₹50,000)</option>
               </select>
             </div>
           </div>
@@ -188,7 +190,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-tax-calc" class="flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-600/25 transition active:scale-[0.98] cursor-pointer">Calculate Tax on FD →</button>
             <button type="button" id="btn-tax-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
           </div>
-        </form>
+        <p id="err-fd-tax" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- RESULTS SECTION -->
@@ -312,4 +315,161 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   :global(.dark) .fd-content p, :global(.dark) .fd-content li { color: #cbd5e1; }
 </style>
 
+<script is:inline>
+  const tabs = document.querySelectorAll('.btn-fd-tab');
+  const panels = document.querySelectorAll('.fd-panel');
+  const results = document.getElementById('fd-results');
 
+  function bad(id,msg) { results.classList.add('hidden'); const e=document.getElementById(id); e.textContent=msg; e.classList.remove('hidden'); }
+function ok(id) { document.getElementById(id)?.classList.add('hidden'); }
+function valid(n,min,max) { return Number.isFinite(n)&&n>=min&&n<=max; }
+function fmt(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
+  function fmtPct(n) { return n.toFixed(2) + '%'; }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => { t.classList.remove('bg-blue-600','text-white','shadow-xs'); t.classList.add('border','border-slate-300','bg-white','text-slate-700','dark:border-slate-700','dark:bg-slate-800','dark:text-slate-200'); });
+      tab.classList.add('bg-blue-600','text-white','shadow-xs');
+      tab.classList.remove('border','border-slate-300','bg-white','text-slate-700');
+      const t = tab.dataset.tab;
+      panels.forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + t)?.classList.remove('hidden');
+      if(results) results.classList.add('hidden');
+    });
+  });
+
+  document.querySelectorAll('.btn-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('fd-principal').value = btn.dataset.p;
+      document.getElementById('fd-rate').value = btn.dataset.r;
+      document.getElementById('fd-tenure').value = btn.dataset.t;
+      document.getElementById('fd-tenure-unit').value = 'years';
+      document.getElementById('fd-compound').value = btn.dataset.c || 'quarterly';
+    });
+  });
+
+  function calcFD(P, r, t_years, comp) {
+    let n = comp === 'quarterly' ? 4 : comp === 'monthly' ? 12 : comp === 'annually' ? 1 : 0;
+    if (n === 0) { // simple interest
+      let interest = P * r / 100 * t_years;
+      return { maturity: P + interest, interest };
+    }
+    let maturity = P * Math.pow(1 + r / (100 * n), n * t_years);
+    return { maturity, interest: maturity - P };
+  }
+
+  function labels(tax=false){ const names=tax?['Assumed total tax','Gross annual interest','Assumed tax rate','Illustrative withholding','Illustrative additional tax']:['Total interest','Principal','Rate / Compounding','Effective annual yield','Term']; ['res-fd-interest','res-fd-principal','res-fd-rate-info','res-fd-yield','res-fd-tenure'].forEach((id,i)=>{const e=document.getElementById(id)?.previousElementSibling;if(e)e.textContent=names[i]}); document.getElementById('fd-schedule-tbody').closest('details')?.classList.toggle('hidden',tax); document.getElementById('fd-donut-interest').closest('svg')?.parentElement?.parentElement?.parentElement?.classList.toggle('hidden',tax); }
+  function showResults(P, r, t_years, comp, badge) {
+    labels();
+    const { maturity, interest } = calcFD(P, r, t_years, comp);
+    document.getElementById('res-fd-maturity').textContent = fmt(maturity);
+    document.getElementById('res-fd-interest').textContent = fmt(interest);
+    document.getElementById('res-fd-principal').textContent = fmt(P);
+    const compLabel = { quarterly:'Quarterly', monthly:'Monthly', annually:'Annually', simple:'Simple Interest' }[comp];
+    document.getElementById('res-fd-rate-info').textContent = r + '% / ' + compLabel;
+    const effYield = Math.pow(maturity / P, 1 / t_years) - 1;
+    document.getElementById('res-fd-yield').textContent = fmtPct(effYield * 100);
+    document.getElementById('res-fd-tenure').textContent = Number(t_years.toFixed(4)) + ' years';
+    if(badge) document.getElementById('res-fd-badge').textContent = badge;
+
+    const intPct = (interest / maturity) * 100;
+    document.getElementById('fd-donut-interest').setAttribute('stroke-dasharray', intPct.toFixed(1) + ' ' + (100 - intPct).toFixed(1));
+    document.getElementById('fd-donut-center').textContent = fmtPct(interest / P * 100 / t_years);
+    document.getElementById('fd-legend-principal').textContent = fmt(P);
+    document.getElementById('fd-legend-interest').textContent = fmt(interest);
+
+    // Year-wise schedule
+    const tbody = document.getElementById('fd-schedule-tbody');
+    tbody.innerHTML = '';
+    let bal = P;
+    for (let yr = 1; yr <= Math.ceil(t_years); yr++) {
+      const yFrac = Math.min(yr, t_years) - (yr - 1);
+      const end = comp === 'simple' ? bal + P*r*yFrac/100 : calcFD(bal,r,yFrac,comp).maturity;
+      const int = end - bal;
+      tbody.innerHTML += `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50"><td class="p-2.5">${yr}</td><td class="p-2.5 text-right">${fmt(bal)}</td><td class="p-2.5 text-right text-emerald-600 dark:text-emerald-400">${fmt(int)}</td><td class="p-2.5 text-right font-bold">${fmt(end)}</td></tr>`;
+      bal = end;
+    }
+
+    document.getElementById('fd-compare-result').classList.add('hidden');
+    results.classList.remove('hidden');
+    results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.getElementById('form-fd-simple')?.addEventListener('submit', () => {
+    const P = parseFloat(document.getElementById('fd-principal').value);
+    const r = parseFloat(document.getElementById('fd-rate').value);
+    let t = parseFloat(document.getElementById('fd-tenure').value);
+    const unit = document.getElementById('fd-tenure-unit').value;
+    const comp = document.getElementById('fd-compound').value;
+    if(!valid(P,0.01,1e12) || !valid(r,0,20) || !valid(t,0.01,36500)) { results.classList.add('hidden'); document.getElementById('err-fd').textContent='Enter a positive principal and term, and a rate from 0 to 20%.'; document.getElementById('err-fd').classList.remove('hidden'); return; }
+    document.getElementById('err-fd').classList.add('hidden');
+    const t_years = unit === 'months' ? t/12 : unit === 'days' ? t/365 : t;
+    if(t_years>100){bad('err-fd','Term must not exceed 100 years.');return;} showResults(P, r, t_years, comp, 'Maturity Amount');
+  });
+
+  document.getElementById('btn-fd-clear')?.addEventListener('click', () => {
+    document.getElementById('fd-principal').value = '100000';
+    document.getElementById('fd-rate').value = '7.1';
+    document.getElementById('fd-tenure').value = '1';
+    results?.classList.add('hidden');
+  });
+
+  document.getElementById('form-fd-compare')?.addEventListener('submit', () => {
+    const banks = [
+      { id: 'A', p: parseFloat(document.getElementById('cmp-a-p').value), r: parseFloat(document.getElementById('cmp-a-r').value), t: parseFloat(document.getElementById('cmp-a-t').value) },
+      { id: 'B', p: parseFloat(document.getElementById('cmp-b-p').value), r: parseFloat(document.getElementById('cmp-b-r').value), t: parseFloat(document.getElementById('cmp-b-t').value) },
+      { id: 'C', p: parseFloat(document.getElementById('cmp-c-p').value), r: parseFloat(document.getElementById('cmp-c-r').value), t: parseFloat(document.getElementById('cmp-c-t').value) },
+    ];
+    if(banks.some(b=>!valid(b.p,.01,1e12)||!valid(b.r,0,20)||!valid(b.t,.01,100))){bad('err-fd-compare','Enter valid principals, rates (0–20%) and terms (up to 100 years).');return;} ok('err-fd-compare');
+    const results_arr = banks.map(b => { const { maturity, interest } = calcFD(b.p, b.r, b.t, 'quarterly'); return { ...b, maturity, interest }; });
+    const best = Math.max(...results_arr.map(b => b.maturity));
+    const tbody = document.getElementById('compare-tbody');
+    tbody.innerHTML = '';
+    results_arr.forEach(b => {
+      const isBest = b.maturity === best;
+      tbody.innerHTML += `<tr class="${isBest ? 'bg-emerald-50 dark:bg-emerald-950/20 font-bold' : ''}"><td class="p-2.5">Bank ${b.id}</td><td class="p-2.5 text-right">${b.r}%</td><td class="p-2.5 text-right text-emerald-600">${fmt(b.interest)}</td><td class="p-2.5 text-right">${fmt(b.maturity)}</td><td class="p-2.5 text-center">${isBest ? 'Highest maturity' : ''}</td></tr>`;
+    });
+    // Show best in hero
+    const bestBank = results_arr.find(b => b.maturity === best);
+    showResults(bestBank.p, bestBank.r, bestBank.t, 'quarterly', 'Highest Projected Maturity');
+    document.getElementById('fd-compare-result').classList.remove('hidden');
+  });
+
+  document.getElementById('btn-compare-clear')?.addEventListener('click', () => { results?.classList.add('hidden'); });
+
+  document.getElementById('form-fd-senior')?.addEventListener('submit', () => {
+    const P = parseFloat(document.getElementById('sr-principal').value);
+    const r = parseFloat(document.getElementById('sr-rate').value);
+    const extra = parseFloat(document.getElementById('sr-extra').value);
+    const t = parseFloat(document.getElementById('sr-tenure').value);
+    const srRate = r + extra; if(!valid(P,.01,1e12)||!valid(r,0,20)||!valid(extra,0,20)||!valid(srRate,0,20)||!valid(t,.01,100)){bad('err-fd-senior','Enter valid principal, rates and term.');return;} ok('err-fd-senior');
+    showResults(P, srRate, t, 'quarterly', 'Senior Citizen Maturity');
+  });
+  document.getElementById('btn-senior-clear')?.addEventListener('click', () => { results?.classList.add('hidden'); });
+
+  document.getElementById('form-fd-tax')?.addEventListener('submit', () => {
+    const interest = parseFloat(document.getElementById('tax-interest').value);
+    const slab = parseFloat(document.getElementById('tax-slab').value);
+    if(!valid(interest,0,1e12)||!valid(slab,0,100)){bad('err-fd-tax','Enter non-negative annual interest and a valid assumed tax rate.');return;} ok('err-fd-tax');
+    const isSenior = document.getElementById('tax-senior').value === 'yes';
+    const tdsThreshold = isSenior ? 50000 : 40000;
+    const tdsApplicable = interest > tdsThreshold;
+    const tds = tdsApplicable ? interest * 0.10 : 0;
+    const additionalTax = Math.max(0, interest * slab / 100 - tds);
+    const totalTax = interest * slab / 100;
+    const netInterest = interest - totalTax;
+
+    labels(true); document.getElementById('res-fd-badge').textContent = 'Illustrative Net Interest After Tax';
+    document.getElementById('res-fd-maturity').textContent = fmt(netInterest);
+    document.getElementById('res-fd-interest').textContent = fmt(totalTax);
+    document.getElementById('res-fd-principal').textContent = fmt(interest);
+    document.getElementById('res-fd-rate-info').textContent = slab + '% Tax Slab';
+    document.getElementById('res-fd-yield').textContent = tdsApplicable ? fmt(tds) + ' TDS' : 'No TDS';
+    document.getElementById('res-fd-tenure').textContent = additionalTax > 0 ? fmt(additionalTax) + ' Extra Tax' : 'No Extra Tax';
+    document.getElementById('fd-schedule-tbody').innerHTML=''; document.getElementById('fd-compare-result').classList.add('hidden'); document.getElementById('fd-donut-interest').setAttribute('stroke-dasharray','0 100'); document.getElementById('fd-donut-center').textContent='N/A'; document.getElementById('fd-legend-principal').textContent='N/A'; document.getElementById('fd-legend-interest').textContent='N/A'; results?.classList.remove('hidden');
+  });
+  document.getElementById('btn-tax-clear')?.addEventListener('click', () => { results?.classList.add('hidden'); });
+document.querySelectorAll('.fd-panel form').forEach(form=>form.addEventListener('input',()=>results.classList.add('hidden')));
+ document.querySelectorAll('.btn-preset').forEach(el=>el.addEventListener('click',()=>results.classList.add('hidden')));
+ ['fd','compare','senior','tax'].forEach((key,i)=>document.getElementById('btn-'+key+'-clear')?.addEventListener('click',()=>{document.getElementById(['form-fd-simple','form-fd-compare','form-fd-senior','form-fd-tax'][i]).reset();ok(['err-fd','err-fd-compare','err-fd-senior','err-fd-tax'][i]);}));
+</script>

@@ -25,64 +25,59 @@ const isValidId =
 const gtagSrc = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(normalizedMeasurementId)}`;
 ---
 
-{
-  isValidId && (
-    <script is:inline define:vars={{ gaId: normalizedMeasurementId, gaSrc: gtagSrc }}>
-      (function () {
-        // Ignore localhost/preview/mirror hostnames and explicit headless WebDriver automation
-        // so synthetic scrapers do not pollute GA4 traffic metrics.
-        try {
-          var host = (window.location && window.location.hostname) || '';
-          if (!/^(?:www\.)?aifreecalculator\.com$/i.test(host)) return;
-          if (navigator && navigator.webdriver === true) return;
-        } catch (e) {}
-
-        // 1. Install the Google gtag queue right away — identical to the
-        //    official snippet. Calls made before the library arrives are
-        //    buffered in dataLayer and replayed when it loads, so no
-        //    analytics events are ever dropped.
-        window.dataLayer = window.dataLayer || [];
-        window.gtag =
-          window.gtag ||
-          function () {
-            window.dataLayer.push(arguments);
-          };
-
-        if (!window.__afcGAConfigured) {
-          window.__afcGAConfigured = true;
-          window.__afcCurrentGAId = gaId;
-          window.gtag('js', new Date());
-          window.gtag('config', gaId);
-        }
-
-        var loaded = false;
-
-        function loadGA() {
-          try {
-            if (loaded || window.__afcGALoaded) return;
-            loaded = true;
-            window.__afcGALoaded = true;
-            // Guard against a second copy being injected by the runtime
-            // AdSense/monetization config loader.
-            if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
-
-            var s = document.createElement('script');
-            s.async = true;
-            s.src = gaSrc;
-            document.head.appendChild(s);
-          } catch (e) {}
-        }
-
-        // Exposed for manual / programmatic triggering if ever needed.
-        window.__afcLoadGA = loadGA;
-
-        // 2. Defer the library fetch off the critical path.
-        if (window.__afcDefer) {
-          window.__afcDefer(loadGA);
-        } else {
-          loadGA();
-        }
-      })();
-    </script>
-  )
-}
+<script is:inline define:vars={{ gaId: isValidId ? normalizedMeasurementId : '' }}>
+  (function () {
+    var key = 'afc-analytics-consent-v1';
+    var allowed = false;
+    var currentId = gaId;
+    var configuredIds = [];
+    try { allowed = localStorage.getItem(key) === 'yes'; } catch (e) {}
+    function loadGA(id) {
+      if (typeof id === 'string' && /^G-[A-Z0-9]+$/i.test(id)) currentId = id;
+      if (!allowed || !currentId || !/^(?:www\.)?aifreecalculator\.com$/i.test(location.hostname) || navigator.webdriver === true) return;
+      window['ga-disable-' + currentId] = false;
+      if (configuredIds.indexOf(currentId) === -1) configuredIds.push(currentId);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+      if (!window.__afcGAConfigured) {
+        window.gtag('consent', 'default', {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
+        window.gtag('js', new Date());
+        window.__afcGAConfigured = true;
+      }
+      window.gtag('consent', 'update', {analytics_storage:'granted'});
+      if (window.__afcCurrentGAId !== currentId) {
+        window.__afcCurrentGAId = currentId;
+        window.gtag('config', currentId, {allow_google_signals:false, allow_ad_personalization_signals:false});
+      }
+      if (!window.__afcGALoaded && !document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) {
+        var tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(currentId);
+        window.__afcGALoaded = true;
+        document.head.appendChild(tag);
+      }
+    }
+    window.__afcLoadGA = loadGA;
+    window.__afcAnalyticsAllowed = function () { return allowed; };
+    function setup() {
+      var control = document.getElementById('afc-analytics-consent');
+      if (control) {
+        control.checked = allowed;
+        control.addEventListener('change', function () {
+          allowed = control.checked;
+          try { localStorage.setItem(key, allowed ? 'yes' : 'no'); } catch (e) {}
+          if (allowed) loadGA();
+          else {
+            configuredIds.forEach(function (id) { window['ga-disable-' + id] = true; });
+            if (currentId) window['ga-disable-' + currentId] = true;
+            if (window.__afcCurrentGAId) window['ga-disable-' + window.__afcCurrentGAId] = true;
+            if (typeof window.gtag === 'function') window.gtag('consent', 'update', {analytics_storage:'denied'});
+          }
+        });
+      }
+      if (allowed) loadGA();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);
+    else setup();
+  })();
+</script>

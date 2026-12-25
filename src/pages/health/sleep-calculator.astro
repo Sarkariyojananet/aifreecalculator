@@ -24,8 +24,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     <!-- MODE TABS -->
     <div class="rounded-2xl border border-slate-200/90 bg-white p-2.5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-semibold scrollbar-thin">
-        <button type="button" class="btn-sleep-tab active shrink-0 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-bold text-white shadow-xs cursor-pointer" data-tab="wakeup">What time should I wake up?</button>
-        <button type="button" class="btn-sleep-tab shrink-0 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer" data-tab="bedtime">What time should I sleep? 🌙</button>
+        <button type="button" class="btn-sleep-tab active shrink-0 rounded-lg bg-indigo-600 px-3.5 py-1.5 font-bold text-white shadow-xs cursor-pointer" data-tab="wakeup">Plan a bedtime</button>
+        <button type="button" class="btn-sleep-tab shrink-0 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer" data-tab="bedtime">Plan a wake-up time 🌙</button>
         <button type="button" class="btn-sleep-tab shrink-0 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer" data-tab="howmany">How many hours? 😴</button>
       </div>
     </div>
@@ -121,13 +121,14 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         </form>
       </div>
 
+      <p id="health-calculation-error" class="hidden rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700" role="alert"></p>
       <!-- RESULTS -->
       <div id="sleep-results" class="hidden mt-6 space-y-5">
         <!-- Hero Card -->
         <div class="overflow-hidden rounded-3xl border border-indigo-200 bg-linear-to-br from-white via-indigo-50/40 to-violet-100/50 p-5 shadow-lg shadow-indigo-500/5 dark:border-indigo-900/60 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950/30 sm:p-7">
           <div class="flex flex-col gap-3 border-b border-indigo-200/80 pb-4 dark:border-slate-800">
-            <span id="sleep-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">🌙 Recommended Bedtimes (to wake at 7:00 AM)</span>
-            <p class="text-xs text-slate-600 dark:text-slate-300">Wake up between sleep cycles so you feel refreshed — not when you're in the middle of deep sleep.</p>
+            <span id="sleep-badge" class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Estimated Bedtimes</span>
+            <p class="text-xs text-slate-600 dark:text-slate-300">Clock-time estimates use fixed 90-minute cycles. Actual cycles and sleep quality vary.</p>
             <div id="sleep-times-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm"></div>
           </div>
           <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
@@ -144,7 +145,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
               <div id="sleep-res-latency" class="mt-1 text-sm font-bold text-slate-900 dark:text-white">14 min</div>
             </div>
             <div class="rounded-xl border border-indigo-200/60 bg-white/80 p-3 dark:border-slate-800 dark:bg-slate-900/70">
-              <div class="text-slate-500 font-semibold">Quality</div>
+              <div class="text-slate-500 font-semibold">Sleep quality (not measured)</div>
               <div id="sleep-res-quality" class="mt-1 text-sm font-bold text-emerald-600 dark:text-emerald-400">✅ Excellent</div>
             </div>
           </div>
@@ -187,4 +188,50 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   :global(.dark) .sleep-content p, :global(.dark) .sleep-content li { color: #cbd5e1; }
 </style>
 
+<script is:inline>
+(() => {
 
+ const el=id=>document.getElementById(id);
+ const set=(id,value)=>{ if(el(id)) el(id).textContent=value; };
+ const results=el('sleep-results');
+ const error=el('health-calculation-error');
+ function invalidate(){results.classList.add('hidden'); error.classList.add('hidden'); error.textContent='';}
+ function fail(message){invalidate();error.textContent=message;error.classList.remove('hidden');}
+ function show(){error.classList.add('hidden');results.classList.remove('hidden');}
+ function on(id,event,fn){el(id)?.addEventListener(event,fn);}
+ const tabs=document.querySelectorAll('.btn-sleep-tab');
+ tabs.forEach(tab=>tab.addEventListener('click',()=>{
+  tabs.forEach(t=>{const active=t===tab;t.classList.toggle('bg-indigo-600',active);t.classList.toggle('text-white',active);t.classList.toggle('border',!active);t.classList.toggle('bg-white',!active);t.classList.toggle('text-slate-700',!active);t.setAttribute('aria-selected',String(active));});
+  document.querySelectorAll('.sleep-panel').forEach(p=>p.classList.toggle('hidden',p.id!=='panel-'+tab.dataset.tab));
+  invalidate();
+ }));
+ document.querySelectorAll('.sleep-panel input, .sleep-panel select').forEach(x=>x.addEventListener('input',invalidate));
+ function submit(id,handler){on(id,'submit',e=>{e.preventDefault();invalidate();handler();});}
+ function num(id){const v=el(id).value.trim();return v===''?NaN:Number(v);}
+ function clear(button,ids){on(button,'click',()=>{ids.forEach(id=>el(id).value='');invalidate();});}
+
+ function time(id){const val=el(id).value;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(val))return NaN;const [h,m]=val.split(":").map(Number);return h*60+m;}
+ function fmt(min){const n=((min%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
+ function card(label,desc){const d=document.createElement("div");d.className="rounded-xl border p-3";const a=document.createElement("strong");a.textContent=label;const b=document.createElement("div");b.textContent=desc;d.append(a,b);el("sleep-times-grid").append(d);}
+ function render(input,latency,back){
+  if(!Number.isFinite(input)||!Number.isFinite(latency)||latency<0||latency>60){fail("Enter a valid time and time-to-fall-asleep estimate.");return;}
+  el("sleep-times-grid").replaceChildren();
+  set("sleep-badge",back?"Estimated bedtimes for "+fmt(input):"Estimated wake times from "+fmt(input));
+  for(let cycles=3;cycles<=6;cycles++){const minutes=cycles*90;const n=input+(back?-1:1)*(minutes+latency);card(fmt(n),cycles+" modeled cycles - "+(minutes/60)+"h asleep");}
+  set("sleep-res-duration","4.5–9 hrs");set("sleep-res-cycles","3–6 modeled");set("sleep-res-latency",latency+" min");set("sleep-res-quality","Not assessed");show();
+ }
+ submit("form-sleep-wakeup",()=>render(time("wake-time"),num("fall-asleep"),true));
+ submit("form-sleep-bedtime",()=>render(time("bed-time"),num("fall-asleep-b"),false));
+ submit("form-sleep-howmany",()=>{const bed=time("hm-bed"),wake=time("hm-wake");if(!Number.isFinite(bed)||!Number.isFinite(wake)||bed===wake){fail("Enter two different valid clock times.");return;}
+  const duration=(wake-bed+1440)%1440;
+  el("sleep-times-grid").replaceChildren();set("sleep-badge","Estimated interval in bed");
+  const range={"14-17":[8,10],"18-25":[7,9],"26-64":[7,9],"65+":[7,8]}[el("hm-age").value];
+  card(Math.floor(duration/60)+"h "+duration%60+"min","Time in bed, not measured sleep");
+  if(range)card(range.join("–")+" hours","Selected age reference range; not a personal sleep assessment.");
+  set("sleep-res-duration",(duration/60).toFixed(2)+" hrs");set("sleep-res-cycles",(duration/90).toFixed(1)+" modeled");set("sleep-res-latency","Not entered");set("sleep-res-quality","Not assessed");show();
+ });
+ document.querySelectorAll(".btn-wake-preset").forEach(b=>b.addEventListener("click",()=>{el("wake-time").value=b.dataset.time;invalidate();}));
+ clear("btn-wakeup-clear",["wake-time"]);clear("btn-bedtime-clear",["bed-time"]);clear("btn-howmany-clear",["hm-bed","hm-wake"]);
+
+})();
+</script>

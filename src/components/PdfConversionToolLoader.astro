@@ -1,0 +1,56 @@
+---
+interface Props {
+  controller: 'pdf-compress' | 'pdf-to-grayscale' | 'pdf-to-image' | 'pdf-to-word' | 'word-to-pdf';
+  prefix: 'pc' | 'gs' | 'pti' | 'pw' | 'wp';
+}
+const { controller, prefix } = Astro.props;
+---
+<div hidden data-pdf-converter={controller} data-error-prefix={prefix}></div>
+
+<script>
+  import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+
+  async function startConverter(element: HTMLElement) {
+    const controller = element.dataset.pdfConverter;
+    const prefix = element.dataset.errorPrefix;
+    if (!controller || !prefix) return;
+    try {
+      if (controller === 'word-to-pdf') {
+        const [mammothModule, jspdfModule] = await Promise.all([import('mammoth'), import('jspdf')]);
+        (window as any).mammoth = mammothModule.default ?? mammothModule;
+        (window as any).jspdf = { jsPDF: jspdfModule.jsPDF };
+      } else {
+        const PDFJS = await import('pdfjs-dist/legacy/build/pdf.mjs');
+        PDFJS.GlobalWorkerOptions.workerSrc = workerUrl;
+        (window as any).pdfjsLib = PDFJS;
+        if (controller === 'pdf-compress' || controller === 'pdf-to-grayscale') {
+          (window as any).PDFLib = await import('pdf-lib');
+        }
+        if (controller === 'pdf-to-word') {
+          const JSZip = await import('jszip');
+          (window as any).JSZip = JSZip.default ?? JSZip;
+        }
+      }
+      const script = document.createElement('script');
+      script.src = '/js/tools/' + controller + '.js';
+      script.onerror = function () { showUnavailable(prefix); };
+      document.body.appendChild(script);
+    } catch {
+      showUnavailable(prefix);
+    }
+  }
+
+  function showUnavailable(prefix: string) {
+    const errorBox = document.getElementById(prefix + '-error-box');
+    const errorText = document.getElementById(prefix + '-error-text');
+    if (errorText) errorText.textContent = 'The local conversion component could not load. Reload this page and try again.';
+    if (errorBox) {
+      errorBox.classList.remove('hidden');
+      errorBox.classList.add('flex');
+    }
+  }
+
+  for (const element of document.querySelectorAll<HTMLElement>('[data-pdf-converter]')) {
+    startConverter(element);
+  }
+</script>

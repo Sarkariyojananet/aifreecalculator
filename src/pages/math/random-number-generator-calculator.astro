@@ -229,7 +229,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <span>🎡</span> Random Number Generator Wheel
           </h2>
           <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Spin an interactive wheel to randomly select a number or custom item with optional no-repeat elimination.
+            Spin a wheel with up to 24 numbers or custom items. To draw from a larger range, use one of the number list modes.
           </p>
         </div>
 
@@ -246,7 +246,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <!-- Spin Result Callout -->
             <div id="wheel-result-box" class="mt-4 text-center">
               <span class="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Selected Value</span>
-              <div id="wheel-selected-val" class="text-3xl font-black text-blue-600 dark:text-blue-400">Ready to Spin!</div>
+              <div id="wheel-selected-val" role="status" aria-live="polite" class="text-3xl font-black text-blue-600 dark:text-blue-400">Ready to Spin!</div>
             </div>
           </div>
 
@@ -327,7 +327,7 @@ Team D</textarea>
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label for="list-pick-count" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">How Many Items to Pick?</label>
-              <input type="number" id="list-pick-count" value="1" min="1" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+              <input type="number" id="list-pick-count" value="1" min="1" max="500" step="1" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
             </div>
             <div>
               <label for="list-allow-repeats" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Allow Same Item Multiple Times?</label>
@@ -385,11 +385,11 @@ Team D</textarea>
 
   <!-- EDUCATIONAL SEO ARTICLE SLOT (Styled matching age.astro) -->
   <Fragment slot="content">
-<section class="space-y-2"><h2 class="text-xl font-bold">When to choose unique numbers</h2><p>To draw five distinct numbers from 1–50, enter 1, 50 and 5 in the no-repeats mode. To generate a list allowing repeated values, use multiple numbers and enable repeats. This tool supports up to 500 results per list and safe whole-number bounds; decimal mode chooses values on the requested precision grid. It uses browser cryptographic randomness when available, otherwise ordinary browser randomness. Do not use it for passwords, cryptographic keys or guaranteed fair regulated drawings.</p></section>
+<section class="space-y-2"><h2 class="text-xl font-bold">When to choose unique numbers</h2><p>To draw five distinct numbers from 1–50, enter 1, 50 and 5 in the no-repeats mode. To generate a list allowing repeated values, use multiple numbers and enable repeats. This tool supports up to 500 results per list and safe whole-number bounds; decimal mode chooses values on the requested precision grid. It uses browser cryptographic randomness and requires a supported browser. Do not use it for passwords, cryptographic keys or guaranteed fair regulated drawings.</p></section>
     <section class="rng-content">
       <h2>Random Number Generator – Generate Random Numbers Instantly</h2>
       <p>
-        The <strong>Random Number Generator</strong> is a fast, versatile, and cryptographically secure online randomization tool. It allows users to generate single or multiple random integers and decimals within any custom range, create unique numbers with <strong>no repeats</strong>, spin an interactive <strong>random number wheel</strong>, or randomly pick names and items from custom lists.
+        The <strong>Random Number Generator</strong> is an online randomization tool using browser cryptographic randomness. It allows users to generate single or multiple random integers and decimals within supported ranges, create unique numbers with <strong>no repeats</strong>, spin an interactive <strong>random number wheel</strong>, or randomly pick names and items from custom lists.
       </p>
 
       <h2>What Is a Random Number Generator?</h2>
@@ -426,7 +426,7 @@ Team D</textarea>
 
       <h2>How Are Random Numbers Generated?</h2>
       <p>
-        This calculator utilizes modern browser cryptographic APIs (<code>crypto.getRandomValues()</code>) where supported. Unlike basic pseudorandom linear congruential generators, cryptographic entropy ensures uniform distribution without predictable bias or seed repetition.
+        This calculator uses <code>crypto.getRandomValues()</code> and rejection sampling to avoid modulo bias. A supported browser is required; it does not fall back to ordinary randomness.
       </p>
 
       <h2>Google Random Number Generator</h2>
@@ -616,15 +616,32 @@ Team D</textarea>
       } while (draw >= limit);
       return min + draw % range;
     }
-    return min + Math.floor(Math.random() * range);
+    throw new Error('Secure browser randomness is unavailable. Open the tool in a supported browser.');
   }
 
   function getSecureDecimal(min, max, places) {
     if (![min,max].every(Number.isFinite) || min > max || !Number.isInteger(places) || places < 0 || places > 6) throw new Error('Enter a supported decimal range.');
-    const factor = 10 ** places;
-    const lo = Math.ceil(min * factor), hi = Math.floor(max * factor);
+    // Calculate the precision grid using integer decimal arithmetic rather than
+    // floating-point multiplication (e.g. 0.29 * 100 can be 28.999999999999996).
+    function gridBound(value, ceil) {
+      const [mantissa, exponent = '0'] = String(value).toLowerCase().split('e');
+      const negative = mantissa.startsWith('-');
+      const [whole, fraction = ''] = mantissa.replace(/^-/, '').split('.');
+      const digits = BigInt(whole + fraction) * (negative ? -1n : 1n);
+      const shift = Number(exponent) + places - fraction.length;
+      if (shift >= 0) return digits * 10n ** BigInt(shift);
+      const divisor = 10n ** BigInt(-shift);
+      const q = digits / divisor, r = digits % divisor;
+      return q + (ceil && r > 0n ? 1n : !ceil && r < 0n ? -1n : 0n);
+    }
+    const lo = gridBound(min, true), hi = gridBound(max, false);
     if (lo > hi) throw new Error('No value at the selected decimal precision exists inside this range.');
-    return (getSecureInt(lo, hi) / factor).toFixed(places);
+    if (lo < BigInt(Number.MIN_SAFE_INTEGER) || hi > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new Error('Decimal bounds are too large at the selected precision.');
+    }
+    const draw = getSecureInt(Number(lo), Number(hi));
+    const digits = String(Math.abs(draw)).padStart(places + 1, '0');
+    return (draw < 0 ? '-' : '') + (places ? digits.slice(0, -places) + '.' + digits.slice(-places) : digits);
   }
 
   function generateRandomList(min, max, count, unique) {
@@ -662,15 +679,12 @@ Team D</textarea>
       return;
     }
     containerHistory.classList.remove('hidden');
-    historyPills.innerHTML = recentHistory
-      .map(
-        (v) => `
-      <span class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-        ${v}
-      </span>
-    `
-      )
-      .join('');
+    historyPills.replaceChildren(...recentHistory.map(v => {
+      const span = document.createElement('span');
+      span.className = 'rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
+      span.textContent = v;
+      return span;
+    }));
   }
 
   btnClearHistory.addEventListener('click', () => {
@@ -953,25 +967,30 @@ Team D</textarea>
 
   function getWheelConfigItems() {
     if (wheelMode.value === 'range') {
-      const min = parseInt(wheelMin.value) || 1;
-      const max = parseInt(wheelMax.value) || 10;
-      const items = [];
-      // cap visible segments to 24 for clean UI
-      const count = Math.min(24, Math.max(2, max - min + 1));
-      for (let i = min; i <= Math.min(max, min + count - 1); i++) {
-        items.push(String(i));
+      const min = Number(wheelMin.value), max = Number(wheelMax.value);
+      if (!wheelMin.value.trim() || !wheelMax.value.trim() || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || max < min || max - min >= 24) {
+        throw new Error('Choose valid integer bounds with at most 24 wheel items.');
       }
-      return items;
+      return Array.from({length:max-min+1},(_,i)=>String(min+i));
     } else {
-      return wheelCustomText.value
+      const items = wheelCustomText.value
         .split(/[\n,]+/)
         .map((s) => s.trim())
         .filter((s) => s.length > 0);
+      if (items.length > 24) throw new Error('Choose at most 24 wheel items.');
+      return items;
     }
   }
 
   function resetWheel() {
-    wheelItems = getWheelConfigItems();
+    if (isSpinning) return;
+    try { wheelItems = getWheelConfigItems(); } catch(error) {
+      wheelItems = [];
+      wheelRemainingBadge.textContent = '0 Items';
+      wheelSelectedVal.textContent = error.message;
+      drawWheel();
+      return;
+    }
     wheelRemainingBadge.textContent = `${wheelItems.length} Items`;
     wheelSelectedVal.textContent = wheelItems.length > 0 ? 'Ready to Spin!' : 'No items';
     drawWheel();
@@ -1041,8 +1060,13 @@ Team D</textarea>
 
   function spinWheel() {
     if (isSpinning || wheelItems.length === 0) return;
+    if (!window.crypto?.getRandomValues) {
+      wheelSelectedVal.textContent = 'Secure browser randomness is unavailable.';
+      return;
+    }
 
     isSpinning = true;
+    [wheelMode, wheelMin, wheelMax, wheelCustomText, btnWheelReset, btnWheelSpin].forEach(el=>el.disabled=true);
     wheelSelectedVal.textContent = 'Spinning...';
 
     // Pick random winning index
@@ -1071,6 +1095,7 @@ Team D</textarea>
         requestAnimationFrame(animate);
       } else {
         isSpinning = false;
+        [wheelMode, wheelMin, wheelMax, wheelCustomText, btnWheelReset, btnWheelSpin].forEach(el=>el.disabled=false);
         currentWheelAngle = targetTotalAngle % (2 * Math.PI);
         drawWheel();
 
@@ -1114,13 +1139,25 @@ Team D</textarea>
 
   function pickFromList() {
     errList.classList.add('hidden');
-    const items = listItemsText.value
+    resListCard.classList.add('hidden');
+    let items = listItemsText.value
       .split(/[\n,]+/)
       .map((s) => s.trim())
       .filter((s) => s.length > 0);
 
-    const count = parseInt(listPickCount.value) || 1;
+    const count = Number(listPickCount.value);
     const allowDup = listAllowRepeats.value === 'yes';
+    if (!allowDup) items = [...new Set(items)];
+    if (!Number.isSafeInteger(count) || count < 1 || count > 500 || items.length > 10000) {
+      errList.textContent = 'Choose 1 to 500 results and no more than 10,000 input items.';
+      errList.classList.remove('hidden');
+      return;
+    }
+    if (!window.crypto?.getRandomValues) {
+      errList.textContent = 'Secure browser randomness is unavailable.';
+      errList.classList.remove('hidden');
+      return;
+    }
 
     if (items.length === 0) {
       errList.textContent = 'Please enter at least one item in the list.';
@@ -1152,15 +1189,12 @@ Team D</textarea>
     }
 
     currentListResults = results;
-    resListGrid.innerHTML = results
-      .map(
-        (it) => `
-      <div class="flex px-3.5 py-2 items-center justify-center rounded-xl bg-blue-600 text-xs font-bold text-white shadow-xs">
-        ${it}
-      </div>
-    `
-      )
-      .join('');
+    resListGrid.replaceChildren(...results.map(it => {
+      const div = document.createElement('div');
+      div.className = 'flex px-3.5 py-2 items-center justify-center rounded-xl bg-blue-600 text-xs font-bold text-white shadow-xs';
+      div.textContent = it;
+      return div;
+    }));
 
     resListCard.classList.remove('hidden');
     addHistory(`List: ${results.slice(0, 2).join(', ')}`);

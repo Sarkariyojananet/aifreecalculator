@@ -163,7 +163,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <input
               type="number"
               id="ssy-rate"
-              min="5"
+              min="0"
               max="12"
               step="0.1"
               value="8.2"
@@ -171,9 +171,10 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             />
             <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 text-sm">%</span>
           </div>
-          <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">★ Current Govt of India rate is 8.2% p.a. for both SBI and Post Office accounts.</p>
+          <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">★ Illustrative annual rate assumption (8.2% by default). Actual scheme rates may change; check the applicable published rate.</p>
         </div>
 
+        <p id="ssy-input-error" role="alert" class="hidden rounded-xl border border-red-200 p-3 text-xs text-red-700 dark:text-red-300"></p>
         <!-- Action Buttons -->
         <div class="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
           <button
@@ -399,10 +400,27 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   }
 
   function calculate() {
-    const rawAmt = parseFloat(amountInput?.value) || 0;
-    const age = parseInt(ageSelect?.value) || 0;
-    const rate = (parseFloat(rateInput?.value) || 8.2) / 100;
-    const startYear = parseInt(startYearInput?.value) || 2026;
+    const rawAmt = parseFloat(amountInput?.value);
+    const age = Number(ageSelect?.value);
+    const rate = parseFloat(rateInput?.value) / 100;
+    const startYear = Number(startYearInput?.value);
+    const error = document.getElementById('ssy-input-error');
+    if (!Number.isFinite(rawAmt) || rawAmt < 250 || rawAmt > (frequency === 'monthly' ? 12500 : 150000) ||
+      !Number.isInteger(age) || age < 0 || age > 10 || !Number.isFinite(rate) || rate < 0 || rate > 0.12 ||
+      !Number.isInteger(startYear) || startYear < 2015 || startYear > 2035) {
+      if (error) {
+        error.textContent = 'Enter a deposit within the displayed limits, a valid age and start year, and an annual rate of 0 to 12%.';
+        error.classList.remove('hidden');
+      }
+      hasCalculated = false;
+      resultsPlaceholder?.classList.remove('hidden');
+      resultsSection?.classList.add('hidden');
+      resultsSection?.classList.remove('flex');
+      scheduleSection?.classList.add('hidden');
+      document.getElementById('calc-action-bar-container')?.classList.add('hidden');
+      return false;
+    }
+    error?.classList.add('hidden');
 
     if (displayAmount) displayAmount.textContent = formatInr(rawAmt);
     if (displayAge) displayAge.textContent = `${age} ${age === 1 ? 'Year' : 'Years'}`;
@@ -482,6 +500,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     if (resTotalInterest) resTotalInterest.textContent = formatInr(totalInterest);
 
     renderScheduleTable(scheduleYearly, scheduleMonthly);
+    return true;
   }
 
   btnScheduleYearly?.addEventListener('click', () => {
@@ -512,8 +531,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   const scheduleSection = document.getElementById('schedule-section');
 
   function showResults() {
+    if (!calculate()) return;
     hasCalculated = true;
-    calculate();
     resultsPlaceholder?.classList.add('hidden');
     resultsSection?.classList.remove('hidden');
     resultsSection?.classList.add('flex');
@@ -525,6 +544,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   function clearCalculator() {
     hasCalculated = false;
+    document.getElementById("ssy-input-error")?.classList.add("hidden");
     frequency = 'yearly';
     btnYearly?.classList.add('active', 'bg-blue-600', 'text-white');
     btnYearly?.classList.remove('border', 'border-slate-300', 'bg-white', 'text-slate-700');
@@ -629,8 +649,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   });
 
   rateInput?.addEventListener('input', () => {
-    const r = parseFloat(rateInput?.value) || 8.2;
-    if (displayRate) displayRate.textContent = `${r.toFixed(1)}%`;
+    const r = parseFloat(rateInput?.value);
+    if (displayRate) displayRate.textContent = Number.isFinite(r) ? `${r.toFixed(1)}%` : "—";
     if (hasCalculated) calculate();
   });
 

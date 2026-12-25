@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getDb, saveContactMessage, type ContactMessage } from '../../lib/db';
+import { saveContactMessage, type ContactMessage } from '../../lib/db';
 import { getRuntimeEnv } from '../../lib/cloudflare-env';
 
 export const prerender = false;
@@ -17,6 +17,11 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+// UTF-8 MIME encoded words: bounded contact fields make the byte conversion small.
+function encodeUtf8Base64(value: string): string {
+  return btoa(String.fromCharCode(...new TextEncoder().encode(value)));
 }
 
 // RFC 5322 compliant email validator
@@ -91,21 +96,40 @@ export const POST: APIRoute = async ({ request, locals }) => {
       body = Object.fromEntries(formData.entries());
     }
 
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ error: 'Please provide a valid contact form.' }), { status: 400, headers: JSON_HEADERS });
+    }
+
+    // Preserve silent bot rejection before other field validation.
+    if (typeof body.website_url_check === 'string' && body.website_url_check.trim()) {
+      return createHoneypotSuccessResponse();
+    }
+
+    const fields = ['name', 'email', 'category', 'subject', 'message', 'website_url_check', 'calculatorSlug', 'calculator_slug', 'calculatorName', 'calculator_name'];
+    for (const field of fields) {
+      if (body[field] !== undefined && typeof body[field] !== 'string') {
+        return new Response(JSON.stringify({ error: 'Contact form fields must be text.' }), { status: 400, headers: JSON_HEADERS });
+      }
+    }
+    const singleLineFields = ['name', 'email', 'category', 'subject', 'calculatorSlug', 'calculator_slug', 'calculatorName', 'calculator_name'];
+    for (const field of singleLineFields) {
+      if (typeof body[field] === 'string' && /[\r\n]/.test(body[field])) {
+        return new Response(JSON.stringify({ error: 'Single-line contact fields cannot contain line breaks.' }), { status: 400, headers: JSON_HEADERS });
+      }
+    }
+
     const name = String(body.name || '').trim();
     const email = String(body.email || '').trim();
     const category = String(body.category || 'General Inquiry').trim();
     const subject = String(body.subject || '').trim();
     const message = String(body.message || '').trim();
-    const honeypot = String(body.website_url_check || '').trim();
     const calculatorSlug = String(body.calculatorSlug || body.calculator_slug || '').trim();
     const calculatorName = String(body.calculatorName || body.calculator_name || '').trim();
 
-    // 1. Anti-spam honeypot detection: silently drop bot submissions
-    if (honeypot) {
-      return createHoneypotSuccessResponse();
-    }
-
     // 2. Strict Input & Length Validation
+    if (calculatorSlug.length > 150 || calculatorName.length > 200 || category.length > 50) {
+      return new Response(JSON.stringify({ error: 'Optional calculator context or category is too long.' }), { status: 400, headers: JSON_HEADERS });
+    }
     if (!name || name.length < 2 || name.length > 100) {
       return new Response(
         JSON.stringify({ error: 'Name is required and must be between 2 and 100 characters.' }),
@@ -152,9 +176,12 @@ export const POST: APIRoute = async ({ request, locals }) => {
     };
 
     // 3. Save message to D1 Database for persistent audit trail & admin review
-    const db = getDb(locals);
+    const env = await getRuntimeEnv(locals);
+    let persisted = false;
     try {
-      await saveContactMessage(db, contactMsg);
+      if (env.DB && typeof env.DB.prepare === 'function') {
+        persisted = await saveContactMessage(env.DB, contactMsg);
+      }
     } catch (dbErr) {
       console.error('[Contact DB Error]:', dbErr);
     }
@@ -171,7 +198,6 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const htmlBody = buildEmailHtml(safeName, safeEmail, safeCategoryHtml, safeSubject, messageId, safeMessage);
 
     // 5. Safely resolve Cloudflare Workers runtime environment and bindings
-    const env = await getRuntimeEnv(locals);
     const destinationEmail = String(env.CONTACT_NOTIFICATION_EMAIL || FIXED_DESTINATION_EMAIL || 'indiarojgaarcom@gmail.com').trim();
     const siteName = String(env.PUBLIC_SITE_NAME || 'AI Free Calculator').trim();
     const senderEmail = String(env.CONTACT_SENDER_EMAIL || SENDER_EMAIL).trim();
@@ -203,7 +229,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
             `From: "${senderName}" <${senderEmail}>`,
             `To: <${destinationEmail}>`,
             `Reply-To: "${name.replace(/["\r\n]/g, '')}" <${email}>`,
-            `Subject: =?UTF-8?B?${btoa(unescape(encodeURIComponent(emailSubject)))}?=`,
+            `Subject: =?UTF-8?B?${encodeUtf8Base64(emailSubject)}?=`,
             `MIME-Version: 1.0`,
             `Content-Type: multipart/alternative; boundary="${boundary}"`,
             ``,
@@ -282,16 +308,22 @@ export const POST: APIRoute = async ({ request, locals }) => {
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
+    } else if (persisted) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'Your inquiry was saved for review. Email notification is temporarily unavailable.',
+          messageId,
+        }),
+        { status: 202, headers: JSON_HEADERS }
+      );
     } else {
-      // Message has already been saved to D1 database and site_settings audit trail!
-      // Return safe, informative response without exposing internal secrets or crashing with 500
       return new Response(
         JSON.stringify({
           success: false,
-          error: 'Email delivery service is currently unavailable. Your inquiry has been safely saved in our system. You can also email support@aifreecalculator.com directly.',
-          messageId,
+          error: 'We could not save or send your message. Please try again later or email support@aifreecalculator.com directly.',
         }),
-        { status: 503, headers: { 'Content-Type': 'application/json' } }
+        { status: 503, headers: JSON_HEADERS }
       );
     }
   } catch (err: any) {

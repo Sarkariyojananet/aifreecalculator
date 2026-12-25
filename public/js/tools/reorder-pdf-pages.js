@@ -20,12 +20,12 @@
   var filenameEl = document.getElementById('ro-filename');
   var fileSizeEl = document.getElementById('ro-file-size');
   var pageCountEl = document.getElementById('ro-page-count');
-  var pagesGrid = document.getElementById('ro-pages-grid');
+  var pagesGrid = document.getElementById('ro-pages-container');
 
   var reverseBtn = document.getElementById('ro-reverse-btn');
-  var resetOrderBtn = document.getElementById('ro-reset-order-btn');
+  var resetOrderBtn = document.getElementById('ro-reset-btn');
   var clearBtn = document.getElementById('ro-clear-btn');
-  var reorderBtn = document.getElementById('ro-reorder-btn');
+  var reorderBtn = document.getElementById('ro-save-btn');
 
   var statusSection = document.getElementById('ro-status-section');
   var statusIcon = document.getElementById('ro-status-icon');
@@ -208,10 +208,10 @@
       }
 
       var PDFDocument = window.PDFLib.PDFDocument;
-      pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
+      pdfDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: false });
       totalPages = pdfDoc.getPageCount();
 
-      if (pageCountEl) pageCountEl.textContent = totalPages + (totalPages === 1 ? ' page' : ' pages');
+      if (pageCountEl) pageCountEl.textContent = String(totalPages);
 
       pageSequence = [];
       for (var i = 0; i < totalPages; i++) {
@@ -220,7 +220,8 @@
       renderGrid();
     } catch (err) {
       console.error(err);
-      showError('Could not load PDF document: ' + err.message);
+      resetAll();
+      showError(/encrypt|password/i.test(err.message || '') ? 'This PDF is encrypted or cannot be opened. Use an unencrypted copy that you are authorized to edit.' : 'Could not open PDF: ' + err.message);
     }
   }
 
@@ -253,6 +254,7 @@
       await loadPdfStructure(fileArrayBuffer);
     };
     reader.onerror = function () {
+      resetAll();
       showError('Could not read the selected PDF file. Please try again.');
     };
     reader.readAsArrayBuffer(file);
@@ -317,7 +319,7 @@
         updateProgress(30);
 
         var PDFDocument = window.PDFLib.PDFDocument;
-        var loadedDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: true });
+        var loadedDoc = await PDFDocument.load(fileArrayBuffer, { ignoreEncryption: false });
         var freshDoc = await PDFDocument.create();
 
         updateProgress(60);

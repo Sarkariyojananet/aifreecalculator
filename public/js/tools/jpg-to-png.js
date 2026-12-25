@@ -208,9 +208,9 @@
 
         card.innerHTML = `
           <div class="flex items-center gap-3.5 w-full sm:w-auto">
-            <img src="${item.pngUrl}" alt="${item.pngName}" class="h-12 w-12 rounded-xl object-contain bg-slate-100 dark:bg-slate-800 p-1 shrink-0 border border-slate-200 dark:border-slate-700" />
+            <img alt="" data-file-preview class="h-12 w-12 rounded-xl object-contain bg-slate-100 dark:bg-slate-800 p-1 shrink-0 border border-slate-200 dark:border-slate-700" />
             <div class="min-w-0 flex-1">
-              <div class="truncate text-xs font-bold text-slate-900 dark:text-white">${item.pngName}</div>
+              <div data-file-name class="truncate text-xs font-bold text-slate-900 dark:text-white"></div>
               <div class="text-[11px] text-slate-500 dark:text-slate-400">
                 ${item.width}×${item.height} px • <span class="line-through">${formatBytes(item.file.size)}</span> → <strong class="text-blue-600 dark:text-blue-400">${formatBytes(item.pngBlob.size)}</strong>
               </div>
@@ -225,6 +225,10 @@
           </button>
         `;
 
+        const preview = card.querySelector("[data-file-preview]");
+        preview.src = item.pngUrl;
+        preview.alt = item.pngName;
+        card.querySelector("[data-file-name]").textContent = item.pngName;
         batchList.appendChild(card);
       });
 

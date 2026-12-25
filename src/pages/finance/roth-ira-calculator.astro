@@ -69,7 +69,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-roth-calc" class="flex-1 rounded-xl bg-blue-700 hover:bg-blue-800 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-700/25 transition active:scale-[0.98] cursor-pointer">Calculate Roth IRA Growth →</button>
             <button type="button" id="btn-roth-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
           </div>
-        </form>
+        <p id="err-roth" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- ROTH VS TRADITIONAL PANEL -->
@@ -80,7 +81,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         </div>
         <form id="form-vs" class="space-y-4" novalidate onsubmit="return false;">
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Annual Contribution ($)</label><input type="number" id="vs-contrib" value="7000" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
+            <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Annual After-Tax Contribution ($)</label><input type="number" id="vs-contrib" value="7000" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
             <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Years to Retirement</label><input type="number" id="vs-years" value="30" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
             <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Expected Annual Return (%)</label><input type="number" id="vs-rate" value="7" step="0.5" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
             <div><label class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Current Tax Rate (%)</label><input type="number" id="vs-current-tax" value="22" class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" /></div>
@@ -90,7 +91,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
             <button type="submit" id="btn-vs-calc" class="flex-1 rounded-xl bg-blue-700 hover:bg-blue-800 px-6 py-3 text-sm font-extrabold text-white shadow-lg shadow-blue-700/25 transition active:scale-[0.98] cursor-pointer">Compare Roth vs Traditional →</button>
             <button type="button" id="btn-vs-clear" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer">Clear (✕)</button>
           </div>
-        </form>
+        <p id="err-roth-vs" role="alert" class="hidden text-red-700 dark:text-red-300 text-sm"></p>
+</form>
       </div>
 
       <!-- LIMITS PANEL -->
@@ -131,7 +133,7 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
         <div class="overflow-hidden rounded-3xl border border-blue-200 bg-linear-to-br from-white via-blue-50/40 to-indigo-100/50 p-5 shadow-lg shadow-blue-500/5 dark:border-blue-900/60 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950/30 sm:p-7">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-blue-200/80 pb-4 dark:border-slate-800">
             <div>
-              <span id="roth-badge" class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">🇺🇸 Roth IRA Balance at Retirement (Tax-Free)</span>
+              <span id="roth-badge" class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">🇺🇸 Roth IRA Projected Balance (Qualified Withdrawal Assumption)</span>
               <div id="roth-res-balance" class="mt-1 text-4xl sm:text-5xl font-black text-blue-600 dark:text-blue-400">$1,047,282</div>
             </div>
             <div class="sm:text-right">
@@ -230,4 +232,110 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
   :global(.dark) .roth-content p, :global(.dark) .roth-content li { color: #cbd5e1; }
 </style>
 
+<script is:inline>
+  const rothTabs = document.querySelectorAll('.btn-roth-tab');
+  const rothPanels = document.querySelectorAll('.roth-panel');
+  const rothResults = document.getElementById('roth-results');
 
+  rothTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      rothTabs.forEach(t => { t.classList.remove('bg-blue-700','text-white','shadow-xs'); t.classList.add('border','border-slate-300','bg-white','text-slate-700','dark:border-slate-700','dark:bg-slate-800','dark:text-slate-200'); });
+      tab.classList.add('bg-blue-700','text-white','shadow-xs');
+      tab.classList.remove('border','border-slate-300','bg-white','text-slate-700');
+      rothPanels.forEach(p => p.classList.add('hidden'));
+      document.getElementById('panel-' + tab.dataset.tab)?.classList.remove('hidden');
+      rothResults?.classList.add('hidden');
+    });
+  });
+
+  document.querySelectorAll('.btn-roth-preset').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('roth-age').value = btn.dataset.age;
+      document.getElementById('roth-ret-age').value = btn.dataset.ret;
+      document.getElementById('roth-contrib').value = btn.dataset.contrib;
+      document.getElementById('roth-rate').value = btn.dataset.rate;
+    });
+  });
+
+  function bad(id,msg) { rothResults.classList.add('hidden'); const e=document.getElementById(id); e.textContent=msg; e.classList.remove('hidden'); }
+function ok(id) { document.getElementById(id)?.classList.add('hidden'); }
+function valid(n,min,max) { return Number.isFinite(n)&&n>=min&&n<=max; }
+function fmtUSD(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+
+  function calcRothBalance(contrib, years, rate, existing) {
+    const r = rate / 100;
+    if(r===0)return existing+contrib*years;
+    const fv = existing * Math.pow(1 + r, years) + contrib * (Math.pow(1 + r, years) - 1) / r * (1 + r);
+    return fv;
+  }
+
+  function showRothResults(badge, balance, invested, taxRate) {
+    const growth = balance - invested;
+    const taxSaved = growth * taxRate / 100;
+    const growthPct = balance>0 ? Math.max(0,Math.min(100,Math.round(growth / balance * 100))) : 0;
+
+    document.getElementById('roth-badge').textContent = badge;
+    document.getElementById('roth-res-balance').textContent = fmtUSD(balance);
+    document.getElementById('roth-res-taxsaved').textContent = fmtUSD(taxSaved) + ' (illustrative)';
+    document.getElementById('roth-res-invested').textContent = fmtUSD(invested);
+    document.getElementById('roth-res-growth').textContent = fmtUSD(growth);
+
+    document.getElementById('roth-donut').setAttribute('stroke-dasharray', growthPct + ' ' + (100 - growthPct));
+    document.getElementById('roth-donut-center').textContent = growthPct + '%';
+    document.getElementById('roth-legend-contrib').textContent = fmtUSD(invested);
+    document.getElementById('roth-legend-growth').textContent = fmtUSD(growth);
+
+    document.getElementById('vs-result-panel').classList.add('hidden');
+    rothResults.classList.remove('hidden');
+    rothResults.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.getElementById('form-roth-growth')?.addEventListener('submit', () => {
+    const age = parseFloat(document.getElementById('roth-age').value);
+    const retAge = parseFloat(document.getElementById('roth-ret-age').value);
+    const contrib = parseFloat(document.getElementById('roth-contrib').value);
+    const existing = parseFloat(document.getElementById('roth-existing').value);
+    const rate = parseFloat(document.getElementById('roth-rate').value);
+    const taxRate = parseFloat(document.getElementById('roth-tax-rate').value);
+    const years = retAge - age;
+    if (!valid(age,18,100)||!valid(retAge,18,120)||!Number.isInteger(age)||!Number.isInteger(retAge)||years<=0||!valid(contrib,0,1e9)||!valid(existing,0,1e12)||!valid(rate,0,50)||!valid(taxRate,0,99.99)){bad('err-roth','Check ages, contribution, existing balance and assumed rates. Retirement age must exceed current age.');return;} ok('err-roth');
+    const balance = calcRothBalance(contrib, years, rate, existing);
+    document.getElementById('roth-res-years').textContent = years + ' Years';
+    showRothResults('🇺🇸 Roth IRA Projected Balance (Qualified Withdrawal Assumption)', balance, contrib * years + existing, taxRate);
+  });
+  document.getElementById('btn-roth-clear')?.addEventListener('click', () => rothResults?.classList.add('hidden'));
+
+  document.getElementById('form-vs')?.addEventListener('submit', () => {
+    const contrib = parseFloat(document.getElementById('vs-contrib').value);
+    const years = parseFloat(document.getElementById('vs-years').value);
+    const rate = parseFloat(document.getElementById('vs-rate').value);
+    const currentTax = parseFloat(document.getElementById('vs-current-tax').value) / 100;
+    const retTax = parseFloat(document.getElementById('vs-ret-tax').value) / 100;
+
+    // Roth: after-tax contributions, tax-free growth
+    if(!valid(contrib,0,1e9)||!valid(years,1,100)||!Number.isInteger(years)||!valid(rate,0,50)||!valid(currentTax,0,.9999)||!valid(retTax,0,.9999)){bad('err-roth-vs','Enter valid contribution, whole years, return and tax rates below 100%.');return;} ok('err-roth-vs');
+    const rothBalance = calcRothBalance(contrib, years, rate, 0);
+    const rothNet = rothBalance; // no tax on withdrawal
+
+    // Traditional: pre-tax (same gross contrib), taxable at withdrawal
+    const tradBalance = calcRothBalance(contrib / (1 - currentTax), years, rate, 0); // effectively same after-tax money invested more
+    const tradTax = tradBalance * retTax;
+    const tradNet = tradBalance - tradTax;
+
+    showRothResults('⚖️ Roth vs Traditional IRA Comparison', rothBalance, contrib * years, 0);
+    document.getElementById('vs-result-panel').classList.remove('hidden');
+    document.getElementById('vs-roth-gross').textContent = fmtUSD(rothBalance);
+    document.getElementById('vs-roth-net').textContent = fmtUSD(rothNet);
+    document.getElementById('vs-trad-gross').textContent = fmtUSD(tradBalance);
+    document.getElementById('vs-trad-tax').textContent = fmtUSD(tradTax);
+    document.getElementById('vs-trad-net').textContent = fmtUSD(tradNet);
+    const winner = rothNet >= tradNet ? 'roth' : 'trad';
+    document.getElementById('vs-winner').textContent = Math.abs(rothNet-tradNet)<0.005 ? 'Equal projected amounts' : winner === 'roth' ? '🏆 Roth IRA wins by ' + fmtUSD(rothNet - tradNet) + '!' : '🏆 Traditional IRA wins by ' + fmtUSD(tradNet - rothNet) + '!';
+    document.getElementById('vs-winner').className = 'mt-3 p-3 rounded-xl text-xs font-bold text-center ' + (winner === 'roth' ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300');
+    document.getElementById('roth-res-years').textContent = years + ' Years';
+  });
+  document.getElementById('btn-vs-clear')?.addEventListener('click', () => rothResults?.classList.add('hidden'));
+document.querySelectorAll('.roth-panel form').forEach(form=>form.addEventListener('input',()=>rothResults.classList.add('hidden')));
+ document.querySelectorAll('.btn-roth-preset').forEach(el=>el.addEventListener('click',()=>rothResults.classList.add('hidden')));
+ ['roth','vs'].forEach((key,i)=>document.getElementById('btn-'+key+'-clear').addEventListener('click',()=>{document.getElementById(i?'form-vs':'form-roth-growth').reset();ok(i?'err-roth-vs':'err-roth');}));
+</script>

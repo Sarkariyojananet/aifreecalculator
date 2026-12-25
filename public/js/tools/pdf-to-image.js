@@ -9,6 +9,8 @@
   var pdfDoc = null;
   var totalPages = 0;
   var isConverting = false;
+  var generation = 0;
+  var imageUrls = [];
 
   var dropZone = document.getElementById('pti-drop-zone');
   var fileInput = document.getElementById('pti-file-input');
@@ -34,6 +36,10 @@
     errorBox.classList.remove('hidden');
     errorBox.classList.add('flex');
     errorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  if (typeof window.pdfjsLib === 'undefined') {
+    showError('PDF conversion component unavailable. Reload this page and try again.');
   }
 
   function clearError() {
@@ -65,6 +71,8 @@
   }
 
   function hideDownload() {
+    imageUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+    imageUrls = [];
     if (downloadSection) {
       downloadSection.classList.add('hidden');
       downloadSection.innerHTML = '';
@@ -87,19 +95,29 @@
 
   async function loadPDF(file) {
     if (typeof window.pdfjsLib === 'undefined') {
-      showError('PDF.js library is still loading. Please wait and try again.');
+      showError('PDF conversion component unavailable. Reload this page and try again. Your file has not been uploaded.');
       return;
     }
 
+    var loadGeneration = ++generation;
     clearError();
     hideStatus();
     hideDownload();
+    uploadedFile = null;
+    pdfDoc = null;
+    totalPages = 0;
     setStatus('⏳', 'Loading PDF…', 'Reading your file.');
 
     try {
       var arrayBuffer = await readFileAsArrayBuffer(file);
-      var loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer });
-      pdfDoc = await loadingTask.promise;
+      if (loadGeneration !== generation) return;
+      var loadingTask = window.pdfjsLib.getDocument({ data: arrayBuffer, isEvalSupported: false });
+      var loadedDoc = await loadingTask.promise;
+      if (loadGeneration !== generation) {
+        await loadedDoc.destroy();
+        return;
+      }
+      pdfDoc = loadedDoc;
       totalPages = pdfDoc.numPages;
 
       if (totalPages === 0) {
@@ -116,17 +134,19 @@
       hideStatus();
 
     } catch (err) {
+      if (loadGeneration !== generation) return;
       console.error('[PDF to Image]', err);
       var msg = err.message || 'Could not load PDF';
       if (msg.includes('password') || msg.includes('encrypted')) {
         msg = 'This PDF is password-protected. Remove the password before converting.';
       }
-      showError(msg);
       resetTool();
+      showError(msg);
     }
   }
 
   function resetTool() {
+    generation++;
     uploadedFile = null;
     pdfDoc = null;
     totalPages = 0;
@@ -141,7 +161,7 @@
   async function doConvert() {
     if (isConverting || !pdfDoc || !uploadedFile) return;
     if (typeof window.pdfjsLib === 'undefined') {
-      showError('PDF.js library not loaded.');
+      showError('PDF conversion component unavailable. Reload this page and try again.');
       return;
     }
 
@@ -149,6 +169,7 @@
     var mimeType = format === 'jpg' ? 'image/jpeg' : 'image/png';
     var ext = format === 'jpg' ? 'jpg' : 'png';
 
+    var conversionGeneration = generation;
     isConverting = true;
     clearError();
     hideDownload();
@@ -167,6 +188,7 @@
         updateProgress((i / totalPages) * 100);
 
         var page = await pdfDoc.getPage(i);
+        if (conversionGeneration !== generation) return;
         var viewport = page.getViewport({ scale: scale });
 
         var canvas = document.createElement('canvas');
@@ -180,12 +202,16 @@
         };
 
         await page.render(renderContext).promise;
+        if (conversionGeneration !== generation) return;
 
         var blob = await new Promise(function (resolve) {
           canvas.toBlob(resolve, mimeType, 0.95);
         });
 
+        if (conversionGeneration !== generation) return;
+        if (!blob) throw new Error('Could not create image for page ' + i + '.');
         var url = URL.createObjectURL(blob);
+        imageUrls.push(url);
         images.push({
           url: url,
           name: 'page-' + i + '.' + ext,
@@ -249,6 +275,8 @@
       setStatus('✅', 'Conversion complete', totalPages + ' page' + (totalPages !== 1 ? 's' : '') + ' converted to ' + format.toUpperCase());
 
     } catch (err) {
+      if (conversionGeneration !== generation) return;
+      hideDownload();
       console.error('[PDF to Image]', err);
       showError(err.message || 'An error occurred while converting.');
       hideStatus();

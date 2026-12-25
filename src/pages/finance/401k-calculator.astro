@@ -225,7 +225,7 @@ import CalculatorLayout from "../../layouts/CalculatorLayout.astro";
                 id="k-return"
                 value="7.5"
                 step="0.1"
-                min="1"
+                min="0"
                 max="15"
                 class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-sm font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white"
               />
@@ -725,15 +725,15 @@ import CalculatorLayout from "../../layouts/CalculatorLayout.astro";
     const curBal = parseFloat(document.getElementById("k-cur-bal").value) || 0;
     let salary = parseFloat(document.getElementById("k-salary").value) || 80000;
     const contribPct =
-      (parseFloat(document.getElementById("k-contrib-pct").value) || 8) / 100;
+      parseFloat(document.getElementById("k-contrib-pct").value) / 100;
     const returnRate =
-      (parseFloat(document.getElementById("k-return").value) || 7.5) / 100;
+      parseFloat(document.getElementById("k-return").value) / 100;
     const matchPct =
-      (parseFloat(document.getElementById("k-match-pct").value) || 50) / 100;
+      parseFloat(document.getElementById("k-match-pct").value) / 100;
     const matchCap =
-      (parseFloat(document.getElementById("k-match-cap").value) || 6) / 100;
+      parseFloat(document.getElementById("k-match-cap").value) / 100;
     const salGrowth =
-      (parseFloat(document.getElementById("k-sal-growth").value) || 2.5) / 100;
+      parseFloat(document.getElementById("k-sal-growth").value) / 100;
 
     const years = Math.max(1, retAge - curAge);
     const months = years * 12;
@@ -810,12 +810,9 @@ import CalculatorLayout from "../../layouts/CalculatorLayout.astro";
       `${growthRatio}% from Growth`;
 
     // Bar ratios
-    const pPct = Math.max(
-      5,
-      Math.round(((curBal + totalEmployeePrincipal) / balance) * 100),
-    );
-    const mPct = Math.max(3, Math.round((totalEmployerMatch / balance) * 100));
-    const gPct = Math.max(5, 100 - pPct - mPct);
+    const pPct = balance > 0 ? ((curBal + totalEmployeePrincipal) / balance) * 100 : 0;
+    const mPct = balance > 0 ? (totalEmployerMatch / balance) * 100 : 0;
+    const gPct = balance > 0 ? (totalGrowth / balance) * 100 : 0;
     document.getElementById("k-bar-prin").style.width = pPct + "%";
     document.getElementById("k-bar-match").style.width = mPct + "%";
     document.getElementById("k-bar-growth").style.width = gPct + "%";
@@ -874,6 +871,25 @@ import CalculatorLayout from "../../layouts/CalculatorLayout.astro";
       if (resultsEl) resultsEl.classList.add("hidden");
       const bar = document.getElementById("calc-action-bar-container");
       if (bar) bar.classList.add("hidden");
+      return;
+    }
+
+    const constraints = [
+      ["k-cur-bal", 0, Number.MAX_SAFE_INTEGER],
+      ["k-contrib-pct", 0, 80], ["k-return", 0, 15],
+      ["k-match-pct", 0, 200], ["k-match-cap", 0, 20],
+      ["k-sal-growth", 0, 10],
+    ];
+    if (constraints.some(([id, min, max]) => {
+      const value = parseFloat(document.getElementById(id)?.value);
+      return !Number.isFinite(value) || value < min || value > max;
+    })) {
+      if (errEl) {
+        errEl.textContent = "Enter valid nonnegative balances and percentage assumptions within their displayed ranges.";
+        errEl.classList.remove("hidden");
+      }
+      resultsEl?.classList.add("hidden");
+      document.getElementById("calc-action-bar-container")?.classList.add("hidden");
       return;
     }
 

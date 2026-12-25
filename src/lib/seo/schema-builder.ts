@@ -25,6 +25,7 @@ export interface CalculatorSchemaParams {
   siteUrl?: string;
   siteName?: string;
   faqs?: SchemaFAQ[];
+  unavailable?: boolean;
   steps?: SchemaStep[];
   lang?: string;
   homeName?: string;
@@ -47,6 +48,7 @@ export function buildCalculatorGraphSchema(params: CalculatorSchemaParams): Reco
     siteUrl = DEFAULT_SITE_URL,
     siteName = DEFAULT_SITE_NAME,
     faqs = [],
+    unavailable = false,
     steps = [],
     lang = 'en-US',
     homeName = 'Home',
@@ -135,8 +137,9 @@ export function buildCalculatorGraphSchema(params: CalculatorSchemaParams): Reco
     knowsAbout: reviewer.verifiedStandards,
   };
 
-  if (!isPathTemporarilyPruned(url)) { delete webAppSchema.reviewedBy; delete reviewerSchema.knowsAbout; }
-  const graph: any[] = [webAppSchema, breadcrumbSchema, reviewerSchema];
+  const isPruned = isPathTemporarilyPruned(url);
+  if (!isPruned) { delete webAppSchema.reviewedBy; delete reviewerSchema.knowsAbout; delete webAppSchema.featureList; }
+  const graph: any[] = unavailable ? [breadcrumbSchema] : [webAppSchema, breadcrumbSchema, reviewerSchema];
 
   // 3. HowTo Schema (How to use this calculator)
   // The generic fallback steps describe a numeric-calculator workflow
@@ -152,7 +155,7 @@ export function buildCalculatorGraphSchema(params: CalculatorSchemaParams): Reco
     'free-online-tools',
   ]);
   const shouldEmitHowTo =
-    steps.length > 0 || !HOWTO_EXCLUDED_CATEGORIES.has(categorySlug);
+    !unavailable && (steps.length > 0 || (isPruned && !HOWTO_EXCLUDED_CATEGORIES.has(categorySlug)));
 
   if (shouldEmitHowTo) {
     const defaultSteps: SchemaStep[] = steps.length > 0 ? steps : [
@@ -189,7 +192,7 @@ export function buildCalculatorGraphSchema(params: CalculatorSchemaParams): Reco
   }
 
   // 4. FAQPage Schema (if FAQs are available)
-  if (faqs.length > 0) {
+  if (!unavailable && faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
       '@id': `${url}#faq`,

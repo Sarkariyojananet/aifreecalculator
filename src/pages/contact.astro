@@ -453,16 +453,10 @@ const effectiveRobots = override.robots;
       const data = await res.json().catch(() => ({}));
 
       if (res.ok && data.success) {
-        const refId = data.messageId || `msg_${Date.now()}`;
+        const refId = typeof data.messageId === "string" ? data.messageId : "";
         if (statusMsg) {
           statusMsg.className = 'rounded-xl p-4 text-xs font-semibold bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 space-y-1.5';
-          statusMsg.innerHTML = `
-            <div class="font-bold text-sm flex items-center gap-1.5">
-              <span>✅</span> Your message was sent successfully.
-            </div>
-            <div>Thank you, <strong>${escapeText(name)}</strong>. Our engineering and support team will review your inquiry regarding "<em>${escapeText(subject)}</em>" and reply to <strong>${escapeText(email)}</strong> within 24–48 hours.</div>
-            <div class="text-[11px] opacity-80 mt-1 font-mono">Reference ID: ${escapeText(refId)}</div>
-          `;
+          statusMsg.textContent = (typeof data.message === 'string' ? data.message : 'Your inquiry was received.') + (refId ? ' Reference ID: ' + refId : '');
           statusMsg.classList.remove('hidden');
         }
         contactForm.reset();

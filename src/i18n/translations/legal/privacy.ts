@@ -42,7 +42,7 @@ Summary: We do not log, sell, transmit, or retain your individual calculator num
 
 • Theme & Preferences: Stores your chosen Dark / Light mode preference locally in localStorage so you do not have to re-select it on every visit.
 • Saved Calculations: If you choose to save project estimates, they are stored locally in your browser storage.
-• Google Analytics (GA4): Collects anonymous aggregated metrics (such as which calculators are visited most) to help us optimize server performance and prioritize new tools.
+• Google Analytics (GA4): Optional; disabled by default. Enable or withdraw consent using the footer checkbox. If enabled, GA4 may use cookies or other identifiers and collect visits, device/browser details, approximate location and usage events. You can delete previously stored cookies in your browser. Advertising preferences are separate.
 
 You can disable or delete cookies at any time through your web browser settings. Disabling cookies will not affect the core functionality of any calculation tool.`
       },
@@ -114,7 +114,7 @@ If you have questions, feedback, or inquiries regarding our privacy standards, p
         content: `हम वेबसाइट की कार्यक्षमता और विश्लेषण के लिए कुकीज़ और लोकल स्टोरेज का उपयोग करते हैं:
 
 • थीम और प्राथमिकताएँ: आपके द्वारा चुने गए डार्क या लाइट मोड को localStorage में सुरक्षित रखा जाता है ताकि हर बार पेज बदलने पर दोबारा चयन न करना पड़े।
-• गूगल एनालिटिक्स (GA4): यह पहचान-रहित कुल विज़िट आँकड़े एकत्र करता है (जैसे किस कैलकुलेटर का सबसे अधिक उपयोग हुआ) ताकि हम सर्वर गति और टूल्स को बेहतर बना सकें।
+• गूगल एनालिटिक्स (GA4): यह वैकल्पिक है और शुरू में बंद रहता है। नीचे दिए गए विकल्प से अनुमति दें या वापस लें। अनुमति मिलने पर GA4 कुकीज़ या अन्य पहचानकर्ताओं, पेज विज़िट, डिवाइस/ब्राउज़र, अनुमानित स्थान और उपयोग संबंधी डेटा का उपयोग कर सकता है। पहले से संग्रहित कुकीज़ ब्राउज़र से हटा सकते हैं। विज्ञापन की प्राथमिकताएँ अलग हैं।
 
 आप अपने ब्राउज़र सेटिंग्स से किसी भी समय कुकीज़ को बंद या हटा सकते हैं। कुकीज़ बंद करने से किसी भी कैलकुलेटर की मुख्य गणना प्रभावित नहीं होती।`
       },
@@ -186,7 +186,7 @@ En resumen: No registramos, vendemos, transmitimos ni almacenamos en nuestros se
         content: `Utilizamos cookies y almacenamiento local (localStorage) para funciones esenciales y analíticas:
 
 • Preferencias de Interfaz: Guardamos localmente su preferencia de tema Claro / Oscuro para evitar configurarla en cada visita.
-• Google Analytics (GA4): Recopila estadísticas globales y anónimas de navegación para optimizar la velocidad y estabilidad del servicio.
+• Google Analytics (GA4): Es opcional y está desactivado de forma predeterminada. Puedes aceptar o retirar el consentimiento en el pie de página. Si se activa, puede usar cookies u otros identificadores y registrar visitas, navegador, dispositivo, ubicación aproximada e interacciones. Puedes borrar las cookies existentes en tu navegador. Las preferencias publicitarias son independientes.
 
 Puede deshabilitar o eliminar las cookies en cualquier momento a través de la configuración de su navegador. Hacerlo no afectará el funcionamiento matemático de las calculadoras.`
       },
@@ -258,7 +258,7 @@ Para consultas o aclaraciones sobre nuestra política de privacidad, contácteno
         content: `当サイトでは機能提供と品質向上のため、CookieおよびlocalStorageを使用しています：
 
 • テーマ設定：ダークモード／ライトモードの表示設定をお使いの端末のlocalStorageに保存し、再訪時の再設定を不要にしています。
-• Google アナリティクス（GA4）：どの計算ツールが多く利用されているか等の統計情報を匿名で把握し、サービスの改善に役立てています。
+• Google アナリティクス（GA4）：任意で、初期状態では無効です。ページ下部の設定から同意または撤回できます。有効にした場合、Cookieなどの識別子、閲覧ページ、端末・ブラウザ、概算の位置情報、操作情報を取得する場合があります。既存のCookieはブラウザで削除できます。広告設定とは別です。
 
 Cookieはお使いのブラウザ設定からいつでも無効化・削除できます。無効化してもツールの計算機能に影響はありません。`
       },
@@ -331,7 +331,7 @@ En résumé : Aucun chiffre, montant ou paramètre saisi dans nos calculateurs n
         content: `Nous utilisons des cookies techniques et l'espace de stockage local (localStorage) pour les finalités suivantes :
 
 • Préférences d'Affichage : Mémorisation de votre choix de mode Sombre / Clair afin de conserver votre confort visuel sur l'ensemble du site.
-• Google Analytics (GA4) : Collecte d'indicateurs globaux et agrégés d'utilisation pour optimiser les performances techniques de nos serveurs.
+• Google Analytics (GA4) : facultatif et désactivé par défaut. Le réglage en bas de page permet de consentir ou de retirer son consentement. Si activé, GA4 peut utiliser des cookies ou identifiants et collecter les visites, le navigateur, l’appareil, la localisation approximative et les interactions. Les cookies existants peuvent être supprimés dans le navigateur. Les préférences publicitaires sont distinctes.
 
 Vous pouvez à tout instant configurer votre navigateur pour refuser ou supprimer les cookies. Cela n'altère en rien le bon fonctionnement mathématique de nos calculateurs.`
       },
@@ -403,7 +403,7 @@ Zusammenfassung: Eingegebene Zahlenwerte werden von uns weder erfasst, noch gesp
         content: `Wir setzen Cookies und den Browserspeicher (localStorage) für funktionale und analytische Zwecke ein:
 
 • Benutzereinstellungen: Ihre Wahl des Dunkel- oder Hellmodus (Dark / Light Mode) wird lokal im localStorage Ihres Browsers gespeichert, um bei jedem Aufruf erhalten zu bleiben.
-• Google Analytics (GA4): Dient der anonymisierten Auswertung der Besuchernutzung (z. B. welche Rechner am häufigsten nachgefragt werden), um die Serverkapazitäten gezielt auszubauen.
+• Google Analytics (GA4): Optional und standardmäßig deaktiviert. Die Einstellung in der Fußzeile ermöglicht Einwilligung oder Widerruf. Bei Aktivierung kann GA4 Cookies oder andere Kennungen einsetzen und Besuche, Browser, Gerät, ungefähren Standort sowie Interaktionen erfassen. Gespeicherte Cookies lassen sich im Browser löschen. Werbeeinstellungen sind davon getrennt.
 
 Sie können das Speichern von Cookies in Ihren Browsereinstellungen jederzeit deaktivieren oder gespeicherte Cookies löschen. Die Funktionsfähigkeit der Rechenwerkzeuge bleibt davon unberührt.`
       },
@@ -475,7 +475,7 @@ Resumo: Não registramos, vendemos, transmitimos nem retemos em servidores quais
         content: `Utilizamos cookies e armazenamento local (localStorage) para finalidades essenciais e analíticas:
 
 • Preferências de Exibição: Armazenamos sua escolha de modo Escuro / Claro no localStorage do seu navegador para manter a consistência visual.
-• Google Analytics (GA4): Coleta métricas consolidadas e anônimas de tráfego para aprimorar a estabilidade do servidor e identificar quais ferramentas necessitam de expansão.
+• Google Analytics (GA4): opcional e desativado por padrão. A opção no rodapé permite aceitar ou retirar o consentimento. Quando ativado, pode usar cookies ou identificadores e coletar visitas, navegador, dispositivo, localização aproximada e interações. Os cookies existentes podem ser apagados no navegador. As preferências de publicidade são separadas.
 
 Você pode desativar ou apagar cookies a qualquer momento através das configurações do seu navegador web, sem prejuízo ao funcionamento dos cálculos.`
       },
@@ -547,7 +547,7 @@ Dúvidas ou solicitações sobre privacidade podem ser enviadas pelo formulário
         content: `당사는 기능 제공 및 사용성 개선을 위해 쿠키와 브라우저 로컬 스토리지(localStorage)를 활용합니다:
 
 • 환경설정 저장: 다크 모드 / 라이트 모드 선택 상태를 브라우저 localStorage에 보관하여 페이지 이동 시에도 일관된 화면을 유지합니다.
-• Google 애널리틱스(GA4): 서비스 속도 개선과 신규 도구 개발 우선순위 결정을 위해 익명화된 방문 통계를 수집합니다.
+• Google 애널리틱스(GA4): 선택 사항이며 기본적으로 꺼져 있습니다. 페이지 하단 설정에서 동의하거나 철회할 수 있습니다. 활성화하면 쿠키 또는 기타 식별자, 방문 페이지, 브라우저·기기, 대략적인 위치 및 사용 정보를 수집할 수 있습니다. 저장된 쿠키는 브라우저에서 삭제할 수 있습니다. 광고 설정은 별도입니다.
 
 이용자는 웹 브라우저 설정을 통해 언제든지 쿠키 저장을 거부하거나 삭제할 수 있으며, 쿠키를 비활성화하더라도 계산기의 기본 연산 기능은 정상 작동합니다.`
       },
@@ -618,7 +618,7 @@ Riepilogo: Non registriamo, vendiamo, trasmettiamo né conserviamo sui nostri se
         content: `Utilizziamo cookie e lo spazio di archiviazione locale (localStorage) per finalità essenziali e statistiche:
 
 • Preferenze di Visualizzazione: Memorizziamo la preferenza della modalità Scura / Chiara nel localStorage del browser per offrirti una navigazione coerente.
-• Google Analytics (GA4): Raccoglie metriche aggregate e anonime sull'utilizzo degli strumenti per consentirci di potenziare le prestazioni dei server.
+• Google Analytics (GA4): facoltativo e disattivato per impostazione predefinita. Puoi consentire o revocare il consenso in fondo alla pagina. Se attivo, GA4 può utilizzare cookie o identificatori e rilevare visite, browser, dispositivo, posizione approssimativa e interazioni. Puoi rimuovere i cookie esistenti dal browser. Le preferenze pubblicitarie sono separate.
 
 Puoi disattivare o rimuovere i cookie in qualunque momento tramite le impostazioni del tuo browser. Ciò non influenzerà il funzionamento matematico degli strumenti di calcolo.`
       },

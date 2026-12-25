@@ -1288,8 +1288,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
     // Depth scaling
     const ftTotalH = Math.max(45, Math.min(85, 40 + (Dmm / 600) * 35));
-    const pccH = Math.max(8, Math.min(16, (pccThickMm / 100) * 12));
-    const pccOffset = 12;
+    const pccH = pccThickMm > 0 ? Math.max(8, Math.min(16, (pccThickMm / 100) * 12)) : 0;
+    const pccOffset = pccThickMm > 0 ? 12 : 0;
 
     const baseLineY = 185;
     const pccTopY = baseLineY - pccH;
@@ -1366,8 +1366,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
       <path d="M 30 ${colTopY + 25} L ${ftX - pccOffset - 8} ${baseLineY} L ${ftX + ftBaseW + pccOffset + 8} ${baseLineY} L ${W - 30} ${colTopY + 25}" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4,3" />
 
       <!-- PCC Blinding Bed Layer -->
-      <rect x="${ftX - pccOffset}" y="${pccTopY}" width="${ftBaseW + 2 * pccOffset}" height="${pccH}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
-      <text x="${(W / 2).toFixed(1)}" y="${(baseLineY - pccH / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="bold" fill="#475569">PCC BLINDING BED (100mm)</text>
+      <rect display="${pccThickMm > 0 ? 'inline' : 'none'}" x="${ftX - pccOffset}" y="${pccTopY}" width="${ftBaseW + 2 * pccOffset}" height="${pccH}" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5" />
+      <text x="${(W / 2).toFixed(1)}" y="${(baseLineY - pccH / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="8" font-weight="bold" fill="#475569">${pccThickMm > 0 ? `PCC BLINDING BED (${Math.round(pccThickMm)}mm)` : ''}</text>
 
       <!-- Concrete Footing Body -->
       ${concreteFootingPath}
@@ -1452,7 +1452,8 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
     const totalConcreteCuft = totalConcreteVol * 35.3147;
 
     // PCC Bed & Pit Excavation
-    const pccThickVal = parseFloat(ftPccThick.value) || 100;
+    const rawPccThick = parseFloat(ftPccThick.value);
+    const pccThickVal = Number.isFinite(rawPccThick) ? Math.max(0, rawPccThick) : 100;
     const pccThickM = pccThickVal / 1000;
     const pccL = lengthM + 0.2;
     const pccB = widthM + 0.2;
@@ -1890,40 +1891,35 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 
   // Live Diagram Update (Diagram updates in real-time as user types without computing result numbers)
   function updateLiveDiagrams() {
-    const isSloped = ftType && ftType.value === 'sloped';
-    let L = parseFloat(ftL?.value) || 1.8;
-    let B = parseFloat(ftB?.value) || 1.8;
-    let D = parseFloat(ftD?.value) || 450;
-    let D1 = isSloped ? (parseFloat(ftD1?.value) || 200) : D;
-    let cover = parseFloat(ftCover?.value) || 50;
-    let pedL = parseFloat(ftPedL?.value) || 400;
-    let pedW = parseFloat(ftPedW?.value) || 400;
+    const isSloped = ftType.value === 'sloped';
+    const isImperial = currentDimensionUnit === 'ft';
+    const isNorm = currentCalculationMode === 'norm';
+    const lengthFactor = isImperial ? 304.8 : 1;
+    const detailFactor = isImperial ? 25.4 : 1;
+    const L = parseFloat(ftL.value) * lengthFactor;
+    const B = parseFloat(ftB.value) * lengthFactor;
+    const D = parseFloat(ftD.value) * detailFactor;
+    const D1 = isSloped ? (parseFloat(ftD1.value) || 150) * detailFactor : D;
+    const cover = (parseFloat(ftCover.value) || 50) * detailFactor;
+    const pedL = (parseFloat(ftPedL.value) || 400) * detailFactor;
+    const pedW = (parseFloat(ftPedW.value) || 400) * detailFactor;
 
-    if (currentDimensionUnit === 'ft') {
-      L *= 0.3048 * 1000;
-      B *= 0.3048 * 1000;
-      D *= 25.4;
-      D1 *= 25.4;
-      cover *= 25.4;
-      pedL *= 25.4;
-      pedW *= 25.4;
-    } else {
-      L *= 1000;
-      B *= 1000;
-    }
+    // A partly entered dimension is not a valid geometry. Keep the last
+    // schematic until valid dimensions are supplied, as in the result view.
+    if (![L, B, D].every(value => Number.isFinite(value) && value > 0)) return;
 
-    const diaX = (currentCalculationMode === 'norm' ? (parseInt(ftDiaXNorm?.value) || 12) : (parseInt(ftDiaX?.value) || 12));
-    const spX = currentDimensionUnit === 'ft' ? Math.round((parseFloat(ftSpX?.value) || 6) * 25.4) : Math.round(parseFloat(ftSpX?.value) || 150);
-    const diaY = (currentCalculationMode === 'norm' ? (parseInt(ftDiaYNorm?.value) || 12) : (parseInt(ftDiaY?.value) || 12));
-    const spY = currentDimensionUnit === 'ft' ? Math.round((parseFloat(ftSpY?.value) || 6) * 25.4) : Math.round(parseFloat(ftSpY?.value) || 150);
-
-    const hasDowels = checkDowels ? checkDowels.checked : true;
-    const dowelCnt = hasDowels ? (parseInt(ftDowelCount?.value) || 4) : 0;
-    const dowelDia = parseInt(ftDowelDia?.value) || 16;
-    const hasTop = checkTopMesh ? checkTopMesh.checked : false;
+    const normDia = parseInt(selNormDia.value) || 12;
+    const diaX = isNorm ? normDia : (parseInt(ftDiaX.value) || 12);
+    const diaY = isNorm ? normDia : (parseInt(ftDiaY.value) || 12);
+    const spX = isNorm ? 150 : Math.round((parseFloat(ftSpX.value) || (isImperial ? 6 : 150)) * detailFactor);
+    const spY = isNorm ? 150 : Math.round((parseFloat(ftSpY.value) || (isImperial ? 6 : 150)) * detailFactor);
+    const dowelCnt = isNorm ? 4 : (checkDowels.checked ? (parseInt(ftDowelCount.value) || 4) : 0);
+    const dowelDia = isNorm ? 16 : (parseInt(ftDowelDia.value) || 16);
+    const pccThick = parseFloat(ftPccThick.value);
+    const pccThickMm = Number.isFinite(pccThick) ? Math.max(0, pccThick) : 100;
 
     drawPlanView(L, B, cover, diaX, spX, diaY, spY, dowelCnt, dowelDia, isSloped, pedL, pedW);
-    drawElevationView(L, D, D1, cover, hasDowels, dowelDia, isSloped, pedL, hasTop);
+    drawSectionalElevation(L, B, D, D1, isSloped, cover, pccThickMm, dowelCnt, dowelDia, isNorm || checkBendUp.checked);
   }
 
   // Live input events for Real-time Visual Diagram Updating

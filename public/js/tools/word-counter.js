@@ -24,6 +24,26 @@
   // 2. Words with internal hyphens or apostrophes: [\p{L}\p{N}\p{M}]+(?:[-'’][\p{L}\p{N}\p{M}]+)* (e.g. state-of-the-art, It's, John's)
   const WORD_TOKEN_REGEX = /\p{N}+(?:\.\p{N}+)+|[\p{L}\p{N}\p{M}]+(?:[-'’][\p{L}\p{N}\p{M}]+)*/gu;
 
+  // Dictionary-based word segmentation for scripts commonly written without spaces.
+  // Preserve the documented hyphen/decimal rule for other text.
+  function tokenizeWords(text) {
+    const tokens = [];
+    const chunks = text.split(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u30FC\u3005][\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{M}\u30FC\u3005]*)/u);
+    for (let i=0;i<chunks.length;i++) {
+      const chunk=chunks[i];
+      if (i%2===0) { for(const token of chunk.match(WORD_TOKEN_REGEX)||[]) tokens.push(token); continue; }
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const locale=/[\p{Script=Hiragana}\p{Script=Katakana}]/u.test(chunk)?'ja':/\p{Script=Hangul}/u.test(chunk)?'ko':'zh';
+        try {
+          for (const item of new Intl.Segmenter(locale,{granularity:'word'}).segment(chunk)) if(item.isWordLike) tokens.push(item.segment);
+          continue;
+        } catch(e) { /* Fallback counts contiguous sequences, not a dictionary word count. */ }
+      }
+      for(const token of chunk.match(WORD_TOKEN_REGEX)||[]) tokens.push(token);
+    }
+    return tokens;
+  }
+
   // Unicode-aware grapheme counting (user-perceived characters)
   function countGraphemes(text) {
     if (!text) return 0;
@@ -58,7 +78,7 @@
       const ch = text[i];
       let isTerminator = false;
 
-      if (ch === '!' || ch === '?' || ch === '\u0964' || ch === '\u0965') {
+      if (ch === '!' || ch === '?' || ch === '\u0964' || ch === '\u0965' || ch === '\u3002' || ch === '\uFF01' || ch === '\uFF1F') {
         isTerminator = true;
       } else if (ch === '.') {
         // Decimal check: preceded by digit AND followed by digit is a decimal point, NOT a terminator
@@ -77,7 +97,7 @@
         // Advance past consecutive terminators (e.g. "...", "?!", "!!")
         while (i + 1 < len) {
           const next = text[i + 1];
-          if (next === '.' || next === '!' || next === '?' || next === '\u0964' || next === '\u0965') {
+          if (next === '.' || next === '!' || next === '?' || next === '\u0964' || next === '\u0965' || next === '\u3002' || next === '\uFF01' || next === '\uFF1F') {
             if (next === '.') {
               const prevD = /\d/.test(text[i]);
               const nextD = i + 2 < len && /\d/.test(text[i + 2]);
@@ -122,7 +142,7 @@
       .filter((p) => p.length > 0).length;
 
     // Words & Tokens using single defined tokenizer policy
-    const wordTokens = text.match(WORD_TOKEN_REGEX) || [];
+    const wordTokens = tokenizeWords(text);
     const words = wordTokens.length;
 
     // Sentences using deterministic scanner
@@ -143,7 +163,7 @@
     }
 
     // Keyword / Top Words Frequency: Uses the exact same tokenizer
-    const freq = {};
+    const freq = Object.create(null);
     for (let i = 0; i < words; i++) {
       const w = wordTokens[i].toLowerCase();
       if (w.length > 1 && !stopWords.has(w) && !/^\d+(?:\.\d+)?$/.test(w)) {
