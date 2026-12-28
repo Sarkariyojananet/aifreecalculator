@@ -28,10 +28,13 @@ const gtagSrc = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponen
 <script is:inline define:vars={{ gaId: isValidId ? normalizedMeasurementId : '' }}>
   (function () {
     var key = 'afc-analytics-consent-v1';
+    var choice = null;
     var allowed = false;
     var currentId = gaId;
     var configuredIds = [];
-    try { allowed = localStorage.getItem(key) === 'yes'; } catch (e) {}
+    try { choice = localStorage.getItem(key); } catch (e) {}
+    if (choice !== 'yes' && choice !== 'no') choice = null;
+    allowed = choice === 'yes';
     function loadGA(id) {
       if (typeof id === 'string' && /^G-[A-Z0-9]+$/i.test(id)) currentId = id;
       if (!allowed || !currentId || !/^(?:www\.)?aifreecalculator\.com$/i.test(location.hostname) || navigator.webdriver === true) return;
@@ -61,20 +64,41 @@ const gtagSrc = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponen
     window.__afcAnalyticsAllowed = function () { return allowed; };
     function setup() {
       var control = document.getElementById('afc-analytics-consent');
-      if (control) {
-        control.checked = allowed;
-        control.addEventListener('change', function () {
-          allowed = control.checked;
-          try { localStorage.setItem(key, allowed ? 'yes' : 'no'); } catch (e) {}
-          if (allowed) loadGA();
-          else {
-            configuredIds.forEach(function (id) { window['ga-disable-' + id] = true; });
-            if (currentId) window['ga-disable-' + currentId] = true;
-            if (window.__afcCurrentGAId) window['ga-disable-' + window.__afcCurrentGAId] = true;
-            if (typeof window.gtag === 'function') window.gtag('consent', 'update', {analytics_storage:'denied'});
-          }
-        });
+      var banner = document.getElementById('afc-analytics-banner');
+      var accept = document.getElementById('afc-analytics-accept');
+      var decline = document.getElementById('afc-analytics-decline');
+      function syncControls() {
+        if (control) control.checked = allowed;
+        if (banner) banner.hidden = choice !== null;
       }
+      function applyChoice(value, persist) {
+        choice = value === 'yes' || value === 'no' ? value : null;
+        allowed = choice === 'yes';
+        if (persist && choice !== null) {
+          try { localStorage.setItem(key, choice); } catch (e) {}
+        }
+        syncControls();
+        if (allowed) loadGA();
+        else {
+          configuredIds.forEach(function (id) { window['ga-disable-' + id] = true; });
+          if (currentId) window['ga-disable-' + currentId] = true;
+          if (window.__afcCurrentGAId) window['ga-disable-' + window.__afcCurrentGAId] = true;
+          if (typeof window.gtag === 'function') window.gtag('consent', 'update', {analytics_storage:'denied'});
+        }
+      }
+      if (control) control.addEventListener('change', function () {
+        applyChoice(control.checked ? 'yes' : 'no', true);
+      });
+      if (accept) accept.addEventListener('click', function () { applyChoice('yes', true); });
+      if (decline) decline.addEventListener('click', function () { applyChoice('no', true); });
+      window.addEventListener('storage', function (event) {
+        if (event.key === key || event.key === null) {
+          var stored = null;
+          try { stored = localStorage.getItem(key); } catch (e) {}
+          applyChoice(stored, false);
+        }
+      });
+      syncControls();
       if (allowed) loadGA();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup);

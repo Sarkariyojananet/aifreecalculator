@@ -84,11 +84,18 @@ const code=astro.match(/<script is:inline[^>]*>([\s\S]*?)<\/script>/)[1]
 function setup(stored,host='aifreecalculator.com') {
   const tags=[],storage=new Map(stored?[['afc-analytics-consent-v1',stored]]:[]),listeners={};
   const checkbox={checked:false,addEventListener:(e,f)=>listeners[e]=f};
-  const w={};
-  const context={window:w,gaId:'G-TESTID',location:{hostname:host},navigator:{webdriver:false},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{readyState:'complete',getElementById:id=>checkbox,querySelector:()=>tags[0],createElement:()=>({}),head:{appendChild:t=>tags.push(t)}}};
+  const banner={hidden:true},accept={addEventListener:(e,f)=>listeners.accept=f},decline={addEventListener:(e,f)=>listeners.decline=f};
+  const elements={'afc-analytics-consent':checkbox,'afc-analytics-banner':banner,'afc-analytics-accept':accept,'afc-analytics-decline':decline};
+  const w={addEventListener:(e,f)=>listeners[e]=f};
+  const context={window:w,gaId:'G-TESTID',location:{hostname:host},navigator:{webdriver:false},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},document:{readyState:'complete',getElementById:id=>elements[id],querySelector:()=>tags[0],createElement:()=>({}),head:{appendChild:t=>tags.push(t)}}};
   vm.runInNewContext(code,context)
-  return {w,tags,checkbox,storage,change(v){checkbox.checked=v;listeners.change()}}
+  return {w,tags,checkbox,banner,storage,change(v){checkbox.checked=v;listeners.change()},accept(){listeners.accept()},decline(){listeners.decline()},sync(v){if(v===null)storage.delete('afc-analytics-consent-v1');else storage.set('afc-analytics-consent-v1',v);listeners.storage({key:'afc-analytics-consent-v1'})}}
 }
+
 let a=setup();assert.equal(a.tags.length,0);assert.equal(a.checkbox.checked,false);assert.equal(a.w.gtag,undefined);a.w.__afcLoadGA('G-DYNAMIC');assert.equal(a.tags.length,0);a.change(true);assert.equal(a.tags.length,1);assert.equal(a.tags[0].src,'https://www.googletagmanager.com/gtag/js?id=G-DYNAMIC');assert.equal(a.storage.get('afc-analytics-consent-v1'),'yes');assert.equal(a.w.dataLayer[0][0],'consent');assert.equal(a.w.dataLayer[0][2].analytics_storage,'denied');assert.equal(a.w.dataLayer[2][2].analytics_storage,'granted');a.change(false);assert.equal(a.w['ga-disable-G-DYNAMIC'],true);assert.equal(a.w.__afcAnalyticsAllowed(),false);assert.equal(a.storage.get('afc-analytics-consent-v1'),'no');a.w.__afcLoadGA('G-OTHER');assert.equal(a.tags.length,1);assert.equal(setup('no').tags.length,0);assert.equal(setup('yes').tags.length,1);assert.equal(setup('yes','localhost').tags.length,0);let multiple=setup('yes');multiple.w.__afcLoadGA('G-DYNAMIC');assert.equal(multiple.w['ga-disable-G-TESTID'],false);assert.equal(multiple.w['ga-disable-G-DYNAMIC'],false);multiple.change(false);assert.equal(multiple.w['ga-disable-G-TESTID'],true);assert.equal(multiple.w['ga-disable-G-DYNAMIC'],true);console.log('PASS GA consent: default off, no dynamic bypass, opt-in, consent default/update before config, withdrawal including all configured IDs, reload, preview excluded');
+let banner=setup();assert.equal(banner.banner.hidden,false);banner.decline();assert.equal(banner.banner.hidden,true);assert.equal(banner.tags.length,0);assert.equal(banner.storage.get('afc-analytics-consent-v1'),'no');assert.equal(setup('no').banner.hidden,true);assert.equal(setup('yes').banner.hidden,true);
+let opted=setup();opted.accept();assert.equal(opted.checkbox.checked,true);assert.equal(opted.tags.length,1);assert.equal(opted.banner.hidden,true);opted.sync('no');assert.equal(opted.checkbox.checked,false);assert.equal(opted.w['ga-disable-G-TESTID'],true);opted.sync(null);assert.equal(opted.banner.hidden,false);assert.equal(opted.w.__afcAnalyticsAllowed(),false);
+let revoked=setup('yes');revoked.change(false);assert.equal(revoked.banner.hidden,true);assert.equal(revoked.w['ga-disable-G-TESTID'],true);console.log('PASS localized consent choice: prompt only until decision, equal accept/decline handlers, persistent footer and cross-tab withdrawal');
+
 
 }
