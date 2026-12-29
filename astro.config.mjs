@@ -388,7 +388,7 @@ export default defineConfig({
         ].some((slug) => page.includes(`/time-table-tools/${slug}`)),
       changefreq: 'weekly',
       priority: 0.8,
-      lastmod: new Date(),
+      // No reliable per-page modification date is available; omit lastmod rather than use build time.
       serialize(item) {
         if (item.url === 'https://aifreecalculator.com/' || item.url === 'https://aifreecalculator.com') {
           item.priority = 1.0;

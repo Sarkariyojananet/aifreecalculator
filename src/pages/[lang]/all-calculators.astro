@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CalculatorCard from '../../components/CalculatorCard.astro';
 import AdSlotTop from '../../components/ads/AdSlotTop.astro';
 import AdSlotFooter from '../../components/ads/AdSlotFooter.astro';
-import { calculators, categories } from '../../data/calculators';
+import { categories, getDiscoverableCalculators } from '../../data/calculators';
 import { getTranslatedStaticPagePaths } from '../../i18n/registry';
 import { getCalculatorTranslation } from '../../i18n/translations/calculators';
 import { getLocalizedPath } from '../../i18n/utils';
@@ -11,7 +11,7 @@ import { getCommonTranslations } from '../../i18n/translations/common';
 import { CATEGORIES_CONFIG, getCategoryTranslation } from '../../i18n/translations/categories';
 import { STATIC_PAGE_TRANSLATIONS } from '../../i18n/translations/static-pages';
 import { isValidLocale, DEFAULT_LOCALE, type Locale } from '../../i18n/config';
-import { isPathTemporarilyPruned } from '../../i18n/indexability';
+
 
 export function getStaticPaths() {
   return getTranslatedStaticPagePaths('all-calculators');
@@ -22,9 +22,7 @@ const lang: Locale = isValidLocale(rawLang) ? rawLang : DEFAULT_LOCALE;
 const { pageData: propsPageData } = Astro.props;
 const pageData = propsPageData || STATIC_PAGE_TRANSLATIONS['all-calculators'][lang] || STATIC_PAGE_TRANSLATIONS['all-calculators']['en'];
 const tCommon = getCommonTranslations(lang);
-const indexableCalculators = calculators.filter(
-  (calc) => !isPathTemporarilyPruned(getLocalizedPath(calc.path, lang))
-);
+const indexableCalculators = getDiscoverableCalculators(lang);
 const totalCount = indexableCalculators.length;
 
 const searchPlaceholder = tCommon.directory.filterPlaceholder;
@@ -134,7 +132,7 @@ const noResultsDesc = tCommon.directory.noResultsDesc;
               path={getLocalizedPath(calc.path, lang)}
               icon={calc.icon}
               category={calcTrans.categoryLabel || calc.category}
-              badge={calc.featured ? 'Featured' : undefined}
+              featured={calc.featured}
             />
           </div>
         );

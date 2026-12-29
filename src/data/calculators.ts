@@ -1,4 +1,5 @@
 import rawCalculators from './calculators.json';
+import { isRouteLocalePruned, UNAVAILABLE_NOINDEX_ROUTES } from '../i18n/indexability';
 
 export type CalculatorCategory =
   | 'General'
@@ -483,9 +484,16 @@ export const calculators: Calculator[] = (rawCalculators as Calculator[])
     return {
       ...c,
       aliases,
-      isPopular: Boolean(c.tags?.includes('Popular') || c.featured),
+      featured: !UNAVAILABLE_NOINDEX_ROUTES.has(c.path) && c.featured,
+      isPopular: !UNAVAILABLE_NOINDEX_ROUTES.has(c.path) && Boolean(c.tags?.includes('Popular') || c.featured),
     };
   });
+
+/** Available, indexable tools shown in navigation, directory and search for a locale. Direct routes remain registered. */
+export function getDiscoverableCalculators(locale = 'en'): Calculator[] {
+  return calculators.filter(c => !isRouteLocalePruned(c.path, locale));
+}
+export const AVAILABLE_CALCULATORS = getDiscoverableCalculators();
 
 export const categories: { name: CalculatorCategory; icon: string; description: string; path: string }[] = [
   {
@@ -539,7 +547,7 @@ export const categories: { name: CalculatorCategory; icon: string; description: 
   {
     name: 'Compiler Tools',
     icon: '💻',
-    description: 'Free online compilers, code editors, and interactive runners for Python, JavaScript, HTML, C++, Java, C#, PHP, and SQL.',
+    description: 'Browser-based HTML/CSS preview and SQLite practice. General-purpose code editors support editing and download only, without execution.',
     path: '/compiler-tools/',
   },
   {
@@ -566,7 +574,7 @@ for (const c of calculators) {
 const calculatorsByCategoryMap = new Map<string, Calculator[]>();
 for (const cat of categories) {
   const catLower = cat.name.toLowerCase();
-  const list = calculators.filter(
+  const list = AVAILABLE_CALCULATORS.filter(
     (c) =>
       c.category.toLowerCase() === catLower ||
       (c.additionalCategories && c.additionalCategories.some((ac) => ac.toLowerCase() === catLower))
@@ -578,7 +586,7 @@ for (const cat of categories) {
   }
 }
 
-const featuredCalculatorsList = calculators.filter((c) => c.featured);
+const featuredCalculatorsList = AVAILABLE_CALCULATORS.filter((c) => c.featured);
 
 export function getCalculatorBySlug(slug: string): Calculator | undefined {
   if (!slug) return undefined;
@@ -610,11 +618,11 @@ const prioritySlugs = [
 const precomputedPopularCalculators: Calculator[] = [];
 for (const slug of prioritySlugs) {
   const calc = getCalculatorBySlug(slug);
-  if (calc && !precomputedPopularCalculators.some((m) => m.slug === calc.slug)) {
+  if (calc && !UNAVAILABLE_NOINDEX_ROUTES.has(calc.path) && !precomputedPopularCalculators.some((m) => m.slug === calc.slug)) {
     precomputedPopularCalculators.push(calc);
   }
 }
-const extraPopular = calculators.filter((c) => c.isPopular && !precomputedPopularCalculators.some((m) => m.slug === c.slug));
+const extraPopular = AVAILABLE_CALCULATORS.filter((c) => c.isPopular && !precomputedPopularCalculators.some((m) => m.slug === c.slug));
 precomputedPopularCalculators.push(...extraPopular);
 
 export function getPopularCalculators(limit: number = 6): Calculator[] {
@@ -649,8 +657,8 @@ export function getConstructionSpotlightCalculators(limit: number = 8): Calculat
 
 export function searchCalculators(query: string): Calculator[] {
   const q = query.toLowerCase().trim();
-  if (!q) return calculators;
-  return calculators.filter(
+  if (!q) return AVAILABLE_CALCULATORS;
+  return AVAILABLE_CALCULATORS.filter(
     (c) =>
       c.name.toLowerCase().includes(q) ||
       c.description.toLowerCase().includes(q) ||
@@ -691,7 +699,7 @@ export const PRECOMPUTED_HOME_POPULAR_CALCULATORS = homePopularSlugs
 
 // Pre-serialized client-side search dataset for instant zero-CPU inline delivery
 export const STATIC_SEARCH_DATA_JSON = JSON.stringify(
-  calculators.map((c) => ({
+  AVAILABLE_CALCULATORS.map((c) => ({
     name: c.name,
     category: c.category,
     desc: c.description,

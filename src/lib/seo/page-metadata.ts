@@ -383,8 +383,8 @@ export const LIVE_PAGE_METADATA: Record<string, PageMetaItem> = {
     "description": "Execute modern ES6+ JavaScript code in a secure browser sandbox with live console output, error logging, and performance benchmarks."
   },
   "html-editor": {
-    "title": "Online HTML Editor - Live HTML, CSS & JS Code Playground",
-    "description": "Live interactive HTML, CSS, and JavaScript editor with real-time browser preview, responsive device toggle, and clean code exporting."
+    "title": "HTML & CSS Editor - Restricted Browser Preview",
+    "description": "Edit HTML and CSS with a restricted responsive preview. JavaScript can be edited and downloaded, but execution is disabled."
   },
   "cpp-compiler": {
     "title": "Online C++ Compiler - Compile & Run C++ Programs Online",

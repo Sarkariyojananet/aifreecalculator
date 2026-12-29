@@ -5,11 +5,13 @@ import CategoryTabs from '../components/CategoryTabs.astro';
 import AdSlotTop from '../components/ads/AdSlotTop.astro';
 import AdSlotInline from '../components/ads/AdSlotInline.astro';
 import AdSlotFooter from '../components/ads/AdSlotFooter.astro';
-import { getCalculatorsByCategory } from '../data/calculators';
+import { calculators, getCalculatorsByCategory } from '../data/calculators';
+import { getToolAvailability } from '../i18n/indexability';
 import { getCalculatorOverrides } from '../lib/admin/content-store';
 import { getLivePageMeta } from '../lib/seo/page-metadata';
 
 const compilerTools = getCalculatorsByCategory('Compiler Tools');
+const sourceEditors = calculators.filter(c => getToolAvailability(c.path) === 'editor-only');
 const overrides = await getCalculatorOverrides(Astro.locals);
 const override = overrides['category:compiler-tools'] || {};
 const liveMeta = getLivePageMeta('category:compiler-tools');
@@ -71,32 +73,38 @@ const effectiveRobots = override.robots;
     </div>
   </section>
 
+  <section class="mx-auto max-w-7xl px-4 pb-10 space-y-4">
+    <h2 class="text-xl font-bold">Source editors (execution unavailable)</h2>
+    <p class="text-sm text-slate-600 dark:text-slate-300">Edit and download source files. These editors do not execute the code.</p>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{sourceEditors.map(calc => <CalculatorCard calculator={calc} />)}</div>
+  </section>
+
   <!-- In-Browser Execution & Compiler Architecture Educational Section -->
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
         <h2 class="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-          In-Browser Execution & WebAssembly Runtimes
+          Supported browser tools and their limitations
         </h2>
         <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          Our online compilers and code editors allow programmers, students, and engineers to test algorithms without installing local SDKs or heavyweight development environments. Below is how our sandboxed execution architecture works.
+          Use the restricted HTML/CSS preview or SQLite practice tool. Other language editors allow writing and downloading files, not testing or compiling programs.
         </p>
       </div>
 
       <div class="grid gap-8 md:grid-cols-3">
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-800 dark:bg-slate-950/50 space-y-3">
           <div class="text-2xl">⚡</div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Client-Side Sandboxing</h3>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Restricted browser tools</h3>
           <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-            Code execution leverages modern browser technologies including WebAssembly (Wasm) and sandboxed JavaScript workers. Python scripts execute via Pyodide Wasm, SQL statements run via in-memory SQLite (sql.js), and JavaScript executes directly inside an isolated worker. This eliminates server queue delays and delivers instantaneous output.
+            SQLite runs in browser memory using sql.js. The HTML editor provides a restricted HTML/CSS preview; JavaScript can be edited and exported but is not executed. Python, JavaScript, C++, Java, C# and PHP execution is disabled.
           </p>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 dark:border-slate-800 dark:bg-slate-950/50 space-y-3">
           <div class="text-2xl">🔒</div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Strict Privacy & Zero Server Uploads</h3>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Browser processing and privacy</h3>
           <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-            Because execution occurs inside your browser session, your source code, proprietary algorithms, database schemas, and input data are never transmitted to backend servers or logged into external databases. Your intellectual property remains strictly confined to your device.
+            The editors and SQLite tool process input in the browser. Avoid pasting confidential code or credentials. Optional analytics, website requests and messages sent through the contact form are described in the privacy policy.
           </p>
         </div>
 
@@ -104,7 +112,7 @@ const effectiveRobots = override.robots;
           <div class="text-2xl">⏱️</div>
           <h3 class="text-base font-bold text-slate-900 dark:text-white">Realistic Browser Constraints</h3>
           <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-            Browser sandboxing protects your device by prohibiting unrestricted low-level OS file system operations, raw TCP sockets, and kernel calls. To prevent accidental browser freezing caused by infinite loops, execution tasks enforce an automatic timeout mechanism.
+            Browser-based SQLite and HTML/CSS previews have limits. Use small test inputs and a trusted local development environment for full compilation, packages, general-purpose execution or large workloads.
           </p>
         </div>
       </div>
@@ -114,7 +122,7 @@ const effectiveRobots = override.robots;
           <span>🛠️</span> Educational & Prototyping Focus
         </div>
         <p>
-          These online programming tools are built for algorithmic practice, interview preparation, debugging code snippets, and learning computer science concepts. For full production compilation with external package managers (such as pip, npm, or NuGet), native containerized or local compiler environments are recommended.
+          Use these tools to practice SQL, preview basic layouts or edit and download code. For language execution, debugging and production compilation, use a trusted local compiler or development environment.
         </p>
       </div>
     </div>

@@ -1,5 +1,44 @@
 ---
 import type { Calculator } from '../data/calculators';
+import { extractLocaleFromPath } from '../i18n/utils';
+import type { Locale } from '../i18n/config';
+import { getToolAvailability } from '../i18n/indexability';
+
+const availabilityLabels: Record<Locale, { editor: string; unavailable: string; details: string }> = {
+  en: { editor:'Editor only — execution unavailable', unavailable:'Temporarily unavailable', details:'View details' },
+  hi: { editor:'केवल संपादन — चलाना उपलब्ध नहीं', unavailable:'अस्थायी रूप से अनुपलब्ध', details:'जानकारी देखें' },
+  es: { editor:'Solo edición — ejecución desactivada', unavailable:'Temporalmente no disponible', details:'Ver detalles' },
+  ja: { editor:'編集のみ・実行不可', unavailable:'一時利用停止中', details:'詳細を見る' },
+  fr: { editor:'Édition seule — exécution désactivée', unavailable:'Temporairement indisponible', details:'Voir les détails' },
+  de: { editor:'Nur Editor — Ausführung deaktiviert', unavailable:'Vorübergehend nicht verfügbar', details:'Details ansehen' },
+  pt: { editor:'Somente edição — execução desativada', unavailable:'Temporariamente indisponível', details:'Ver detalhes' },
+  ko: { editor:'편집 전용 — 실행 불가', unavailable:'일시적으로 이용 불가', details:'자세히 보기' },
+  it: { editor:'Solo modifica — esecuzione disattivata', unavailable:'Temporaneamente non disponibile', details:'Vedi dettagli' },
+};
+
+const ctaLabels: Record<Locale, string> = {
+  en: 'Open Calculator',
+  hi: 'कैलकुलेटर खोलें',
+  es: 'Abrir calculadora',
+  ja: 'ツールを開く',
+  fr: 'Ouvrir l’outil',
+  de: 'Rechner öffnen',
+  pt: 'Abrir calculadora',
+  ko: '계산기 열기',
+  it: 'Apri calcolatore',
+};
+
+const featuredLabels: Record<Locale, string> = {
+  en: 'Featured',
+  hi: 'प्रमुख',
+  es: 'Destacado',
+  ja: '注目',
+  fr: 'À la une',
+  de: 'Empfohlen',
+  pt: 'Destaque',
+  ko: '추천',
+  it: 'In evidenza',
+};
 
 interface Props {
   calculator?: Calculator;
@@ -26,7 +65,12 @@ const effectivePath = propPath || calculator?.path || '/';
 const effectiveCategory = propCategory || calculator?.category || 'General';
 const effectiveName = propTitle || calculator?.name || '';
 const effectiveDesc = propDescription || calculator?.description || '';
-const isFeatured = propFeatured !== undefined ? propFeatured : (calculator?.featured || !!propBadge);
+const availability = getToolAvailability(effectivePath);
+const isFeatured = availability === 'available' && (propFeatured !== undefined ? propFeatured : (calculator?.featured || !!propBadge));
+const cardLang = extractLocaleFromPath((Astro.locals as any)?.originalPath || Astro.url.pathname).lang;
+const statusCopy = availabilityLabels[cardLang] || availabilityLabels.en;
+const ctaText = availability === 'available' ? (ctaLabels[cardLang] || ctaLabels.en) : statusCopy.details;
+const featuredText = propBadge || featuredLabels[cardLang] || featuredLabels.en;
 ---
 
 <a
@@ -43,9 +87,10 @@ const isFeatured = propFeatured !== undefined ? propFeatured : (calculator?.feat
       <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
         {effectiveCategory}
       </span>
+      {availability !== 'available' && <span class="ml-2 text-right text-[11px] font-semibold text-amber-800 dark:text-amber-300">{availability === 'editor-only' ? statusCopy.editor : statusCopy.unavailable}</span>}
       {isFeatured && (
         <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">
-          {propBadge || 'Featured'}
+          {featuredText}
         </span>
       )}
     </div>
@@ -63,7 +108,7 @@ const isFeatured = propFeatured !== undefined ? propFeatured : (calculator?.feat
 
   <!-- Utility CTA -->
   <div class="mt-4 flex items-center pt-3 border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold text-blue-600 dark:text-blue-400">
-    <span>Open Calculator</span>
+    <span>{ctaText}</span>
     <span class="ml-1 group-hover:translate-x-1 transition-transform">→</span>
   </div>
 </a>

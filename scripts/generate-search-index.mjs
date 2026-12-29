@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isRouteLocalePruned } from '../src/i18n/indexability.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,7 +12,8 @@ const dataDir = path.join(rootDir, 'src', 'i18n', 'translations', 'calculators',
 const outputPath = path.join(rootDir, 'public', 'search-index.json');
 
 const locales = ['en', 'hi', 'es', 'ja', 'fr', 'de', 'pt', 'ko', 'it'];
-const calcs = JSON.parse(fs.readFileSync(calcsPath, 'utf8'));
+const rawCalcs = JSON.parse(fs.readFileSync(calcsPath, 'utf8'));
+const calcs = [...new Map(rawCalcs.map(c => [c.slug, c])).values()];
 
 // Read translations per slug
 const transBySlug = {};
@@ -38,7 +40,7 @@ function getLocalizedPath(rawPath, loc) {
 
 const searchIndex = {};
 for (const loc of locales) {
-  searchIndex[loc] = calcs.map((c) => {
+  searchIndex[loc] = calcs.filter(c => !isRouteLocalePruned(c.path, loc)).map((c) => {
     const t = transBySlug[c.slug]?.[loc];
     return {
       name: t?.name || c.name,

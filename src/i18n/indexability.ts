@@ -175,14 +175,41 @@ function splitLocaleAndRoute(input: string): { locale: IndexableLocale; routeKey
 }
 
 /**
+ * Temporarily non-indexable unavailable PDF tools & execution-disabled compilers
+ * (48 previously indexable URLs: protect-pdf EN, unlock-pdf EN, cpp-compiler EN,
+ * and all 9 locales of csharp, java, javascript, php, python compilers).
+ * Preserves direct URL access and robots.txt crawlability.
+ */
+export const UNAVAILABLE_NOINDEX_ROUTES: ReadonlySet<string> = new Set([
+  '/pdf-tools/protect-pdf/',
+  '/pdf-tools/unlock-pdf/',
+  '/compiler-tools/cpp-compiler/',
+  '/compiler-tools/csharp-compiler/',
+  '/compiler-tools/java-compiler/',
+  '/compiler-tools/javascript-compiler/',
+  '/compiler-tools/php-compiler/',
+  '/compiler-tools/python-compiler/',
+]);
+
+/** Distinguish disabled execution from fully unavailable file operations. No locale has enabled these routes. */
+export function getToolAvailability(path: string): 'available' | 'editor-only' | 'unavailable' {
+  const { routeKey } = splitLocaleAndRoute(path);
+  if (!UNAVAILABLE_NOINDEX_ROUTES.has(routeKey)) return 'available';
+  return routeKey.startsWith('/compiler-tools/') ? 'editor-only' : 'unavailable';
+}
+
+/**
  * Returns true if the given (routeKey, locale) pair is temporarily pruned
  * (emits noindex, follow; excluded from sitemap and hreflang clusters).
- * English ('en') always returns false.
+ * English ('en') is excluded only for routes in UNAVAILABLE_NOINDEX_ROUTES.
  */
 export function isRouteLocalePruned(routeKey: string, locale: string): boolean {
+  const normalizedRoute = normalizeRoutePath(routeKey);
+  if (UNAVAILABLE_NOINDEX_ROUTES.has(normalizedRoute)) {
+    return locale === 'en' || NON_EN_LOCALES_SET.has(locale);
+  }
   if (locale === 'en') return false;
   if (!NON_EN_LOCALES_SET.has(locale)) return false;
-  const normalizedRoute = normalizeRoutePath(routeKey);
   const prunedSet = PRUNED_SETS_BY_ROUTE.get(normalizedRoute);
   return prunedSet ? prunedSet.has(locale) : false;
 }

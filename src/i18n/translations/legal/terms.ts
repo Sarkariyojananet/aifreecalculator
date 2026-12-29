@@ -66,7 +66,7 @@ To resolve a complaint regarding the site or to receive further information rega
     status: 'translated',
     name: 'उपयोग की शर्तें',
     metaTitle: "उपयोग की शर्तें",
-    metaDescription: "साइट के उपयोग नियम और कैलकुलेटर की सीमाएँ समझें।",
+    metaDescription: "AI Free Calculator के उपयोग की शर्तें, मुफ्त टूल्स के प्रयोग की सीमाएँ और परिणामों की स्वतंत्र जाँच से जुड़ी आवश्यक जानकारी पढ़ें।",
     h1: "उपयोग की शर्तें",
     intro: "महत्वपूर्ण परिणाम पर भरोसा करने से पहले शर्तें और टूल की मान्यताएँ पढ़ें; स्वतंत्र जाँच करें।",
     sections: [
@@ -182,7 +182,7 @@ Para cualquier duda o reclamación relativa a estos términos, comuníquese medi
     status: 'translated',
     name: '利用規約',
     metaTitle: "利用規約",
-    metaDescription: "サイトの利用条件とツールの制限を確認してください。",
+    metaDescription: "AI Free Calculatorの利用規約、各種計算ツールの利用範囲、免責事項および結果をご自身で確認いただく必要性についてまとめています。",
     h1: "利用規約",
     intro: "利用規約と各ツールの前提や制限を読み、重要な数値は独立して確認してください。",
     sections: [
@@ -414,7 +414,7 @@ Em caso de dúvidas ou notificações relacionadas a estes termos, favor entrar 
     status: 'translated',
     name: '이용약관',
     metaTitle: "이용 약관",
-    metaDescription: "사이트 이용 조건 및 도구 제한 사항을 확인하세요.",
+    metaDescription: "AI Free Calculator 이용 약관, 무료 도구 사용 범위, 결과값 활용 시 유의사항 및 서비스 제한 사항을 확인하시기 바랍니다.",
     h1: "이용 약관",
     intro: "약관과 도구별 가정 및 한계를 읽고 중요한 수치는 별도로 검증하세요.",
     sections: [

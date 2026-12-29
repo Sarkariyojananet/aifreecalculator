@@ -62,15 +62,19 @@ for(const field of ['name','desc','icon','category']){
   assert.ok(!headerHtml.innerHTML.includes('<'+field+'>'));
 }
 let checkedPaths=0;
-for(const file of fs.readdirSync('public/search-data')){
-  if(!file.endsWith('.json'))continue;
-  for(const entry of JSON.parse(fs.readFileSync('public/search-data/'+file,'utf8'))){
+const indexability=mod('src/i18n/indexability.ts');
+const rawTools=JSON.parse(fs.readFileSync('src/data/calculators.json','utf8'));
+const uniqueTools=[...new Map(rawTools.map(t=>[t.slug,t])).values()];
+for(const loc of ['en','hi','es','ja','fr','de','pt','ko','it']){
+  const actual=JSON.parse(fs.readFileSync('public/search-data/'+loc+'.json','utf8'));
+  const expected=uniqueTools.filter(t=>!indexability.isRouteLocalePruned(t.path,loc)).map(t=>loc==='en'?t.path:'/'+loc+t.path).sort();
+  assert.deepEqual(actual.map(t=>t.path).sort(),expected);
+  for(const entry of actual){
     assert.equal(headerContext.safeHeaderSearchPath(entry.path),entry.path);
     checkedPaths++;
   }
 }
-assert.equal(checkedPaths,1179);
-console.log('PASS Header search rendering escapes card fields, rejects protocol-relative path and retains every 1179 existing valid locale path');
+console.log('PASS Header search rendering escapes card fields, rejects unsafe links and matches all '+checkedPaths+' discoverable locale paths');
 const schema=mod('src/lib/seo/schema-builder.ts',{'../../data/editorial-team':{getReviewerForCategory:()=>({name:'owner',id:'owner',role:'maintainer',title:'maintainer',verifiedStandards:[]})},'../../i18n/indexability':{isPathTemporarilyPruned:()=>false}});
 let graph=schema.buildCalculatorGraphSchema({name:'PDF',description:'Disabled',category:'PDF Tools',url:'https://example.invalid/pdf/',unavailable:true,faqs:[{question:'x',answer:'y'}]})['@graph'];assert.equal(graph.length,1);assert.equal(graph[0]['@type'],'BreadcrumbList');
 console.log('PASS 3 mocked durable persistence cases; 4 mocked contact delivery/persistence response cases; unavailable schema breadcrumb-only');

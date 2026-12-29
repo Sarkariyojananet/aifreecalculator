@@ -74,7 +74,7 @@ function getEnglishEEAT(cat: string): EEATData {
     technicalNote = 'Material quantities serve as preliminary planning estimates and Bill of Quantities (BOQ) preparation. Final structural execution requires certified structural drawings by a licensed civil engineer.';
   } else if (cat === 'finance') {
     standardName = 'Standard Banking Amortization & Indian Income Tax Act';
-    description = 'Loan installments apply standard reducing-balance amortization with periodic monthly compounding. Tax calculations incorporate Section 115BAC of the Indian Income Tax Act (New Regime vs. Old Regime deductions), updated quarterly to reflect official budget circulars.';
+    description = 'Loan installments apply reducing-balance amortization with periodic compounding. Tax tools model selected rates or regimes for illustration; confirm current rules with official tax authorities.';
     technicalNote = 'Estimates are intended for personal budgeting and wealth planning. Actual loan schedules and tax liabilities depend on individual lender terms and official tax assessments.';
   } else if (cat === 'health') {
     standardName = 'WHO Clinical Cutoffs & Mifflin-St Jeor Biometrics';
@@ -89,9 +89,9 @@ function getEnglishEEAT(cat: string): EEATData {
     description = 'Image transformations and compression use the official W3C HTML5 Canvas 2D API. Processing runs entirely in browser memory on your GPU/CPU with no external cloud uploads.';
     technicalNote = 'Maximum image dimensions and processing speeds depend on your device’s hardware memory limits. Large RAW formats should be converted to PNG/JPEG before batch optimization.';
   } else if (cat === 'compiler-tools') {
-    standardName = 'Sandboxed WebAssembly & JavaScript Runtime';
-    description = 'Code is compiled and executed in an isolated, secure client-side sandbox environment, providing instant syntax validation, execution benchmarks, and output inspection.';
-    technicalNote = 'Sandboxed execution environment does not allow raw OS system calls, native network socket binding, or persistent local hard disk access.';
+    standardName = "Restricted HTML/CSS preview and SQLite";
+    description = "HTML/CSS can be previewed and SQLite supports in-browser queries. Other code editors support editing and downloading only.";
+    technicalNote = "General-purpose language execution is disabled. Do not use these editors to verify code execution or production security.";
   } else if (cat === 'time-table-tools') {
     standardName = 'Chronological Matrix & CSS Paged Media Standard';
     description = 'Timetable grids follow standard chronological scheduling intervals with responsive layout and CSS print media rules for crisp A4/Letter export.';
@@ -101,7 +101,7 @@ function getEnglishEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'Calculation Methodology & Reference Standards',
-      badge: 'Verified Standards',
+      badge: 'Displayed Formulas',
       standardName,
       description,
     },
@@ -123,16 +123,16 @@ function getEnglishEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'Quarterly Review Cycle',
-        desc: 'Regularly verified against updated tax provisions, building codes, and web specifications.',
+        title: 'Maintained by Site Owner',
+        desc: 'Formulas and input checks are updated when reproducible errors are reported, without claiming third-party certification.',
       },
     ],
     limitations: {
       title: 'Technical Limitations & Appropriate Use',
       disclaimer: 'This tool is provided for educational and preliminary planning estimation purposes only.',
       technicalNote,
-      peerReviewNote: 'Notice an equation discrepancy or want to suggest a standard update? Feedback and peer review are always welcome.',
-      feedbackLinkText: 'Submit Feedback & Peer Review →',
+      peerReviewNote: 'Notice a calculation discrepancy or want to report an error? Share the inputs and expected result so the site owner can check it.',
+      feedbackLinkText: 'Report an Error or Feedback →',
     },
   };
 }
@@ -151,7 +151,7 @@ function getHindiEEAT(cat: string): EEATData {
     technicalNote = 'सामग्री की गणना प्रारंभिक योजना और बीओक्यू (BOQ) के लिए है। वास्तविक निर्माण से पहले चार्टर्ड सिविल इंजीनियर से अनुमोदन अवश्य लें।';
   } else if (cat === 'finance') {
     standardName = 'बैंकिंग परिशोधन और भारतीय आयकर अधिनियम';
-    description = 'ऋण ईएमआई की गणना मासिक चक्रवृद्धि के साथ मानक रिड्यूसिंग-बैलेंस विधि से होती है। आयकर गणना धारा 115BAC (नई बनाम पुरानी कर व्यवस्था) पर आधारित है और बजट घोषणाओं के अनुसार अपडेट होती है।';
+    description = 'ऋण ईएमआई की गणना मासिक चक्रवृद्धि के साथ रिड्यूसिंग-बैलेंस विधि से होती है। कर कैलकुलेटर चयनित दरों या व्यवस्था का अनुमान दिखाते हैं; वर्तमान नियमों की पुष्टि आधिकारिक स्रोतों से करें।';
     technicalNote = 'परिणाम व्यक्तिगत बजट और वित्तीय योजना के लिए हैं। वास्तविक ब्याज दरें और कर देयता वित्तीय संस्थानों और कर अधिकारियों के नियमों पर निर्भर करती है।';
   } else if (cat === 'health') {
     standardName = 'WHO बीएमआई वर्गीकरण और मिफलिन-सेंट जोर सूत्र';
@@ -166,9 +166,9 @@ function getHindiEEAT(cat: string): EEATData {
     description = 'छवि रूपांतरण और संपीड़न आधिकारिक W3C HTML5 Canvas 2D API द्वारा होता है। सभी प्रोसेसिंग 100% स्थानीय मेमोरी में होती है।';
     technicalNote = 'अधिकतम छवि रिज़ॉल्यूशन आपके डिवाइस की ग्राफिक मेमोरी पर निर्भर करता है। बड़ी रॉ फाइलों को पहले जेपीईजी या पीएनजी में बदलें।';
   } else if (cat === 'compiler-tools') {
-    standardName = 'सुरक्षित वेब असेंबली और जावास्क्रिप्ट रनटाइम';
-    description = 'कोड निष्पादन एक सुरक्षित, पृथक क्लाइंट-साइड सैंडबॉक्स में होता है, जो त्वरित सिंटैक्स सत्यापन और आउटपुट निरीक्षण प्रदान करता है।';
-    technicalNote = 'सैंडबॉक्स वातावरण में सिस्टम-स्तरीय नेटवर्क सॉकेट या हार्ड डिस्क तक सीधी पहुंच उपलब्ध नहीं होती है।';
+    standardName = "सीमित HTML/CSS पूर्वावलोकन और SQLite";
+    description = "HTML/CSS का पूर्वावलोकन और SQLite क्वेरी ब्राउज़र में उपलब्ध हैं। अन्य कोड संपादक केवल संपादन व डाउनलोड के लिए हैं।";
+    technicalNote = "सामान्य प्रोग्रामिंग कोड का निष्पादन बंद है। यहाँ कोड चलने या सुरक्षा का परीक्षण न करें।";
   } else if (cat === 'time-table-tools') {
     standardName = 'कालानुक्रमिक मैट्रिक्स और सीएसएस प्रिंट मीडिया मानक';
     description = 'टाइमटेबल ग्रिड मानक दैनिक और साप्ताहिक समय अंतरालों का पालन करता है और उच्च-गुणवत्ता वाले ए4 प्रिंट निर्यात का समर्थन करता है।';
@@ -178,7 +178,7 @@ function getHindiEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'गणना पद्धति और प्रामाणिक संदर्भ मानक',
-      badge: 'सत्यापित मानक',
+      badge: 'प्रदर्शित सूत्र',
       standardName,
       description,
     },
@@ -200,16 +200,16 @@ function getHindiEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'त्रैमासिक संपादकीय समीक्षा',
-        desc: 'इंजीनियरिंग टीम द्वारा अद्यतन कर नियमों, निर्माण कोड और मानकों के अनुसार नियमित जांच।',
+        title: 'साइट मालिक द्वारा रखरखाव',
+        desc: 'कोई त्रुटि रिपोर्ट होने पर सूत्र और इनपुट जाँच अपडेट की जाती है; किसी तृतीय-पक्ष प्रमाणन का दावा नहीं किया जाता।',
       },
     ],
     limitations: {
       title: 'तकनीकी सीमाएँ और उचित उपयोग',
       disclaimer: 'यह टूल केवल शैक्षिक और प्रारंभिक योजना अनुमान के उद्देश्य से प्रदान किया गया है।',
       technicalNote,
-      peerReviewNote: 'क्या आपने कोई विसंगति देखी या मानक में सुधार का सुझाव देना चाहते हैं? हमारी टीम सहकर्मी समीक्षा का स्वागत करती है।',
-      feedbackLinkText: 'प्रतिक्रिया और सुधार सुझाव भेजें →',
+      peerReviewNote: 'क्या आपको किसी गणना में त्रुटि दिखी? इनपुट और अपेक्षित परिणाम भेजें ताकि साइट मालिक इसकी जाँच कर सके।',
+      feedbackLinkText: 'त्रुटि या सुझाव भेजें →',
     },
   };
 }
@@ -228,7 +228,7 @@ function getSpanishEEAT(cat: string): EEATData {
     technicalNote = 'Las cubicaciones son estimaciones para presupuestos preliminares. La ejecución en obra requiere planos visados por un ingeniero civil colegiado.';
   } else if (cat === 'finance') {
     standardName = 'Amortización Bancaria Progresiva y Ley Tributaria';
-    description = 'Aplica el sistema de amortización sobre saldo deudor con capitalización periódica estándar. Las tablas impositivas se revisan trimestralmente según disposiciones oficiales.';
+    description = 'Aplica el sistema de amortización sobre saldo deudor con capitalización periódica. Las herramientas fiscales simulan tasas seleccionadas; verifica la normativa vigente con fuentes oficiales.';
     technicalNote = 'Los valores son proyecciones para planificación financiera personal. Las cuotas finales dependen de las condiciones contractuales de cada entidad bancaria.';
   } else if (cat === 'health') {
     standardName = 'Clasificaciones OMS y Ecuación Mifflin-St Jeor';
@@ -243,9 +243,9 @@ function getSpanishEEAT(cat: string): EEATData {
     description = 'El escalado y la compresión gráfica emplean el motor oficial Canvas 2D de W3C, procesando los píxeles en memoria local sin almacenamiento en la nube.';
     technicalNote = 'Las resoluciones máximas dependen de los límites de hardware de su tarjeta gráfica o procesador.';
   } else if (cat === 'compiler-tools') {
-    standardName = 'Entorno de Ejecución Aislado WebAssembly';
-    description = 'El código se ejecuta en un entorno sandbox seguro del lado del cliente, ofreciendo verificación inmediata de sintaxis y resultados en milisegundos.';
-    technicalNote = 'El entorno seguro no tiene acceso a sockets de red del sistema operativo ni escritura en el disco local.';
+    standardName = "Vista restringida de HTML/CSS y SQLite";
+    description = "HTML/CSS admite una vista previa y SQLite permite consultas en el navegador. Los demás editores solo sirven para modificar y descargar código.";
+    technicalNote = "La ejecución general está desactivada. No utilices estos editores para verificar la ejecución ni la seguridad de producción.";
   } else if (cat === 'time-table-tools') {
     standardName = 'Matriz Cronológica y Estándar CSS Paged Media';
     description = 'Organización horaria por intervalos estructurados con reglas de medios impresos CSS para exportación en formato A4 o Carta.';
@@ -255,7 +255,7 @@ function getSpanishEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'Metodología de Cálculo y Estándares de Referencia',
-      badge: 'Estándares Verificados',
+      badge: 'Fórmulas publicadas',
       standardName,
       description,
     },
@@ -277,16 +277,16 @@ function getSpanishEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'Revisión Trimestral Continua',
-        desc: 'Comprobado periódicamente por nuestro equipo técnico frente a normativas fiscales y estándares de ingeniería actualizados.',
+        title: 'Mantenido por el propietario',
+        desc: 'Las fórmulas y validaciones se actualizan cuando se informan errores reproducibles, sin afirmar certificación externa.',
       },
     ],
     limitations: {
       title: 'Limitaciones Técnicas y Uso Responsable',
       disclaimer: 'Esta herramienta se ofrece con fines educativos y de estimación orientativa previa.',
       technicalNote,
-      peerReviewNote: '¿Detectó una variación en una fórmula o desea proponer un estándar? Nuestro equipo agradece la revisión técnica.',
-      feedbackLinkText: 'Enviar Comentarios y Revisión Técnica →',
+      peerReviewNote: '¿Detectaste una discrepancia en el cálculo? Envía los datos de entrada y el resultado esperado para que el propietario del sitio lo revise.',
+      feedbackLinkText: 'Informar un error →',
     },
   };
 }
@@ -305,7 +305,7 @@ function getJapaneseEEAT(cat: string): EEATData {
     technicalNote = '資材数量は事前計画および概算積算用です。実際の施工にあたっては、一級建築士等の有資格者による構造図面の確認が必要です。';
   } else if (cat === 'finance') {
     standardName = '元利均等返済方式および標準税制基準';
-    description = 'ローン返済試算には月次複利を伴う標準的な元利均等償還式を採用しています。税額計算は公的通達に基づき定期的に見直されています。';
+    description = 'ローン返済試算には月次複利を伴う元利均等償還式を採用しています。税額試算は選択した税率や仮定に基づく目安です。最新制度は公的機関でご確認ください。';
     technicalNote = '試算結果は個人的な資産計画および予算立ての参考値です。実際の返済額や税額は金融機関や税務当局の正式な決定に従います。';
   } else if (cat === 'health') {
     standardName = 'WHO基準およびMifflin-St Jeor基礎代謝推定式';
@@ -320,9 +320,9 @@ function getJapaneseEEAT(cat: string): EEATData {
     description = '画像変換および圧縮はW3C公式のHTML5 Canvas 2D APIを利用し、外部クラウドを介さず端末メモリ内で完結します。';
     technicalNote = '最大解像度はお使いの端末のGPUおよびブラウザのメモリ制限に依存します。';
   } else if (cat === 'compiler-tools') {
-    standardName = '安全なWebAssembly / JavaScript実行環境';
-    description = 'コードは隔離された安全なブラウザ内サンドボックスで即座に実行され、構文エラーの検証と実行結果の確認が行えます。';
-    technicalNote = 'サンドボックス環境のため、OSのシステムコール、未許可のネットワーク通信、ローカルディスクへの直接保存は制限されています。';
+    standardName = "制限付きHTML/CSSプレビューとSQLite";
+    description = "HTML/CSSのプレビューとSQLiteのクエリをブラウザで利用できます。他のコードエディタは編集・保存のみです。";
+    technicalNote = "汎用コードの実行は無効です。このエディタを実行確認や本番環境の安全性検証に使用しないでください。";
   } else if (cat === 'time-table-tools') {
     standardName = '時間割マトリクスおよびCSS印刷メディア標準';
     description = '整然とした時間帯別レイアウトと、A4サイズ等での高精細な印刷・PDF出力に対応したCSSメディア設計を採用しています。';
@@ -332,7 +332,7 @@ function getJapaneseEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: '計算方法論および準拠標準規格',
-      badge: '検証済み標準規格',
+      badge: '公開されている計算式',
       standardName,
       description,
     },
@@ -354,16 +354,16 @@ function getJapaneseEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: '定期的な四半期レビュー',
-        desc: '法改正、税制見直し、最新の技術仕様に合わせて、開発チームが定期的にアルゴリズムの健全性を点検しています。',
+        title: 'サイト運営者による管理',
+        desc: '再現可能な誤りが報告された際に計算式や入力チェックを更新します。第三者による認証や定期監査を主張するものではありません。',
       },
     ],
     limitations: {
       title: '技術的な利用制限と適切な活用法',
       disclaimer: '本ツールは学習および事前検討用の概算シミュレーションとして提供されています。',
       technicalNote,
-      peerReviewNote: '数式の改善点や規格に関するご指摘がございましたら、専門家の皆様からのレビューを歓迎いたします。',
-      feedbackLinkText: 'ご意見・フィードバックを送信する →',
+      peerReviewNote: '計算の誤りや改善点を見つけた場合は、入力値と期待値をお知らせください。運営者が確認いたします。',
+      feedbackLinkText: '不具合・ご意見を送信 →',
     },
   };
 }
@@ -382,7 +382,7 @@ function getFrenchEEAT(cat: string): EEATData {
     technicalNote = 'Les quantités fournies sont des estimations pour devis quantitatifs préliminaires. La mise en œuvre exige la validation d’un ingénieur structure agréé.';
   } else if (cat === 'finance') {
     standardName = 'Amortissement Bancaire et Fiscalité Standard';
-    description = 'Les échéances de crédit appliquent l’amortissement à annuités constantes sur capital restant dû avec capitalisation périodique. Les barèmes fiscaux sont révisés trimestriellement.';
+    description = 'Les échéances de crédit appliquent l’amortissement sur capital restant dû avec capitalisation périodique. Les outils fiscaux simulent des taux choisis ; vérifiez la réglementation en vigueur auprès des autorités officielles.';
     technicalNote = 'Ces simulations constituent des aides à la décision budgétaire. Les conditions définitives relèvent des contrats émis par les organismes de crédit et administrations fiscales.';
   } else if (cat === 'health') {
     standardName = 'Classifications OMS et Équation Mifflin-St Jeor';
@@ -397,9 +397,9 @@ function getFrenchEEAT(cat: string): EEATData {
     description = 'Le redimensionnement et l’optimisation graphique exploitent le moteur W3C Canvas 2D, garantissant une exécution intégrale dans la mémoire locale de votre navigateur.';
     technicalNote = 'Les dimensions maximales admissibles dépendent de la mémoire graphique de votre système.';
   } else if (cat === 'compiler-tools') {
-    standardName = 'Environnement Sandbox WebAssembly & JavaScript';
-    description = 'Le code s’exécute dans un bac à sable client sécurisé et isolé, fournissant une validation syntaxique immédiate et des mesures d’exécution en temps réel.';
-    technicalNote = 'L’environnement sécurisé n’autorise pas les appels système vers le réseau externe ou l’écriture directe sur le disque dur local.';
+    standardName = "Aperçu HTML/CSS restreint et SQLite";
+    description = "HTML/CSS permet un aperçu et SQLite des requêtes dans le navigateur. Les autres éditeurs permettent uniquement de modifier et télécharger du code.";
+    technicalNote = "L’exécution générale est désactivée. Ces éditeurs ne permettent pas de vérifier l’exécution ou la sécurité en production.";
   } else if (cat === 'time-table-tools') {
     standardName = 'Grille Chronologique et Standard CSS Paged Media';
     description = 'Planification structurée par tranches horaires avec règles de mise en page CSS pour une impression ou exportation PDF nette en A4.';
@@ -409,7 +409,7 @@ function getFrenchEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'Méthodologie de Calcul et Normes de Référence',
-      badge: 'Normes Vérifiées',
+      badge: 'Formules affichées',
       standardName,
       description,
     },
@@ -431,16 +431,16 @@ function getFrenchEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'Cycle de Révision Trimestrielle',
-        desc: 'Contrôlé régulièrement par notre équipe technique pour intégrer les évolutions réglementaires et normatives.',
+        title: 'Maintenu par le propriétaire',
+        desc: 'Les formules et contrôles sont corrigés lorsqu’une erreur reproductible est signalée, sans certification tierce.',
       },
     ],
     limitations: {
       title: 'Limites Techniques et Utilisation Appropriée',
       disclaimer: 'Cet outil est fourni à des fins pédagogiques et d’estimation préliminaire.',
       technicalNote,
-      peerReviewNote: 'Vous constatez un écart de formule ou souhaitez proposer une amélioration ? Nous encourageons l’examen par les pairs.',
-      feedbackLinkText: 'Transmettre un Retour Technique →',
+      peerReviewNote: 'Vous constatez une erreur de calcul ? Envoyez les entrées et le résultat attendu pour vérification par le propriétaire du site.',
+      feedbackLinkText: 'Signaler une erreur →',
     },
   };
 }
@@ -459,7 +459,7 @@ function getGermanEEAT(cat: string): EEATData {
     technicalNote = 'Materialmengen dienen als Orientierungswerte für Vorkalkulation und Materialbestellung. Die statische Freigabe erfordert geprüfte Pläne eines qualifizierten Tragwerksplaners.';
   } else if (cat === 'finance') {
     standardName = 'Annuitätentilgung und Gesetzliche Steuertarife';
-    description = 'Kredittilgungen berechnen sich nach der banküblichen Annuitätenmethode mit periodischer Zinsverrechnung. Steuerberechnungen werden vierteljährlich überprüft.';
+    description = 'Kredittilgungen berechnen sich nach der Annuitätenmethode mit periodischer Zinsverrechnung. Steuerrechner bilden ausgewählte Annahmen ab; prüfen Sie aktuelle Regeln bei offiziellen Stellen.';
     technicalNote = 'Ergebnisse sind Orientierungshilfen für die persönliche Finanzplanung. Verbindliche Raten und Steuerbescheide obliegen Kreditinstituten und Finanzbehörden.';
   } else if (cat === 'health') {
     standardName = 'WHO-Klassifikationen und Mifflin-St-Jeor-Formel';
@@ -474,9 +474,9 @@ function getGermanEEAT(cat: string): EEATData {
     description = 'Bildskalierung und -kompression nutzen die offizielle W3C Canvas 2D API im Arbeitsspeicher Ihres Browsers ohne externe Cloud-Verarbeitung.';
     technicalNote = 'Maximale Auflösungen hängen von der Speicherausstattung Ihrer Grafikhardware ab.';
   } else if (cat === 'compiler-tools') {
-    standardName = 'Sichere WebAssembly- und JavaScript-Sandbox';
-    description = 'Code wird in einer isolierten Browser-Sandbox ausgeführt, die unmittelbare Syntaxprüfungen und Laufzeitanalysen ermöglicht.';
-    technicalNote = 'Aus Sicherheitsgründen sind direkte Systemaufrufe ins Netzwerk oder Schreibzugriffe auf die lokale Festplatte unterbunden.';
+    standardName = "Eingeschränkte HTML/CSS-Vorschau und SQLite";
+    description = "HTML/CSS bietet eine Vorschau, SQLite unterstützt Abfragen im Browser. Andere Editoren dienen nur zum Bearbeiten und Herunterladen.";
+    technicalNote = "Allgemeine Codeausführung ist deaktiviert. Verwende diese Editoren nicht zum Ausführungs- oder Sicherheitsnachweis.";
   } else if (cat === 'time-table-tools') {
     standardName = 'Zeitmatrix und CSS Paged Media Druckstandard';
     description = 'Strukturierte Stundenplangestaltung mit optimierten Druckstilen für den sauberen A4-Export.';
@@ -486,7 +486,7 @@ function getGermanEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'Berechnungsmethodik und Referenzstandards',
-      badge: 'Geprüfte Standards',
+      badge: 'Offengelegte Formeln',
       standardName,
       description,
     },
@@ -508,16 +508,16 @@ function getGermanEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'Vierteljährliche Qualitätssicherung',
-        desc: 'Regelmäßige Überprüfung unserer Rechenkerne gegen aktuelle gesetzliche und technische Änderungen.',
+        title: 'Vom Website-Betreiber gepflegt',
+        desc: 'Formeln und Eingabeprüfungen werden bei gemeldeten, reproduzierbaren Fehlern korrigiert – ohne externe Zertifizierung.',
       },
     ],
     limitations: {
       title: 'Technische Grenzen und Sachgerechte Nutzung',
       disclaimer: 'Dieses Werkzeug dient ausschließlich informativen Zwecken und vorläufigen Schätzungen.',
       technicalNote,
-      peerReviewNote: 'Haben Sie eine Formelabweichung festgestellt oder möchten Sie eine Anpassung vorschlagen? Wir freuen uns über fachliches Feedback.',
-      feedbackLinkText: 'Fachliches Feedback Einreichen →',
+      peerReviewNote: 'Einen Rechenfehler entdeckt? Senden Sie Eingabewerte und erwartetes Ergebnis, damit der Betreiber ihn prüfen kann.',
+      feedbackLinkText: 'Fehler melden →',
     },
   };
 }
@@ -536,7 +536,7 @@ function getPortugueseEEAT(cat: string): EEATData {
     technicalNote = 'Os quantitativos são indicativos para planejamento e orçamento preliminar. A construção exige projeto estrutural assinado por engenheiro habilitado.';
   } else if (cat === 'finance') {
     standardName = 'Amortização Financeira e Legislação Tributária';
-    description = 'As parcelas de empréstimo utilizam amortização progressiva sobre saldo devedor com capitalização periódica. Tabelas fiscais são revisadas trimestralmente.';
+    description = 'As parcelas de empréstimo utilizam amortização sobre saldo devedor com capitalização periódica. Ferramentas fiscais simulam alíquotas selecionadas; confirme as regras atuais em órgãos oficiais.';
     technicalNote = 'Valores simulados servem ao planejamento orçamentário pessoal. Condições definitivas dependem de contratos bancários e órgãos fiscais.';
   } else if (cat === 'health') {
     standardName = 'Classificações OMS e Fórmula de Mifflin-St Jeor';
@@ -551,9 +551,9 @@ function getPortugueseEEAT(cat: string): EEATData {
     description = 'O redimensionamento e a compressão utilizam a API oficial Canvas 2D do W3C, operando diretamente na memória local do navegador.';
     technicalNote = 'Resoluções máximas dependem dos limites de aceleração de hardware do seu dispositivo.';
   } else if (cat === 'compiler-tools') {
-    standardName = 'Ambiente Seguro WebAssembly / JavaScript';
-    description = 'O código é compilado e executado em sandbox isolada no cliente, oferecendo validação rápida de sintaxe e inspeção de saída em tempo real.';
-    technicalNote = 'O ambiente isolado não permite conexões diretas de rede nem gravação irrestrita no disco local.';
+    standardName = "Prévia restrita de HTML/CSS e SQLite";
+    description = "HTML/CSS oferece uma prévia e SQLite permite consultas no navegador. Os demais editores servem somente para editar e baixar código.";
+    technicalNote = "A execução geral está desativada. Não use estes editores para validar execução ou segurança em produção.";
   } else if (cat === 'time-table-tools') {
     standardName = 'Grade Cronológica e Padrão CSS Paged Media';
     description = 'Estruturação por intervalos horários com regras de impressão CSS para exportação nítida em A4.';
@@ -563,7 +563,7 @@ function getPortugueseEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'Metodologia de Cálculo e Normas de Referência',
-      badge: 'Normas Verificadas',
+      badge: 'Fórmulas exibidas',
       standardName,
       description,
     },
@@ -585,16 +585,16 @@ function getPortugueseEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'Revisão Trimestral Contínua',
-        desc: 'Auditoria periódica realizada por nossa equipe técnica perante atualizações normativas e fiscais.',
+        title: 'Mantido pelo proprietário',
+        desc: 'Fórmulas e validações são corrigidas quando erros reproduzíveis são relatados, sem alegação de certificação externa.',
       },
     ],
     limitations: {
       title: 'Limitações Técnicas e Uso Responsável',
       disclaimer: 'Esta ferramenta é disponibilizada para fins educacionais e de estimativa preliminar.',
       technicalNote,
-      peerReviewNote: 'Notou alguma discrepância na fórmula ou deseja sugerir uma norma técnica? Valorizamos a revisão por especialistas.',
-      feedbackLinkText: 'Enviar Feedback Técnico →',
+      peerReviewNote: 'Notou um erro no cálculo? Informe os valores de entrada e o resultado esperado para verificação pelo proprietário do site.',
+      feedbackLinkText: 'Relatar erro ou enviar feedback →',
     },
   };
 }
@@ -613,7 +613,7 @@ function getKoreanEEAT(cat: string): EEATData {
     technicalNote = '산출된 자재 수량은 사전 예산 및 물량 내역서 작성을 위한 추정치입니다. 실제 시공 전 공인 토목·구조 엔지니어의 구조도면 승인이 필요합니다.';
   } else if (cat === 'finance') {
     standardName = '원리금균등분할상환 공식 및 표준 세법 규정';
-    description = '대출 이자 및 상환 일정은 월복리 원리금균등분할상환 공식을 적용합니다. 세금 계산은 최신 세법 고시를 반영하여 분기별로 검토됩니다.';
+    description = '대출 이자 및 상환 일정은 월복리 원리금균등분할상환 공식을 적용합니다. 세금 계산 도구는 선택한 세율과 가정에 따른 예시이며, 최신 세법은 공식 기관에서 확인하세요.';
     technicalNote = '결과는 개인 재무 설계 및 예산 편성을 위한 참고용입니다. 실제 금리 및 세액은 금융기관 및 과세당국의 규정에 따릅니다.';
   } else if (cat === 'health') {
     standardName = 'WHO 임상 기준 및 Mifflin-St Jeor 대사량 공식';
@@ -628,9 +628,9 @@ function getKoreanEEAT(cat: string): EEATData {
     description = '이미지 압축 및 크기 조절은 W3C 공식 Canvas 2D API를 활용하여 외부 클라우드 전송 없이 브라우저 메모리에서 100% 실행됩니다.';
     technicalNote = '최대 처리 해상도는 기기의 그래픽 가속 및 메모리 한도에 영향을 받습니다.';
   } else if (cat === 'compiler-tools') {
-    standardName = '안전한 WebAssembly 및 JavaScript 샌드박스';
-    description = '격리된 클라이언트 샌드박스 환경에서 코드를 즉각 컴파일하고 실행하여 빠른 문법 검증과 결과 확인을 지원합니다.';
-    technicalNote = '샌드박스 환경에서는 시스템 소켓 통신이나 로컬 하드 디스크 접근이 안전하게 제한됩니다.';
+    standardName = "제한된 HTML/CSS 미리보기 및 SQLite";
+    description = "HTML/CSS 미리보기와 SQLite 쿼리를 브라우저에서 사용할 수 있습니다. 다른 편집기는 편집과 다운로드만 지원합니다.";
+    technicalNote = "일반 코드 실행은 비활성화되어 있습니다. 실행 여부나 운영 환경의 안전성을 검증하는 데 사용하지 마세요.";
   } else if (cat === 'time-table-tools') {
     standardName = '시간대별 매트릭스 및 CSS 인쇄 미디어 표준';
     description = '시간대별 일정표 구성과 A4 규격에 맞춘 고해상도 인쇄 및 PDF 저장을 지원하는 CSS 미디어 설계를 적용했습니다.';
@@ -640,7 +640,7 @@ function getKoreanEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: '산출 방법론 및 공인 표준 규격',
-      badge: '검증된 기술 표준',
+      badge: '공개된 계산 공식',
       standardName,
       description,
     },
@@ -662,16 +662,16 @@ function getKoreanEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: '정기적인 분기별 검토',
-        desc: '개정되는 세법, 건축 시방서 및 웹 표준에 맞추어 개발팀이 주기적으로 정확도를 점검합니다.',
+        title: '사이트 운영자 직접 관리',
+        desc: '재현 가능한 오류가 보고되면 공식과 입력 검증을 수정하며, 외부 인증을 주장하지 않습니다.',
       },
     ],
     limitations: {
       title: '기술적 한계 및 올바른 사용 안내',
       disclaimer: '본 도구는 교육 및 사전 계획 목적의 추정치를 산출하기 위해 제공됩니다.',
       technicalNote,
-      peerReviewNote: '수식 보완이나 새로운 표준 반영에 대한 의견이 있으시다면 전문 연구자 및 사용자 여러분의 피드백을 환영합니다.',
-      feedbackLinkText: '전문가 피드백 및 의견 접수 →',
+      peerReviewNote: '계산 오류가 보이면 입력값과 예상 결과를 알려 주세요. 운영자가 확인하겠습니다.',
+      feedbackLinkText: '오류 제보 및 의견 보내기 →',
     },
   };
 }
@@ -690,7 +690,7 @@ function getItalianEEAT(cat: string): EEATData {
     technicalNote = 'I quantitativi costituiscono stime di massima per computi metrici preliminari. L’esecuzione strutturale richiede elaborati firmati da un ingegnere abilitato.';
   } else if (cat === 'finance') {
     standardName = 'Ammortamento Bancario Francese e Normativa Fiscale';
-    description = 'I piani di ammortamento applicano rate costanti con interessi calcolati sul debito residuo a capitalizzazione periodica. I parametri fiscali sono aggiornati periodicamente.';
+    description = 'I piani di ammortamento applicano rate costanti con interessi calcolati sul debito residuo a capitalizzazione periodica. Gli strumenti fiscali simulano aliquote selezionate; verifica la normativa vigente presso fonti ufficiali.';
     technicalNote = 'I risultati sono stime per la pianificazione finanziaria personale. Gli importi definitivi dipendono dai contratti di credito e dagli accertamenti fiscali.';
   } else if (cat === 'health') {
     standardName = 'Parametri OMS e Formula di Mifflin-St Jeor';
@@ -705,9 +705,9 @@ function getItalianEEAT(cat: string): EEATData {
     description = 'Compressione e ridimensionamento utilizzano l’API Canvas 2D del W3C in locale nella memoria di sistema senza caricamenti su server esterni.';
     technicalNote = 'La risoluzione massima gestibile dipende dai limiti hardware e grafici del dispositivo in uso.';
   } else if (cat === 'compiler-tools') {
-    standardName = 'Ambiente Sandbox WebAssembly / JavaScript';
-    description = 'Il codice viene eseguito in una sandbox sicura e isolata lato client, consentendo la verifica immediata della sintassi e dell’output di calcolo.';
-    technicalNote = 'L’ambiente sandbox non consente l’accesso a socket di rete a basso livello né la scrittura sul disco locale.';
+    standardName = "Anteprima HTML/CSS limitata e SQLite";
+    description = "HTML/CSS offre un’anteprima e SQLite consente query nel browser. Gli altri editor servono solo a modificare e scaricare codice.";
+    technicalNote = "L’esecuzione generale è disattivata. Non usare questi editor per verificare l’esecuzione o la sicurezza in produzione.";
   } else if (cat === 'time-table-tools') {
     standardName = 'Griglia Cronologica e Standard CSS Paged Media';
     description = 'Organizzazione oraria strutturata con supporto per la stampa e l’esportazione nitida in formato A4.';
@@ -717,7 +717,7 @@ function getItalianEEAT(cat: string): EEATData {
   return {
     methodology: {
       title: 'Metodologia di Calcolo e Standard di Riferimento',
-      badge: 'Standard Verificati',
+      badge: 'Formule pubblicate',
       standardName,
       description,
     },
@@ -739,16 +739,16 @@ function getItalianEEAT(cat: string): EEATData {
       },
       {
         icon: '⏱️',
-        title: 'Ciclo di Revisione Trimestrale',
-        desc: 'Verificato periodicamente dal nostro team tecnico in base agli aggiornamenti normativi, fiscali ed edilizi.',
+        title: 'Gestito dal proprietario',
+        desc: 'Formule e controlli vengono aggiornati quando vengono segnalati errori riproducibili, senza dichiarare certificazioni esterne.',
       },
     ],
     limitations: {
       title: 'Limitazioni Tecniche e Uso Appropriato',
       disclaimer: 'Questo strumento è fornito esclusivamente a scopo didattico e per stime di massima.',
       technicalNote,
-      peerReviewNote: 'Hai riscontrato un’incongruenza o desideri proporre un aggiornamento agli standard? Il nostro team incoraggia la revisione tecnica.',
-      feedbackLinkText: 'Invia Feedback e Revisione Tecnica →',
+      peerReviewNote: 'Hai notato un errore di calcolo? Invia i valori inseriti e il risultato atteso affinché il proprietario del sito possa verificarlo.',
+      feedbackLinkText: 'Segnala un errore →',
     },
   };
 }

@@ -1,5 +1,5 @@
 ---
-import { calculators } from '../data/calculators';
+import { getDiscoverableCalculators } from '../data/calculators';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import { extractLocaleFromPath, getLocalizedPath } from '../i18n/utils';
 import { getCommonTranslations } from '../i18n/translations/common';
@@ -20,6 +20,181 @@ const astroLocale = Astro.currentLocale as Locale | undefined;
 const candidateLang = (astroLocale && isValidLocale(astroLocale) ? astroLocale : null) || propLang || (localsLang && isValidLocale(localsLang) ? (localsLang as Locale) : null) || (urlQueryLang && isValidLocale(urlQueryLang) ? (urlQueryLang as Locale) : null) || detectedLocale;
 const lang: Locale = isValidLocale(candidateLang) ? candidateLang : DEFAULT_LOCALE;
 const tCommon = getCommonTranslations(lang);
+const availableCount = getDiscoverableCalculators(lang).length;
+
+const headerUiTranslations: Record<Locale, {
+  tagline: string;
+  myProjects: string;
+  mySavedProjectsTitle: string;
+  mySavedProjectsAria: string;
+  searchAria: string;
+  searchPlaceholderShort: string;
+  infoHeading: string;
+  searchModalTitle: string;
+  searchInputPlaceholder: string;
+  closeSearchAria: string;
+  filterLabel: string;
+  allLabel: string;
+  catFreeTools: string;
+  catImageTools: string;
+  hintNavigate: string;
+  hintSelect: string;
+  readySuffix: string;
+  savedProjectsSubtitle: string;
+  closeSavedAria: string;
+  clearAllSaved: string;
+  close: string;
+  loadingLabel: string;
+  foundSuffix: string;
+  noMatchPrefix: string;
+  tryKeywords: string;
+  noSavedYet: string;
+  noSavedHint: string;
+  deleteProject: string;
+  openItem: string;
+  removeItem: string;
+  itemOne: string;
+  itemMany: string;
+  confirmDeleteProjPrefix: string;
+  confirmDeleteAll: string;
+}> = {
+  en: {
+    tagline: 'Online Calculation Tools', myProjects: 'My Projects', mySavedProjectsTitle: 'My Saved Projects',
+    mySavedProjectsAria: 'My saved projects and calculations', searchAria: 'Search calculators', searchPlaceholderShort: 'calculators...',
+    infoHeading: 'Information', searchModalTitle: 'Search Calculators',
+    searchInputPlaceholder: 'Type to search e.g. EMI, Slab, BMI, Age, SIP, Brickwork...', closeSearchAria: 'Close search dialog',
+    filterLabel: 'Filter:', allLabel: 'All', catFreeTools: 'Free Tools', catImageTools: 'Image Tools',
+    hintNavigate: 'navigate', hintSelect: 'select', readySuffix: 'calculators ready',
+    savedProjectsSubtitle: 'View, review, or resume your saved calculations across all tools.', closeSavedAria: 'Close saved projects',
+    clearAllSaved: 'Clear All Saved Calculations', close: 'Close',
+    loadingLabel: 'Loading calculators...', foundSuffix: 'calculators found',
+    noMatchPrefix: 'No calculators matching', tryKeywords: "Try keywords like 'EMI', 'Cement', 'Weight', 'Tax', or 'Age'",
+    noSavedYet: 'No saved projects yet', noSavedHint: 'Perform any calculation and click "Save to Project" to organize your calculations here.',
+    deleteProject: 'Delete Project', openItem: 'Open', removeItem: 'Remove item', itemOne: 'item', itemMany: 'items',
+    confirmDeleteProjPrefix: 'Delete project', confirmDeleteAll: 'Are you sure you want to delete ALL saved calculations and projects?',
+  },
+  hi: {
+    tagline: 'ऑनलाइन गणना टूल्स', myProjects: 'मेरे प्रोजेक्ट्स', mySavedProjectsTitle: 'मेरे सहेजे गए प्रोजेक्ट्स',
+    mySavedProjectsAria: 'मेरे सहेजे गए प्रोजेक्ट्स और गणनाएँ', searchAria: 'कैलकुलेटर खोजें', searchPlaceholderShort: 'कैलकुलेटर...',
+    infoHeading: 'जानकारी', searchModalTitle: 'कैलकुलेटर खोजें',
+    searchInputPlaceholder: 'खोजने के लिए लिखें: EMI, स्लैब, BMI, उम्र, SIP, ईंट...', closeSearchAria: 'खोज बंद करें',
+    filterLabel: 'फ़िल्टर:', allLabel: 'सभी', catFreeTools: 'मुफ़्त टूल्स', catImageTools: 'इमेज टूल्स',
+    hintNavigate: 'बदलें', hintSelect: 'चुनें', readySuffix: 'कैलकुलेटर तैयार',
+    savedProjectsSubtitle: 'सभी टूल्स की अपनी सहेजी गई गणनाएँ यहाँ देखें या दोबारा खोलें।', closeSavedAria: 'सहेजे गए प्रोजेक्ट बंद करें',
+    clearAllSaved: 'सभी सहेजी गई गणनाएँ हटाएँ', close: 'बंद करें',
+    loadingLabel: 'कैलकुलेटर लोड हो रहे हैं...', foundSuffix: 'कैलकुलेटर मिले',
+    noMatchPrefix: 'इससे मेल खाने वाला कोई कैलकुलेटर नहीं मिला:', tryKeywords: "जैसे 'EMI', 'BMI', 'वजन', 'कर' या 'उम्र' खोजें",
+    noSavedYet: 'अभी कोई सहेजा गया प्रोजेक्ट नहीं है', noSavedHint: 'कोई भी गणना करके "प्रोजेक्ट में सहेजें" पर क्लिक करें।',
+    deleteProject: 'प्रोजेक्ट हटाएँ', openItem: 'खोलें', removeItem: 'हटाएँ', itemOne: 'गणना', itemMany: 'गणनाएँ',
+    confirmDeleteProjPrefix: 'क्या आप प्रोजेक्ट हटाना चाहते हैं:', confirmDeleteAll: 'क्या आप सभी सहेजी गई गणनाएँ और प्रोजेक्ट हटाना चाहते हैं?',
+  },
+  es: {
+    tagline: 'Herramientas de cálculo en línea', myProjects: 'Mis proyectos', mySavedProjectsTitle: 'Mis proyectos guardados',
+    mySavedProjectsAria: 'Mis proyectos y cálculos guardados', searchAria: 'Buscar calculadoras', searchPlaceholderShort: 'calculadoras...',
+    infoHeading: 'Información', searchModalTitle: 'Buscar calculadoras',
+    searchInputPlaceholder: 'Escribe para buscar: EMI, IMC, edad, SIP, hipoteca...', closeSearchAria: 'Cerrar búsqueda',
+    filterLabel: 'Filtrar:', allLabel: 'Todos', catFreeTools: 'Herramientas', catImageTools: 'Imágenes',
+    hintNavigate: 'navegar', hintSelect: 'elegir', readySuffix: 'calculadoras listas',
+    savedProjectsSubtitle: 'Consulta, revisa o retoma tus cálculos guardados de todas las herramientas.', closeSavedAria: 'Cerrar proyectos guardados',
+    clearAllSaved: 'Borrar todos los cálculos guardados', close: 'Cerrar',
+    loadingLabel: 'Cargando calculadoras...', foundSuffix: 'calculadoras encontradas',
+    noMatchPrefix: 'Sin resultados para', tryKeywords: "Prueba con 'EMI', 'IMC', 'peso', 'impuesto' o 'edad'",
+    noSavedYet: 'Aún no hay proyectos guardados', noSavedHint: 'Realiza un cálculo y pulsa «Guardar en proyecto» para organizarlos aquí.',
+    deleteProject: 'Eliminar proyecto', openItem: 'Abrir', removeItem: 'Quitar elemento', itemOne: 'elemento', itemMany: 'elementos',
+    confirmDeleteProjPrefix: '¿Eliminar el proyecto', confirmDeleteAll: '¿Seguro que deseas borrar TODOS los cálculos y proyectos guardados?',
+  },
+  ja: {
+    tagline: 'オンライン計算ツール', myProjects: 'マイプロジェクト', mySavedProjectsTitle: '保存したプロジェクト',
+    mySavedProjectsAria: '保存したプロジェクトと計算結果', searchAria: '計算ツールを検索', searchPlaceholderShort: '件のツール...',
+    infoHeading: 'サイト情報', searchModalTitle: '計算ツールを検索',
+    searchInputPlaceholder: 'キーワードで検索（例：EMI、BMI、年齢、割合、面積）...', closeSearchAria: '検索を閉じる',
+    filterLabel: '絞り込み：', allLabel: 'すべて', catFreeTools: '便利ツール', catImageTools: '画像ツール',
+    hintNavigate: '移動', hintSelect: '決定', readySuffix: '件のツールが利用可能',
+    savedProjectsSubtitle: '各ツールで保存した計算結果をまとめて確認・再開できます。', closeSavedAria: '保存したプロジェクトを閉じる',
+    clearAllSaved: '保存した計算をすべて削除', close: '閉じる',
+    loadingLabel: 'ツールを読み込み中...', foundSuffix: '件見つかりました',
+    noMatchPrefix: '一致するツールが見つかりませんでした：', tryKeywords: '「EMI」「BMI」「面積」「年齢」「税金」などでお試しください',
+    noSavedYet: '保存したプロジェクトはまだありません', noSavedHint: '計算を実行し「プロジェクトに保存」を押すとここに表示されます。',
+    deleteProject: 'プロジェクトを削除', openItem: '開く', removeItem: '削除', itemOne: '件', itemMany: '件',
+    confirmDeleteProjPrefix: '次のプロジェクトを削除しますか：', confirmDeleteAll: '保存した計算結果とプロジェクトをすべて削除してもよろしいですか？',
+  },
+  fr: {
+    tagline: 'Outils de calcul en ligne', myProjects: 'Mes projets', mySavedProjectsTitle: 'Mes projets enregistrés',
+    mySavedProjectsAria: 'Mes projets et calculs enregistrés', searchAria: 'Rechercher un calculateur', searchPlaceholderShort: 'calculateurs...',
+    infoHeading: 'Informations', searchModalTitle: 'Rechercher un calculateur',
+    searchInputPlaceholder: 'Rechercher : EMI, IMC, âge, prêt, surface...', closeSearchAria: 'Fermer la recherche',
+    filterLabel: 'Filtrer :', allLabel: 'Tous', catFreeTools: 'Outils', catImageTools: 'Images',
+    hintNavigate: 'naviguer', hintSelect: 'ouvrir', readySuffix: 'outils disponibles',
+    savedProjectsSubtitle: 'Consultez ou reprenez vos calculs enregistrés sur tous les outils.', closeSavedAria: 'Fermer les projets enregistrés',
+    clearAllSaved: 'Effacer tous les calculs enregistrés', close: 'Fermer',
+    loadingLabel: 'Chargement des outils...', foundSuffix: 'outils trouvés',
+    noMatchPrefix: 'Aucun outil ne correspond à', tryKeywords: "Essayez « EMI », « IMC », « poids », « taxe » ou « âge »",
+    noSavedYet: 'Aucun projet enregistré', noSavedHint: 'Faites un calcul puis cliquez sur « Enregistrer dans le projet ».',
+    deleteProject: 'Supprimer le projet', openItem: 'Ouvrir', removeItem: 'Retirer', itemOne: 'élément', itemMany: 'éléments',
+    confirmDeleteProjPrefix: 'Supprimer le projet', confirmDeleteAll: 'Voulez-vous vraiment supprimer TOUS les calculs et projets enregistrés ?',
+  },
+  de: {
+    tagline: 'Online-Rechenwerkzeuge', myProjects: 'Meine Projekte', mySavedProjectsTitle: 'Meine gespeicherten Projekte',
+    mySavedProjectsAria: 'Meine gespeicherten Projekte und Berechnungen', searchAria: 'Rechner suchen', searchPlaceholderShort: 'Rechner...',
+    infoHeading: 'Informationen', searchModalTitle: 'Rechner suchen',
+    searchInputPlaceholder: 'Suche z. B. EMI, BMI, Alter, Beton, Prozent...', closeSearchAria: 'Suche schließen',
+    filterLabel: 'Filter:', allLabel: 'Alle', catFreeTools: 'Gratis-Tools', catImageTools: 'Bild-Tools',
+    hintNavigate: 'auswählen', hintSelect: 'öffnen', readySuffix: 'Rechner verfügbar',
+    savedProjectsSubtitle: 'Gespeicherte Berechnungen aus allen Werkzeugen ansehen oder fortsetzen.', closeSavedAria: 'Gespeicherte Projekte schließen',
+    clearAllSaved: 'Alle gespeicherten Berechnungen löschen', close: 'Schließen',
+    loadingLabel: 'Rechner werden geladen...', foundSuffix: 'Rechner gefunden',
+    noMatchPrefix: 'Keine Treffer für', tryKeywords: "Versuchen Sie „EMI“, „BMI“, „Gewicht“, „Steuer“ oder „Alter“",
+    noSavedYet: 'Noch keine gespeicherten Projekte', noSavedHint: 'Berechnung ausführen und „Im Projekt speichern“ anklicken.',
+    deleteProject: 'Projekt löschen', openItem: 'Öffnen', removeItem: 'Entfernen', itemOne: 'Eintrag', itemMany: 'Einträge',
+    confirmDeleteProjPrefix: 'Projekt löschen:', confirmDeleteAll: 'Möchten Sie wirklich ALLE gespeicherten Berechnungen und Projekte löschen?',
+  },
+  pt: {
+    tagline: 'Ferramentas de cálculo online', myProjects: 'Meus projetos', mySavedProjectsTitle: 'Meus projetos salvos',
+    mySavedProjectsAria: 'Meus projetos e cálculos salvos', searchAria: 'Buscar calculadoras', searchPlaceholderShort: 'calculadoras...',
+    infoHeading: 'Informações', searchModalTitle: 'Buscar calculadoras',
+    searchInputPlaceholder: 'Digite para buscar: EMI, IMC, idade, imposto, área...', closeSearchAria: 'Fechar busca',
+    filterLabel: 'Filtrar:', allLabel: 'Todos', catFreeTools: 'Ferramentas', catImageTools: 'Imagens',
+    hintNavigate: 'navegar', hintSelect: 'abrir', readySuffix: 'calculadoras prontas',
+    savedProjectsSubtitle: 'Veja, revise ou retome seus cálculos salvos em todas as ferramentas.', closeSavedAria: 'Fechar projetos salvos',
+    clearAllSaved: 'Limpar todos os cálculos salvos', close: 'Fechar',
+    loadingLabel: 'Carregando calculadoras...', foundSuffix: 'calculadoras encontradas',
+    noMatchPrefix: 'Nenhuma calculadora encontrada para', tryKeywords: "Tente 'EMI', 'IMC', 'peso', 'imposto' ou 'idade'",
+    noSavedYet: 'Nenhum projeto salvo ainda', noSavedHint: 'Faça um cálculo e clique em «Salvar no projeto» para organizar aqui.',
+    deleteProject: 'Excluir projeto', openItem: 'Abrir', removeItem: 'Remover', itemOne: 'item', itemMany: 'itens',
+    confirmDeleteProjPrefix: 'Excluir o projeto', confirmDeleteAll: 'Tem certeza de que deseja apagar TODOS os cálculos e projetos salvos?',
+  },
+  ko: {
+    tagline: '온라인 계산 도구', myProjects: '내 프로젝트', mySavedProjectsTitle: '저장된 프로젝트',
+    mySavedProjectsAria: '저장된 프로젝트 및 계산 결과', searchAria: '계산기 검색', searchPlaceholderShort: '개 도구...',
+    infoHeading: '정보', searchModalTitle: '계산기 검색',
+    searchInputPlaceholder: '검색어 입력 (예: EMI, BMI, 나이, 비율, 면적)...', closeSearchAria: '검색 닫기',
+    filterLabel: '필터:', allLabel: '전체', catFreeTools: '무료 도구', catImageTools: '이미지 도구',
+    hintNavigate: '이동', hintSelect: '선택', readySuffix: '개 계산기 준비됨',
+    savedProjectsSubtitle: '모든 도구에서 저장한 계산 결과를 한눈에 보고 이어서 확인하세요.', closeSavedAria: '저장된 프로젝트 닫기',
+    clearAllSaved: '저장된 계산 모두 삭제', close: '닫기',
+    loadingLabel: '계산기를 불러오는 중...', foundSuffix: '개 검색됨',
+    noMatchPrefix: '일치하는 계산기가 없습니다:', tryKeywords: "'EMI', 'BMI', '면적', '세금', '나이' 등으로 검색해 보세요",
+    noSavedYet: '저장된 프로젝트가 없습니다', noSavedHint: '계산 후 "프로젝트에 저장"을 클릭하면 이곳에 정리됩니다.',
+    deleteProject: '프로젝트 삭제', openItem: '열기', removeItem: '삭제', itemOne: '개', itemMany: '개',
+    confirmDeleteProjPrefix: '다음 프로젝트를 삭제할까요:', confirmDeleteAll: '저장된 모든 계산과 프로젝트를 삭제하시겠습니까?',
+  },
+  it: {
+    tagline: 'Strumenti di calcolo online', myProjects: 'I miei progetti', mySavedProjectsTitle: 'I miei progetti salvati',
+    mySavedProjectsAria: 'I miei progetti e calcoli salvati', searchAria: 'Cerca calcolatori', searchPlaceholderShort: 'calcolatori...',
+    infoHeading: 'Informazioni', searchModalTitle: 'Cerca calcolatori',
+    searchInputPlaceholder: 'Scrivi per cercare: EMI, IMC, età, mutuo, area...', closeSearchAria: 'Chiudi ricerca',
+    filterLabel: 'Filtra:', allLabel: 'Tutti', catFreeTools: 'Strumenti', catImageTools: 'Immagini',
+    hintNavigate: 'naviga', hintSelect: 'seleziona', readySuffix: 'calcolatori disponibili',
+    savedProjectsSubtitle: 'Visualizza, rivedi o riprendi i tuoi calcoli salvati tra tutti gli strumenti.', closeSavedAria: 'Chiudi progetti salvati',
+    clearAllSaved: 'Cancella tutti i calcoli salvati', close: 'Chiudi',
+    loadingLabel: 'Caricamento calcolatori...', foundSuffix: 'calcolatori trovati',
+    noMatchPrefix: 'Nessun risultato per', tryKeywords: "Prova con 'EMI', 'IMC', 'peso', 'tasse' o 'età'",
+    noSavedYet: 'Nessun progetto salvato', noSavedHint: 'Esegui un calcolo e fai clic su «Salva nel progetto» per organizzarli qui.',
+    deleteProject: 'Elimina progetto', openItem: 'Apri', removeItem: 'Rimuovi', itemOne: 'elemento', itemMany: 'elementi',
+    confirmDeleteProjPrefix: 'Eliminare il progetto', confirmDeleteAll: 'Vuoi davvero eliminare TUTTI i calcoli e i progetti salvati?',
+  },
+};
+const tHeader = headerUiTranslations[lang] || headerUiTranslations.en;
 
 const homeHref = getLocalizedPath('/', lang);
 const categoriesHref = `${homeHref}#categories`;
@@ -63,7 +238,7 @@ const categoryLinks = [
             Free<span class="text-blue-600 dark:text-blue-400">Calculator</span>
           </span>
           <span class="text-[10px] font-medium text-slate-600 dark:text-slate-300">
-            Online Calculation Tools
+            {tHeader.tagline}
           </span>
         </div>
       </a>
@@ -106,14 +281,14 @@ const categoryLinks = [
       <button
         type="button"
         id="header-my-projects-btn"
-        aria-label="My saved projects and calculations"
+        aria-label={tHeader.mySavedProjectsAria}
         class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 cursor-pointer transition shadow-2xs"
-        title="My Saved Projects"
+        title={tHeader.mySavedProjectsTitle}
       >
         <svg class="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
         </svg>
-        <span class="hidden sm:inline">My Projects</span>
+        <span class="hidden sm:inline">{tHeader.myProjects}</span>
         <span id="header-saved-counter" class="hidden rounded-full bg-blue-100 px-1.5 py-0.2 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">0</span>
       </button>
 
@@ -121,13 +296,13 @@ const categoryLinks = [
       <button
         type="button"
         id="header-search-btn"
-        aria-label="Search calculators"
+        aria-label={tHeader.searchAria}
         class="hidden sm:inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:border-slate-700"
       >
         <svg class="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
         </svg>
-        <span class="font-medium">Search {calculators.length}+ calculators...</span>
+        <span class="font-medium">{tHeader.searchAria} ({availableCount})</span>
         <kbd class="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
           Ctrl K
         </kbd>
@@ -247,7 +422,7 @@ const categoryLinks = [
           <span>🧮</span>
           <span>{tCommon.nav.allCalculators}</span>
         </span>
-        <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-400">{calculators.length}+</span>
+        <span class="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-400">{availableCount}</span>
       </a>
     </nav>
 
@@ -274,7 +449,7 @@ const categoryLinks = [
 
     <div class="border-t border-slate-100 dark:border-slate-800 pt-2">
       <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-        Information
+        {tHeader.infoHeading}
       </div>
       <nav class="flex flex-col gap-0.5 text-xs font-medium text-slate-600 dark:text-slate-300">
         <a href={aboutHref} class="rounded-lg px-3 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 transition">{tCommon.nav.about}</a>
@@ -295,7 +470,7 @@ const categoryLinks = [
   aria-labelledby="search-modal-title"
 >
   <div class="mx-auto max-w-2xl transform rounded-3xl border border-slate-200 bg-white shadow-2xl transition-all dark:border-slate-800 dark:bg-slate-900 overflow-hidden">
-    <h2 id="search-modal-title" class="sr-only">Search Calculators</h2>
+    <h2 id="search-modal-title" class="sr-only">{tHeader.searchModalTitle}</h2>
 
     <!-- Search Input Box -->
     <div class="relative flex items-center border-b border-slate-200 px-4 dark:border-slate-800">
@@ -306,13 +481,13 @@ const categoryLinks = [
         type="text"
         id="modal-search-input"
         class="w-full bg-transparent px-3 py-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-hidden dark:text-white"
-        placeholder="Type to search e.g. EMI, Slab, BMI, Age, SIP, Brickwork..."
+        placeholder={tHeader.searchInputPlaceholder}
         autocomplete="off"
       />
       <button
         type="button"
         id="modal-close-btn"
-        aria-label="Close search dialog"
+        aria-label={tHeader.closeSearchAria}
         class="rounded-lg p-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 cursor-pointer"
       >
         ESC
@@ -321,15 +496,15 @@ const categoryLinks = [
 
     <!-- Quick Category Filter Chips -->
     <div class="flex items-center gap-1.5 overflow-x-auto border-b border-slate-100 px-4 py-2 text-xs dark:border-slate-800/80 scrollbar-none">
-      <span class="text-slate-600 dark:text-slate-400 font-semibold shrink-0">Filter:</span>
-      <button type="button" class="search-cat-filter active rounded-full bg-blue-50 px-2.5 py-1 font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-400" data-cat="all">All ({calculators.length}+)</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Finance">💰 Finance</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Construction">🏗️ Construction</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Health">❤️ Health</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Math">📐 Math</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="General">⚙️ General</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Free Online Tools">🛠️ Free Tools</button>
-      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Image Tools">🖼️ Image Tools</button>
+      <span class="text-slate-600 dark:text-slate-400 font-semibold shrink-0">{tHeader.filterLabel}</span>
+      <button type="button" class="search-cat-filter active rounded-full bg-blue-50 px-2.5 py-1 font-bold text-blue-600 dark:bg-blue-950 dark:text-blue-400" data-cat="all">{tHeader.allLabel} ({availableCount})</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Finance">💰 {CATEGORIES_CONFIG.finance?.names[lang] || 'Finance'}</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Construction">🏗️ {CATEGORIES_CONFIG.construction?.names[lang] || 'Construction'}</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Health">❤️ {CATEGORIES_CONFIG.health?.names[lang] || 'Health'}</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Math">📐 {CATEGORIES_CONFIG.math?.names[lang] || 'Math'}</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="General">⚙️ {CATEGORIES_CONFIG.general?.names[lang] || 'General'}</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Free Online Tools">🛠️ {tHeader.catFreeTools}</button>
+      <button type="button" class="search-cat-filter rounded-full bg-slate-100 px-2.5 py-1 font-medium text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300" data-cat="Image Tools">🖼️ {tHeader.catImageTools}</button>
     </div>
 
     <!-- Live Search Results List -->
@@ -340,10 +515,10 @@ const categoryLinks = [
     <!-- Modal Footer Hint -->
     <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
       <div class="flex items-center gap-3">
-        <span><kbd class="rounded border border-slate-300 px-1 py-0.5 font-mono text-[9px] text-slate-700 dark:border-slate-700 dark:text-slate-300">↑</kbd> <kbd class="rounded border border-slate-300 px-1 py-0.5 font-mono text-[9px] text-slate-700 dark:border-slate-700 dark:text-slate-300">↓</kbd> navigate</span>
-        <span><kbd class="rounded border border-slate-300 px-1 py-0.5 font-mono text-[9px] text-slate-700 dark:border-slate-700 dark:text-slate-300">↵</kbd> select</span>
+        <span><kbd class="rounded border border-slate-300 px-1 py-0.5 font-mono text-[9px] text-slate-700 dark:border-slate-700 dark:text-slate-300">↑</kbd> <kbd class="rounded border border-slate-300 px-1 py-0.5 font-mono text-[9px] text-slate-700 dark:border-slate-700 dark:text-slate-300">↓</kbd> {tHeader.hintNavigate}</span>
+        <span><kbd class="rounded border border-slate-300 px-1 py-0.5 font-mono text-[9px] text-slate-700 dark:border-slate-700 dark:text-slate-300">↵</kbd> {tHeader.hintSelect}</span>
       </div>
-      <span id="search-count-label">{calculators.length} calculators ready</span>
+      <span id="search-count-label">{availableCount} {tHeader.readySuffix}</span>
     </div>
 
   </div>
@@ -365,10 +540,10 @@ const categoryLinks = [
         </span>
         <div>
           <h2 id="modal-saved-projects-global-title" class="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-            My Saved Projects
+            {tHeader.mySavedProjectsTitle}
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400">
-            View, review, or resume your saved calculations across all tools.
+            {tHeader.savedProjectsSubtitle}
           </p>
         </div>
       </div>
@@ -376,7 +551,7 @@ const categoryLinks = [
         type="button"
         id="btn-close-global-projects-modal"
         class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 transition cursor-pointer"
-        aria-label="Close saved projects"
+        aria-label={tHeader.closeSavedAria}
       >
         ✕
       </button>
@@ -393,22 +568,37 @@ const categoryLinks = [
         id="btn-global-clear-all-saved"
         class="text-red-500 hover:text-red-700 font-semibold cursor-pointer"
       >
-        Clear All Saved Calculations
+        {tHeader.clearAllSaved}
       </button>
       <button
         type="button"
         id="btn-close-global-projects-bottom"
         class="rounded-xl border border-slate-300 px-4 py-2 font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 cursor-pointer"
       >
-        Close
+        {tHeader.close}
       </button>
     </div>
   </div>
 </div>
 
 <!-- Header Language Context -->
-<script is:inline define:vars={{ activeHeaderLang: lang }}>
+<script is:inline define:vars={{ activeHeaderLang: lang, headerUiStrings: {
+  loadingLabel: tHeader.loadingLabel,
+  foundSuffix: tHeader.foundSuffix,
+  noMatchPrefix: tHeader.noMatchPrefix,
+  tryKeywords: tHeader.tryKeywords,
+  noSavedYet: tHeader.noSavedYet,
+  noSavedHint: tHeader.noSavedHint,
+  deleteProject: tHeader.deleteProject,
+  openItem: tHeader.openItem,
+  removeItem: tHeader.removeItem,
+  itemOne: tHeader.itemOne,
+  itemMany: tHeader.itemMany,
+  confirmDeleteProjPrefix: tHeader.confirmDeleteProjPrefix,
+  confirmDeleteAll: tHeader.confirmDeleteAll,
+} }}>
   window.__ACTIVE_HEADER_LANG__ = activeHeaderLang;
+  window.__HEADER_UI_STRINGS__ = headerUiStrings;
 </script>
 
 <script>
@@ -769,11 +959,12 @@ const categoryLinks = [
         return;
       }
 
-      if (countLabel) countLabel.textContent = 'Loading calculators...';
+      const hUi = (window as any).__HEADER_UI_STRINGS__ || {};
+      if (countLabel) countLabel.textContent = hUi.loadingLabel || 'Loading calculators...';
       resultsContainer.innerHTML = `
         <div class="py-8 text-center text-xs text-slate-400">
           <div class="inline-block h-6 w-6 animate-spin rounded-full border-2 border-blue-500 border-t-transparent mb-2"></div>
-          <p class="font-bold text-slate-600 dark:text-slate-300">Loading calculators...</p>
+          <p class="font-bold text-slate-600 dark:text-slate-300">${escapeHeaderHtml(hUi.loadingLabel || 'Loading calculators...')}</p>
         </div>
       `;
       return;
@@ -792,8 +983,9 @@ const categoryLinks = [
       return nameMatch || descMatch || kwMatch || catMatch;
     });
 
+    const hUiRes = (window as any).__HEADER_UI_STRINGS__ || {};
     if (countLabel) {
-      countLabel.textContent = `${filtered.length} calculators found`;
+      countLabel.textContent = `${filtered.length} ${hUiRes.foundSuffix || 'calculators found'}`;
     }
 
 
@@ -801,8 +993,8 @@ const categoryLinks = [
       resultsContainer.innerHTML = `
         <div class="py-8 text-center text-xs text-slate-400">
           <p class="text-2xl mb-1">🔍</p>
-          <p class="font-bold text-slate-600 dark:text-slate-300">No calculators matching "${escapeHeaderHtml(q)}"</p>
-          <p class="mt-1">Try keywords like 'EMI', 'Cement', 'Weight', 'Tax', or 'Age'</p>
+          <p class="font-bold text-slate-600 dark:text-slate-300">${escapeHeaderHtml(hUiRes.noMatchPrefix || 'No calculators matching')} "${escapeHeaderHtml(q)}"</p>
+          <p class="mt-1">${escapeHeaderHtml(hUiRes.tryKeywords || "Try keywords like 'EMI', 'Cement', 'Weight', 'Tax', or 'Age'")}</p>
         </div>
       `;
       return;
@@ -946,13 +1138,14 @@ const categoryLinks = [
       existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
     } catch (e) {}
 
+    const hUiProj = (window as any).__HEADER_UI_STRINGS__ || {};
     const projectNames = Object.keys(existing);
     if (projectNames.length === 0) {
       projectsContent.innerHTML = `
         <div class="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-slate-500 dark:border-slate-800">
           <div class="text-3xl mb-2">📁</div>
-          <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">No saved projects yet</div>
-          <div class="text-xs mt-1 text-slate-400">Perform any calculation and click "Save to Project" to organize your calculations here.</div>
+          <div class="font-bold text-slate-700 dark:text-slate-300 text-sm">${escapeHeaderHtml(hUiProj.noSavedYet || 'No saved projects yet')}</div>
+          <div class="text-xs mt-1 text-slate-400">${escapeHeaderHtml(hUiProj.noSavedHint || 'Perform any calculation and click "Save to Project" to organize your calculations here.')}</div>
         </div>
       `;
       return;
@@ -961,15 +1154,16 @@ const categoryLinks = [
     let html = '';
     projectNames.forEach((proj: string) => {
       const items = existing[proj] || [];
+      const itemLabel = items.length === 1 ? (hUiProj.itemOne || 'item') : (hUiProj.itemMany || 'items');
       html += `
         <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/40">
           <div class="flex items-center justify-between border-b border-slate-200/80 pb-2.5 dark:border-slate-700/80">
             <div class="flex items-center gap-2">
               <span class="text-base">📂</span>
               <h3 class="font-bold text-slate-900 dark:text-white text-sm">${escapeHeaderHtml(proj)}</h3>
-              <span class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">${items.length} item${items.length === 1 ? '' : 's'}</span>
+              <span class="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800 dark:bg-blue-950 dark:text-blue-300">${items.length} ${escapeHeaderHtml(itemLabel)}</span>
             </div>
-            <button type="button" class="btn-delete-proj-header text-xs font-semibold text-red-500 hover:text-red-700 cursor-pointer" data-project="${escapeHeaderHtml(proj)}">Delete Project</button>
+            <button type="button" class="btn-delete-proj-header text-xs font-semibold text-red-500 hover:text-red-700 cursor-pointer" data-project="${escapeHeaderHtml(proj)}">${escapeHeaderHtml(hUiProj.deleteProject || 'Delete Project')}</button>
           </div>
           <div class="mt-3 space-y-2">
       `;
@@ -988,8 +1182,8 @@ const categoryLinks = [
               <div class="mt-1 text-[10px] text-slate-400">${escapeHeaderHtml(item.formattedDate || '')}</div>
             </div>
             <div class="flex items-center gap-2 self-end sm:self-auto">
-              ${item.url ? `<a href="${escapeHeaderHtml(item.url)}" class="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 text-[11px]">Open</a>` : ''}
-              <button type="button" class="btn-delete-item-header text-slate-400 hover:text-red-500 p-1 cursor-pointer" data-project="${escapeHeaderHtml(proj)}" data-id="${escapeHeaderHtml(item.id)}" title="Remove item">✕</button>
+              ${item.url ? `<a href="${escapeHeaderHtml(item.url)}" class="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 text-[11px]">${escapeHeaderHtml(hUiProj.openItem || 'Open')}</a>` : ''}
+              <button type="button" class="btn-delete-item-header text-slate-400 hover:text-red-500 p-1 cursor-pointer" data-project="${escapeHeaderHtml(proj)}" data-id="${escapeHeaderHtml(item.id)}" title="${escapeHeaderHtml(hUiProj.removeItem || 'Remove item')}">✕</button>
             </div>
           </div>
         `;
@@ -1003,7 +1197,7 @@ const categoryLinks = [
     projectsContent.querySelectorAll<HTMLButtonElement>('.btn-delete-proj-header').forEach((btn) => {
       btn.addEventListener('click', () => {
         const pName = btn.getAttribute('data-project');
-        if (pName && confirm(`Delete project "${pName}" and its calculations?`)) {
+        if (pName && confirm(`${hUiProj.confirmDeleteProjPrefix || 'Delete project'} "${pName}"?`)) {
           const curr: Record<string, SavedCalculationItem[]> = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
           delete curr[pName];
           localStorage.setItem(STORAGE_KEY, JSON.stringify(curr));
@@ -1061,7 +1255,7 @@ const categoryLinks = [
   if (btnCloseModalBottom) btnCloseModalBottom.addEventListener('click', closeProjectsModal);
   if (btnClearAll) {
     btnClearAll.addEventListener('click', () => {
-      if (confirm('Are you sure you want to delete ALL saved calculations and projects?')) {
+      if (confirm(((window as any).__HEADER_UI_STRINGS__ || {}).confirmDeleteAll || 'Are you sure you want to delete ALL saved calculations and projects?')) {
         localStorage.removeItem(STORAGE_KEY);
         updateGlobalCounters();
         renderGlobalProjects();

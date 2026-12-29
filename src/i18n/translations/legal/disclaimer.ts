@@ -145,7 +145,7 @@ export const DISCLAIMER_TRANSLATIONS: Record<Locale, StaticPageTranslation> = {
     status: 'translated',
     name: '免責事項',
     metaTitle: "計算ツールの免責事項",
-    metaDescription: "推定値の限界と専門家による確認の必要性について説明します。",
+    metaDescription: "各計算ツールの結果は教育・検討用の推定値です。医療・税務・構造設計の最終判断は必ず有資格の専門家へご確認いただく点をご案内します。",
     h1: "計算ツールの免責事項",
     intro: "出力は入力値と仮定に基づく推定であり、診断、構造設計、税額確定、運用益の保証ではありません。",
     sections: [
@@ -329,7 +329,7 @@ export const DISCLAIMER_TRANSLATIONS: Record<Locale, StaticPageTranslation> = {
     status: 'translated',
     name: '면책 조항',
     metaTitle: "계산기 면책 안내",
-    metaDescription: "추정값의 한계 및 전문가 검토의 필요성을 이해하세요.",
+    metaDescription: "모든 계산 결과는 교육 및 사전 검토용 추정치입니다. 의료, 세무, 구조 설계 등 중요한 결정은 반드시 전문가와 확인하시기 바랍니다.",
     h1: "계산기 면책 안내",
     intro: "출력값은 입력과 가정에 따른 추정이며 의료 진단, 구조 설계, 세금 확정 또는 수익 보장이 아닙니다.",
     sections: [

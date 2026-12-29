@@ -5,11 +5,13 @@ import CategoryTabs from '../components/CategoryTabs.astro';
 import AdSlotTop from '../components/ads/AdSlotTop.astro';
 import AdSlotInline from '../components/ads/AdSlotInline.astro';
 import AdSlotFooter from '../components/ads/AdSlotFooter.astro';
-import { getCalculatorsByCategory } from '../data/calculators';
+import { calculators, getCalculatorsByCategory } from '../data/calculators';
+import { getToolAvailability } from '../i18n/indexability';
 import { getCalculatorOverrides } from '../lib/admin/content-store';
 import { getLivePageMeta } from '../lib/seo/page-metadata';
 
 const pdfTools = getCalculatorsByCategory('PDF Tools');
+const disabledPdfTools = calculators.filter(c => c.category === 'PDF Tools' && getToolAvailability(c.path) === 'unavailable');
 const overrides = await getCalculatorOverrides(Astro.locals);
 const override = overrides['category:pdf-tools'] || {};
 const liveMeta = getLivePageMeta('category:pdf-tools');
@@ -73,6 +75,10 @@ const effectiveRobots = override.robots;
     </div>
   </section>
 
+  <section class="mx-auto max-w-7xl px-4 pb-10 space-y-4">
+    <h2 class="text-xl font-bold">Temporarily unavailable</h2>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">{disabledPdfTools.map(calc => <CalculatorCard calculator={calc} />)}</div>
+  </section>
   <section class="border-t border-slate-200 px-4 py-12 dark:border-slate-800"><div class="mx-auto max-w-4xl space-y-4"><h2 class="text-2xl font-bold">Choose the right PDF operation</h2><p>To remove blank pages, use Delete Pages; to make a separate copy of selected pages, use Split. To combine files, use Merge. To reduce size, try Compress and verify the size and readability. For simple text editing, try PDF to Word; it does not preserve exact layout.</p><h2 class="text-xl font-bold">Keep your original and check the output</h2><p>Page-copying operations can affect bookmarks, forms and signatures; image-based conversions can remove searchable text. Password protection and removal are temporarily unavailable because verified encryption/decryption is not implemented. Do not use an output file for confidential sharing until you have checked it in a trusted PDF reader.</p></div></section>
 
   <!-- Bottom Ad Slot -->

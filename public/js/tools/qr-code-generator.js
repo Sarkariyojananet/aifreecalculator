@@ -2308,6 +2308,10 @@ var qrcode = function() {
 (function() {
   'use strict';
 
+  const isJa = document.getElementById('qrTool')?.dataset.locale === 'ja';
+  const tr = (en, ja) => isJa ? ja : en;
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+
   // --- STATE MANAGEMENT ---
   const state = {
     mode: 'single', // 'single' | 'bulk'
@@ -2404,24 +2408,28 @@ var qrcode = function() {
     switch (state.contentType) {
       case 'url': {
         let val = (urlInput ? urlInput.value : '').trim();
-        if (!val) return 'https://aifreecalculator.com';
+        if (!val) throw new Error(tr('Enter a website URL.', 'ウェブサイトのURLを入力してください。'));
         if (!/^https?:\/\//i.test(val) && !val.startsWith('//')) {
           val = 'https://' + val;
         }
-        return val;
+        try { const parsed = new URL(val.startsWith('//') ? 'https:' + val : val); if (!/^https?:$/.test(parsed.protocol) || !parsed.hostname) throw new Error(); } catch { throw new Error(tr('Enter a valid HTTP or HTTPS URL.', '有効なHTTPまたはHTTPSのURLを入力してください。')); }
+        return val.startsWith('//') ? 'https:' + val : val;
       }
       case 'text':
-        return (textInput ? textInput.value : '').trim() || 'Free QR Code Generator';
+        { const value = (textInput ? textInput.value : '').trim(); if (!value) throw new Error(tr('Enter text to encode.', 'テキストを入力してください。')); return value; }
       case 'wifi': {
-        const ssid = (wifiSsid ? wifiSsid.value : '').trim() || 'MyHomeWiFi';
+        const ssid = (wifiSsid ? wifiSsid.value : '').trim();
+        if (!ssid) throw new Error(tr('Enter the network name (SSID).', 'ネットワーク名（SSID）を入力してください。'));
         const pass = (wifiPass ? wifiPass.value : '').trim();
         const enc = wifiEnc ? wifiEnc.value : 'WPA';
+        if (enc !== 'nopass' && !pass) throw new Error(tr('Enter the network password or choose an open network.', 'パスワードを入力するか、オープンネットワークを選択してください。'));
         const isHidden = wifiHidden ? !!wifiHidden.checked : false;
         const escapeWifi = (s) => s.replace(/([\\;,:\"])/g, '\\$1');
         return 'WIFI:T:' + enc + ';S:' + escapeWifi(ssid) + ';P:' + escapeWifi(pass) + ';' + (isHidden ? 'H:true;' : '') + ';';
       }
       case 'email': {
         const to = (emailTo ? emailTo.value : '').trim();
+        if (!to || !emailTo?.validity.valid) throw new Error(tr('Enter a valid email address.', '有効なメールアドレスを入力してください。'));
         const sub = (emailSubject ? emailSubject.value : '').trim();
         const body = (emailBody ? emailBody.value : '').trim();
         let mailStr = 'mailto:' + encodeURIComponent(to);
@@ -2433,7 +2441,8 @@ var qrcode = function() {
       }
       case 'phone': {
         const isSms = phoneType ? phoneType.value === 'sms' : false;
-        const num = (phoneNumber ? phoneNumber.value : '').trim() || '+1234567890';
+        const num = (phoneNumber ? phoneNumber.value : '').trim();
+        if (!num || !/^[+\d().\s-]+$/.test(num) || !/\d/.test(num)) throw new Error(tr('Enter a valid phone number.', '有効な電話番号を入力してください。'));
         const msg = (smsMessage ? smsMessage.value : '').trim();
         if (isSms) {
           return 'smsto:' + num + ':' + msg;
@@ -2443,6 +2452,7 @@ var qrcode = function() {
       case 'vcard': {
         const fn = (vcardFirstName ? vcardFirstName.value : '').trim();
         const ln = (vcardLastName ? vcardLastName.value : '').trim();
+        if (!fn && !ln) throw new Error(tr('Enter at least one name.', '姓または名を入力してください。'));
         const phone = (vcardPhone ? vcardPhone.value : '').trim();
         const email = (vcardEmail ? vcardEmail.value : '').trim();
         const comp = (vcardCompany ? vcardCompany.value : '').trim();
@@ -2594,6 +2604,8 @@ var qrcode = function() {
   let debounceTimer = null;
   function updateSingleQr() {
     clearTimeout(debounceTimer);
+    state.currentQr = null;
+    [downloadPngBtn, downloadSvgBtn, downloadJpgBtn, copyQrBtn].forEach(btn => { if (btn) btn.disabled = true; });
     debounceTimer = setTimeout(() => {
       try {
         const payload = getPayload();
@@ -2613,9 +2625,13 @@ var qrcode = function() {
 
         if (qrDetailsText && state.currentQr) {
           const count = state.currentQr.getModuleCount();
-          qrDetailsText.textContent = state.resolution + 'x' + state.resolution + ' px • ' + count + 'x' + count + ' modules • EC: ' + state.ecLevel;
+          qrDetailsText.textContent = state.resolution + '×' + state.resolution + ' px · ' + count + '×' + count + tr(' modules · EC: ', ' モジュール・誤り訂正：') + (state.currentLogo && ['L','M'].includes(state.ecLevel) ? 'Q' : state.ecLevel);
         }
+        [downloadPngBtn, downloadSvgBtn, downloadJpgBtn, copyQrBtn].forEach(btn => { if (btn) btn.disabled = false; });
       } catch (err) {
+        state.currentQr = null;
+        if (qrCanvas) qrCanvas.getContext('2d')?.clearRect(0, 0, qrCanvas.width, qrCanvas.height);
+        if (qrDetailsText) qrDetailsText.textContent = err instanceof Error ? err.message : tr('Unable to create QR code. Check input length and settings.', 'QRコードを作成できません。入力の長さや設定を確認してください。');
         console.error('QR Generation error:', err);
       }
     }, 50);
@@ -2637,14 +2653,14 @@ var qrcode = function() {
   }
 
   function downloadPng() {
-    if (!qrCanvas) return;
+    if (!qrCanvas || !state.currentQr) return;
     qrCanvas.toBlob((blob) => {
       if (blob) downloadBlob(blob, 'qrcode-' + Date.now() + '.png');
     }, 'image/png');
   }
 
   function downloadJpg() {
-    if (!qrCanvas) return;
+    if (!qrCanvas || !state.currentQr) return;
     const tempCanvas = document.createElement('canvas');
     tempCanvas.width = qrCanvas.width;
     tempCanvas.height = qrCanvas.height;
@@ -2671,7 +2687,8 @@ var qrcode = function() {
   }
 
   async function copyQr() {
-    if (!qrCanvas) return;
+    if (!qrCanvas || !state.currentQr) return;
+    const payload = getPayload();
     try {
       qrCanvas.toBlob(async (blob) => {
         if (!blob) return;
@@ -2679,10 +2696,14 @@ var qrcode = function() {
           await navigator.clipboard.write([
             new ClipboardItem({ 'image/png': blob })
           ]);
-          showToast('QR Code image copied to clipboard!');
+          showToast(tr('QR Code image copied to clipboard!', 'QRコード画像をコピーしました！'));
         } catch (e) {
-          await navigator.clipboard.writeText(getPayload());
-          showToast('QR data text copied to clipboard!');
+          try {
+            await navigator.clipboard.writeText(payload);
+            showToast(tr('QR data text copied to clipboard!', 'QRコードのデータ文字列をコピーしました！'));
+          } catch {
+            showToast(tr('Clipboard unavailable. Use a download instead.', 'コピーできませんでした。画像を保存してください。'));
+          }
         }
       }, 'image/png');
     } catch (err) {
@@ -2706,7 +2727,7 @@ var qrcode = function() {
   function handleBulkGeneration() {
     const raw = (bulkInput ? bulkInput.value : '').trim();
     if (!raw) {
-      alert('Please paste one or more URLs, texts, or lines into the bulk input box.');
+      alert(tr('Please paste one or more URLs or text lines.', 'URLまたはテキストを1行以上入力してください。'));
       return;
     }
 
@@ -2718,11 +2739,11 @@ var qrcode = function() {
     if (bulkResultsContainer) bulkResultsContainer.classList.remove('hidden');
 
     if (bulkCountBadge) {
-      bulkCountBadge.textContent = lines.length + ' QR Code' + (lines.length > 1 ? 's' : '');
+      bulkCountBadge.textContent = tr('Generating…', '作成中…');
     }
 
     lines.forEach((line, index) => {
-      let label = 'Item #' + (index + 1);
+      let label = tr('Item #', '項目 ') + (index + 1);
       let data = line;
 
       if (line.includes(',') && !line.startsWith('http')) {
@@ -2741,6 +2762,7 @@ var qrcode = function() {
       }
 
       try {
+        if (!data.trim()) throw new Error(tr('Enter data for each row.', '各行のデータを入力してください。'));
         const qr = generateQrObject(data, state.ecLevel);
         const itemCanvas = document.createElement('canvas');
         drawQrToCanvas(qr, itemCanvas, {
@@ -2814,9 +2836,10 @@ var qrcode = function() {
 
         if (bulkGrid) bulkGrid.appendChild(card);
       } catch (err) {
-        console.warn('Error generating bulk item:', line, err);
+        console.warn('Error generating bulk item:', index + 1, err);
       }
     });
+    if (bulkCountBadge) { const n = state.bulkItems.length; const failed = lines.length - n; bulkCountBadge.textContent = isJa ? n + '件作成' + (failed ? '・失敗 ' + failed + '件' : '') : n + ' QR code(s)' + (failed ? ' · ' + failed + ' failed' : ''); }
   }
 
   function downloadAllBulk() {
@@ -2995,7 +3018,7 @@ var qrcode = function() {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       if (!file.type.startsWith('image/')) {
-        alert('Please select a valid image file (PNG, JPG, SVG, WebP).');
+        alert(tr('Please select a valid image file (PNG, JPG, SVG, WebP).', '有効な画像ファイル（PNG、JPG、SVG、WebP）を選択してください。'));
         return;
       }
       const reader = new FileReader();
@@ -3058,7 +3081,7 @@ var qrcode = function() {
           state.currentLogo = img;
           if (removeLogoBtn) removeLogoBtn.classList.remove('hidden');
           if (logoNameBadge) {
-            logoNameBadge.textContent = iconType.toUpperCase();
+            logoNameBadge.textContent = isJa ? ({link:'リンク', wifi:'Wi-Fi', mail:'メール', star:'星'}[iconType] || iconType) : iconType.toUpperCase();
             logoNameBadge.classList.remove('hidden');
           }
           if (ecLevelSelect && (state.ecLevel === 'L' || state.ecLevel === 'M')) {

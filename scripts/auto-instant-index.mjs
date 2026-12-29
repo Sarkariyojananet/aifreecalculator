@@ -24,7 +24,7 @@ const DOMAIN = 'https://aifreecalculator.com';
 const HOST = 'aifreecalculator.com';
 const INDEXNOW_KEY = '9f8e4d2a1b7c3e5a6f0b8c2d4e1a7f9b';
 const INDEXNOW_KEY_LOCATION = `${DOMAIN}/${INDEXNOW_KEY}.txt`;
-const BING_WEBMASTER_API_KEY = process.env.BING_WEBMASTER_API_KEY || '7005328021e646e5b177a8ed147c4dc9';
+const BING_WEBMASTER_API_KEY = (process.env.BING_WEBMASTER_API_KEY || '').trim();
 const CACHE_FILE = path.join(process.cwd(), '.indexed-cache.json');
 
 // --- Safety: Strictly Disallow Localhost URLs ---
@@ -72,7 +72,7 @@ async function submitToIndexNow(urlList) {
 async function submitToBingWebmaster(urlList) {
   const safeList = urlList.filter(isSafeProductionUrl);
   if (safeList.length === 0) return { ok: true, count: 0 };
-  if (!BING_WEBMASTER_API_KEY) return { ok: false, error: 'No Bing API Key configured' };
+  if (!BING_WEBMASTER_API_KEY) return { ok: false, skipped: true, error: 'BING_WEBMASTER_API_KEY environment variable is not set' };
 
   try {
     const res = await fetch(`https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch?apikey=${BING_WEBMASTER_API_KEY}`, {
@@ -193,7 +193,7 @@ async function main() {
     // 3. Bing Webmaster Tools API
     process.stdout.write('  -> Bing Webmaster Tools API... ');
     const bRes = await submitToBingWebmaster([singleUrl]);
-    console.log(bRes.ok ? 'SUCCESS' : `FAILED (${bRes.status || bRes.error})`);
+    console.log(bRes.ok ? 'SUCCESS' : (bRes.skipped ? `SKIPPED (${bRes.error})` : `FAILED (${bRes.status || bRes.error})`));
     return;
   }
 
@@ -269,6 +269,8 @@ async function main() {
     const bingRes = await submitToBingWebmaster(liveUrlList);
     if (bingRes.ok) {
       console.log(`✅ Bing Webmaster API: Successfully submitted ${bingRes.count} URLs!`);
+    } else if (bingRes.skipped) {
+      console.log(`ℹ️ Bing Webmaster API skipped: ${bingRes.error}.`);
     } else {
       console.warn(`⚠️ Bing Webmaster API returned status: ${bingRes.status || bingRes.error}`);
     }

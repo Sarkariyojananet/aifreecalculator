@@ -1,13 +1,129 @@
 ---
+import type { Locale } from '../i18n/config';
 interface Props {
   category: string;
+  lang?: Locale;
 }
-
-const { category } = Astro.props;
+const { category, lang = 'en' } = Astro.props;
 const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
+const guidance: Partial<Record<Locale, Record<string,string>>> =
+{
+  "hi": {
+    "heading": "उपयोग से पहले ध्यान दें",
+    "finance": "ऋण, बचत और निवेश की तुलना करते समय ब्याज दर, अवधि और शुल्क अलग-अलग रखें। टैक्स के लिए सही वर्ष और नियम जाँचें; नतीजे अनुमान हैं।",
+    "construction": "पहले माप की इकाई और वास्तविक लंबाई, चौड़ाई, गहराई जाँचें। अपव्यय अलग जोड़ें; सामग्री की मात्रा का अनुमान संरचनात्मक डिजाइन नहीं है।",
+    "health": "वजन, लंबाई और उम्र की सही इकाइयाँ भरें। BMI और कैलोरी जैसी गणनाएँ सामान्य अनुमान हैं, निदान नहीं।",
+    "math": "इकाई और दशमलव की शुद्धता जाँचें। प्रतिशत में आधार संख्या, और ज्यामिति में लंबाई की सही इकाई विशेष रूप से महत्वपूर्ण है।",
+    "general": "तिथि, समय और माप बदलते समय मूल इकाई, समय क्षेत्र या क्षेत्रीय परिभाषा ध्यान से चुनें। परिणाम को अपने उपयोग से पहले जाँचें।",
+    "free-online-tools": "काम के अनुसार सही फ़ाइल प्रारूप या टेक्स्ट टूल चुनें। यदि कोई परिवर्तन अपरिवर्तनीय है तो पहले मूल फ़ाइल की कॉपी रखें।",
+    "image-tools": "पिक्सेल आकार, अनुपात और गुणवत्ता अलग बातें हैं। रूपांतरण या संपीड़न के बाद फ़ाइल का वास्तविक आकार और स्पष्टता जाँचें।",
+    "pdf-tools": "मर्ज करने से पहले पन्नों का क्रम चुनें। रूपांतरण के बाद मूल फ़ाइल सुरक्षित रखें और पन्नों, टेक्स्ट व लेआउट को जाँचें। पासवर्ड सुरक्षा और हटाना अभी उपलब्ध नहीं हैं।",
+    "compiler-tools": "HTML/CSS का सीमित पूर्वावलोकन और SQLite अभ्यास उपलब्ध हैं। अन्य भाषाओं का कोड केवल संपादित या डाउनलोड किया जा सकता है; उसे यहाँ चलाया नहीं जाता।",
+    "time-table-tools": "पढ़ाई, काम या भोजन के लिए समय खंड चुनें और बीच में विराम रखें। प्रिंट या डाउनलोड करने से पहले दिन और समय जाँचें।"
+  },
+  "es": {
+    "heading": "Antes de utilizar las herramientas",
+    "finance": "Compara tipos de interés, plazos y comisiones. Para impuestos, verifica el ejercicio y la normativa vigente; los resultados son estimaciones.",
+    "construction": "Comprueba las unidades, dimensiones y margen de desperdicio. Una estimación de cantidades no sustituye el proyecto estructural.",
+    "health": "Introduce peso, altura y edad en las unidades correctas. El IMC y las calorías son estimaciones generales, no un diagnóstico.",
+    "math": "Revisa la unidad y el redondeo. Identifica la base de los porcentajes y las dimensiones en los problemas geométricos.",
+    "general": "Para fechas, horas y conversiones, selecciona las unidades, la zona horaria o la definición regional adecuada. Verifica el resultado.",
+    "free-online-tools": "Elige el formato y la herramienta apropiados. Conserva una copia original antes de realizar cambios irreversibles.",
+    "image-tools": "Las dimensiones, la relación de aspecto y la calidad son distintas. Comprueba el tamaño y la claridad del archivo obtenido.",
+    "pdf-tools": "Ordena las páginas antes de combinar. Conserva los originales y comprueba el texto y el formato de salida; la protección y eliminación de contraseñas no están disponibles.",
+    "compiler-tools": "Puedes previsualizar HTML/CSS de forma restringida y practicar SQLite. Los demás lenguajes solo se editan o descargan: no se ejecutan aquí.",
+    "time-table-tools": "Organiza bloques para estudiar, trabajar o comer y deja descansos. Revisa los días y horarios antes de imprimir o descargar."
+  },
+  "de": {
+    "heading": "Hinweise vor der Nutzung",
+    "finance": "Vergleiche Zinssatz, Laufzeit und Gebühren. Prüfe bei Steuern das Jahr und die geltenden Regeln; Ergebnisse sind Schätzungen.",
+    "construction": "Prüfe Maßeinheiten, Abmessungen und Verschnitt. Eine Mengenschätzung ersetzt keine statische Planung.",
+    "health": "Gib Gewicht, Körpergröße und Alter in den richtigen Einheiten ein. BMI und Kalorienwerte sind allgemeine Schätzungen, keine Diagnose.",
+    "math": "Achte auf Einheit und Rundung. Bei Prozentwerten ist der Grundwert, bei Geometrie die richtige Längeneinheit entscheidend.",
+    "general": "Wähle bei Datum, Zeit und Umrechnung passende Einheiten, Zeitzonen und regionale Definitionen. Überprüfe das Ergebnis.",
+    "free-online-tools": "Wähle das passende Dateiformat und Werkzeug. Bewahre vor irreversiblen Änderungen eine Kopie des Originals auf.",
+    "image-tools": "Pixelmaße, Seitenverhältnis und Qualität sind unterschiedlich. Prüfe Dateigröße und Schärfe nach der Umwandlung.",
+    "pdf-tools": "Ordne Seiten vor dem Zusammenführen. Bewahre Originale auf und prüfe Text und Layout; Passwortschutz und -entfernung sind nicht verfügbar.",
+    "compiler-tools": "Eine eingeschränkte HTML/CSS-Vorschau und SQLite-Übungen sind verfügbar. Andere Sprachen lassen sich nur bearbeiten und herunterladen, nicht ausführen.",
+    "time-table-tools": "Plane Zeitblöcke und Pausen für Lernen, Arbeit oder Mahlzeiten. Prüfe Tage und Uhrzeiten vor dem Drucken oder Herunterladen."
+  },
+  "fr": {
+    "heading": "Conseils avant utilisation",
+    "finance": "Comparez taux, durée et frais. Pour la fiscalité, vérifiez l’année et les règles en vigueur ; les résultats sont des estimations.",
+    "construction": "Vérifiez les unités, les dimensions et les pertes de matériaux. Une estimation de quantités ne remplace pas une étude structurelle.",
+    "health": "Saisissez le poids, la taille et l’âge dans les bonnes unités. IMC et calories sont des estimations générales, pas un diagnostic.",
+    "math": "Vérifiez les unités et les arrondis. Identifiez la valeur de référence pour les pourcentages et les dimensions en géométrie.",
+    "general": "Choisissez les unités, fuseaux horaires ou définitions régionales appropriés pour les conversions, les dates et les durées. Vérifiez le résultat.",
+    "free-online-tools": "Choisissez le format et l’outil adaptés. Conservez une copie originale avant les modifications irréversibles.",
+    "image-tools": "Dimensions, proportions et qualité sont des éléments distincts. Vérifiez la taille et la netteté du fichier obtenu.",
+    "pdf-tools": "Ordonnez les pages avant la fusion. Conservez les originaux et vérifiez le texte et la mise en page ; la gestion des mots de passe est indisponible.",
+    "compiler-tools": "La prévisualisation HTML/CSS restreinte et SQLite sont disponibles. Les autres langages peuvent être édités ou téléchargés, mais pas exécutés.",
+    "time-table-tools": "Organisez des créneaux pour les études, le travail ou les repas, avec des pauses. Vérifiez jours et horaires avant impression ou téléchargement."
+  },
+  "pt": {
+    "heading": "Orientações antes de usar",
+    "finance": "Compare juros, prazos e tarifas. Para tributos, confirme o ano e as regras vigentes; os resultados são estimativas.",
+    "construction": "Confira unidades, dimensões e margem de desperdício. Uma estimativa de materiais não substitui o projeto estrutural.",
+    "health": "Informe peso, altura e idade nas unidades corretas. IMC e calorias são estimativas gerais, não um diagnóstico.",
+    "math": "Confira unidades e arredondamento. Identifique a base dos percentuais e as dimensões nos cálculos geométricos.",
+    "general": "Escolha unidades, fuso horário ou definições regionais adequados para datas, horas e conversões. Confira o resultado.",
+    "free-online-tools": "Escolha o formato e a ferramenta apropriados. Guarde uma cópia original antes de alterações irreversíveis.",
+    "image-tools": "Dimensões, proporção e qualidade são diferentes. Confira o tamanho do arquivo e a nitidez após a conversão.",
+    "pdf-tools": "Organize as páginas antes de unir documentos. Guarde os originais e confira texto e formato; proteção e remoção de senha estão indisponíveis.",
+    "compiler-tools": "A prévia restrita de HTML/CSS e a prática com SQLite estão disponíveis. Outros códigos só podem ser editados e baixados, não executados.",
+    "time-table-tools": "Organize blocos de estudo, trabalho ou refeições e reserve intervalos. Confira dias e horários antes de imprimir ou baixar."
+  },
+  "it": {
+    "heading": "Indicazioni prima dell’uso",
+    "finance": "Confronta tassi, durata e commissioni. Per le imposte verifica l’anno e le norme applicabili; i risultati sono stime.",
+    "construction": "Controlla unità, dimensioni e margine di scarto. Una stima delle quantità non sostituisce un progetto strutturale.",
+    "health": "Inserisci peso, altezza ed età nelle unità corrette. IMC e calorie sono stime generali, non una diagnosi.",
+    "math": "Verifica unità e arrotondamenti. Individua la base delle percentuali e le dimensioni per i calcoli geometrici.",
+    "general": "Scegli unità, fuso orario o definizione regionale appropriati per date, tempi e conversioni. Verifica il risultato.",
+    "free-online-tools": "Scegli il formato e lo strumento adatti. Conserva una copia dell’originale prima di modifiche irreversibili.",
+    "image-tools": "Dimensioni, proporzioni e qualità sono aspetti distinti. Controlla peso e nitidezza del file convertito.",
+    "pdf-tools": "Ordina le pagine prima dell’unione. Conserva gli originali e verifica testo e impaginazione; protezione e rimozione password non sono disponibili.",
+    "compiler-tools": "Sono disponibili l’anteprima HTML/CSS limitata e SQLite. Gli altri linguaggi possono essere modificati e scaricati, ma non eseguiti.",
+    "time-table-tools": "Organizza studio, lavoro o pasti in fasce orarie e prevedi pause. Controlla giorni e orari prima di stampare o scaricare."
+  },
+  "ja": {
+    "heading": "利用前の確認事項",
+    "finance": "金利、期間、手数料を個別に確認して比較してください。税金は対象年と最新の制度を確認し、結果は試算として扱ってください。",
+    "construction": "寸法と単位、材料のロス率を確認してください。数量の見積もりは構造設計の代わりにはなりません。",
+    "health": "体重、身長、年齢を正しい単位で入力してください。BMIや必要カロリーは一般的な目安であり、診断ではありません。",
+    "math": "単位と丸め方を確認してください。割合計算の基準値や図形の寸法を間違えないようにしましょう。",
+    "general": "日付、時間、単位の変換では、適切なタイムゾーンや地域ごとの定義を選び、結果を確認してください。",
+    "free-online-tools": "用途に合ったファイル形式とツールを選んでください。元に戻せない変更の前には原本を保存してください。",
+    "image-tools": "ピクセル数、縦横比、画質は別の要素です。変換後はファイルサイズと画像の鮮明さをチェックしてください。",
+    "pdf-tools": "結合前にページ順を確認し、原本を残してください。変換後の文字やレイアウトを確認してください。パスワードの設定・解除は現在利用できません。",
+    "compiler-tools": "制限付きHTML/CSSプレビューとSQLite練習が利用できます。他の言語のコードは編集・保存のみで実行できません。",
+    "time-table-tools": "学習、仕事、食事の時間帯を決め、休憩を設定してください。印刷や保存の前に曜日と時刻を確認してください。"
+  },
+  "ko": {
+    "heading": "이용 전 확인 사항",
+    "finance": "금리, 기간, 수수료를 각각 비교하세요. 세금은 해당 연도와 최신 규정을 확인하고 결과는 추정치로 활용하세요.",
+    "construction": "치수, 단위, 재료 손실률을 확인하세요. 수량 추정은 구조 설계를 대신하지 않습니다.",
+    "health": "체중, 키, 나이를 올바른 단위로 입력하세요. BMI와 열량은 일반적인 추정값이며 진단이 아닙니다.",
+    "math": "단위와 반올림을 확인하세요. 백분율의 기준값과 도형의 치수를 올바르게 설정하세요.",
+    "general": "날짜, 시간, 단위를 변환할 때 적절한 시간대와 지역별 정의를 선택하고 결과를 확인하세요.",
+    "free-online-tools": "목적에 맞는 파일 형식과 도구를 선택하세요. 되돌릴 수 없는 변경 전에는 원본을 보관하세요.",
+    "image-tools": "픽셀 크기, 화면 비율, 품질은 서로 다릅니다. 변환 후 파일 크기와 선명도를 확인하세요.",
+    "pdf-tools": "병합 전 페이지 순서를 정리하세요. 원본을 보관하고 변환 후 텍스트와 레이아웃을 확인하세요. 암호 설정 및 해제는 이용할 수 없습니다.",
+    "compiler-tools": "제한된 HTML/CSS 미리보기와 SQLite 연습을 지원합니다. 다른 언어는 편집 및 다운로드만 가능하며 실행되지 않습니다.",
+    "time-table-tools": "공부, 작업, 식사 시간을 나누고 휴식 시간을 확보하세요. 인쇄나 다운로드 전에 요일과 시간을 확인하세요."
+  }
+};
+const localGuide = guidance[lang];
 ---
-
-{cat === 'finance' && (
+{localGuide && localGuide[cat] && (
+  <section class="border-t border-slate-200 bg-white px-4 py-10 dark:border-slate-800 dark:bg-slate-900/60">
+    <div class="mx-auto max-w-5xl space-y-4">
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">{localGuide.heading}</h2>
+      <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{localGuide[cat]}</p>
+    </div>
+  </section>
+)}
+{lang === 'en' && cat === 'finance' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -57,7 +173,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'construction' && (
+{lang === 'en' && cat === 'construction' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -115,7 +231,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'health' && (
+{lang === 'en' && cat === 'health' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -165,7 +281,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'math' && (
+{lang === 'en' && cat === 'math' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -215,7 +331,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'compiler-tools' && (
+{lang === 'en' && cat === 'compiler-tools' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -265,7 +381,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'image-tools' && (
+{lang === 'en' && cat === 'image-tools' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -315,7 +431,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'pdf-tools' && (
+{lang === 'en' && cat === 'pdf-tools' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -365,7 +481,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'time-table-tools' && (
+{lang === 'en' && cat === 'time-table-tools' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -415,7 +531,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'general' && (
+{lang === 'en' && cat === 'general' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">
@@ -456,7 +572,7 @@ const cat = (category || 'general').toLowerCase().replace(/\s+/g, '-');
   </section>
 )}
 
-{cat === 'free-online-tools' && (
+{lang === 'en' && cat === 'free-online-tools' && (
   <section class="border-t border-slate-200 bg-white px-4 py-12 dark:border-slate-800 dark:bg-slate-900/60 sm:py-16">
     <div class="mx-auto max-w-7xl space-y-10">
       <div class="max-w-3xl space-y-3">

@@ -282,7 +282,20 @@ const honestMaintainerLabels: Record<Locale, { badge: string; verified: string; 
     "policy": "사이트 소개 및 의견"
   }
 };
-const reviewerLabels = isPathTemporarilyPruned(canonicalTarget) ? (reviewerBadgeMap[lang] || reviewerBadgeMap.en) : (honestMaintainerLabels[lang] || honestMaintainerLabels.en);
+const honestMaintainerTitles: Record<Locale, { title: string; credentials: string }> = {
+  en: { title: 'Founder, Sole Owner & Lead Developer', credentials: 'B.Sc. (Computer Science), CRM Jat College, Hisar' },
+  hi: { title: 'संस्थापक, एकमात्र मालिक और डेवलपर', credentials: 'बी.एससी. (कंप्यूटर साइंस), सीआरएम जाट कॉलेज, हिसार' },
+  es: { title: 'Fundador, único propietario y desarrollador', credentials: 'B.Sc. (Ciencias de la Computación), CRM Jat College, Hisar' },
+  ja: { title: '創設者・運営者・開発者', credentials: 'B.Sc.（コンピュータサイエンス）、CRM Jat College（ヒサール）' },
+  de: { title: 'Gründer, alleiniger Inhaber und Entwickler', credentials: 'B.Sc. (Informatik), CRM Jat College, Hisar' },
+  fr: { title: 'Fondateur, unique propriétaire et développeur', credentials: 'B.Sc. (Informatique), CRM Jat College, Hisar' },
+  it: { title: 'Fondatore, unico proprietario e sviluppatore', credentials: 'B.Sc. (Informatica), CRM Jat College, Hisar' },
+  pt: { title: 'Fundador, único proprietário e desenvolvedor', credentials: 'B.Sc. (Ciência da Computação), CRM Jat College, Hisar' },
+  ko: { title: '설립자·단독 운영자 및 개발자', credentials: 'B.Sc.(컴퓨터 과학), CRM Jat College(히사르)' },
+};
+const isLegacyThinPruned = isPathTemporarilyPruned(canonicalTarget) && !isUnavailable;
+const reviewerLabels = isLegacyThinPruned ? (reviewerBadgeMap[lang] || reviewerBadgeMap.en) : (honestMaintainerLabels[lang] || honestMaintainerLabels.en);
+const maintainerMeta = isLegacyThinPruned ? { title: reviewer.title, credentials: reviewer.credentials } : (honestMaintainerTitles[lang] || honestMaintainerTitles.en);
 
 const graphSchema = buildCalculatorGraphSchema({
   name: effectiveName,
@@ -487,7 +500,7 @@ const graphSchema = buildCalculatorGraphSchema({
                 </span>
               </div>
               <p class="text-[11px] text-slate-600 dark:text-slate-400">
-                {reviewer.title} • {reviewer.credentials}
+                {maintainerMeta.title} • {maintainerMeta.credentials}
               </p>
             </div>
           </div>
@@ -496,7 +509,7 @@ const graphSchema = buildCalculatorGraphSchema({
               <span>✓</span> {reviewerLabels.verified}
             </span>
             <a
-              href={getLocalizedPath(isPathTemporarilyPruned(canonicalTarget) ? '/about/#editorial-board' : '/about/#'+reviewer.id, lang)}
+              href={getLocalizedPath('/about/', lang) + '#' + reviewer.id}
               class="font-semibold text-blue-600 hover:underline dark:text-blue-400 cursor-pointer"
             >
               {reviewerLabels.policy} →

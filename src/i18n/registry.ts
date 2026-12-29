@@ -86,7 +86,7 @@ export function getAvailableLocalesForPath(pathname: string): Locale[] {
       if (CATEGORY_SLUGS_SET.has(cat)) {
         const slug = cleanPath.slice(slash1 + 1, slash2);
         return getCalculatorAvailableLocales(slug).filter(
-          (loc) => loc === 'en' || !isRouteLocalePruned(cleanPath, loc)
+          (loc) => !isRouteLocalePruned(cleanPath, loc)
         );
       }
     }

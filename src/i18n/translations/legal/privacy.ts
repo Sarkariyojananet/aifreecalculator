@@ -224,7 +224,7 @@ Para consultas o aclaraciones sobre nuestra política de privacidad, contácteno
     status: 'translated',
     name: 'プライバシーポリシー',
     metaTitle: "プライバシーポリシー",
-    metaDescription: "ブラウザ処理、ホスティング、広告、分析、お問い合わせについて説明します。",
+    metaDescription: "ブラウザ内でのローカル処理、ホスティング、Google AdSense広告、任意のGA4分析、お問い合わせデータの取り扱いについて説明します。",
     h1: "プライバシーポリシー",
     intro: "多くの計算とファイル処理はローカルで行います。ホスティング、広告、分析は閲覧データを処理する場合があり、問い合わせ情報は保存・メール送信されることがあります。",
     sections: [
@@ -513,7 +513,7 @@ Dúvidas ou solicitações sobre privacidade podem ser enviadas pelo formulário
     status: 'translated',
     name: '개인정보 처리방침',
     metaTitle: "개인정보 보호정책",
-    metaDescription: "브라우저 처리, 호스팅, 광고, 분석 및 문의 정보에 대해 알아보세요.",
+    metaDescription: "브라우저 로컬 처리 원칙, 호스팅 환경, Google AdSense 광고, 선택적 GA4 분석 및 문의 정보 처리 방식을 투명하게 안내합니다.",
     h1: "개인정보 보호정책",
     intro: "대부분의 계산과 파일은 로컬에서 처리됩니다. 호스팅, 광고 및 분석은 방문 데이터를 처리할 수 있으며 제출한 문의 정보는 저장·이메일 전달될 수 있습니다.",
     sections: [

@@ -76,7 +76,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'Contact',
     },
     search: {
-      placeholder: 'Search 129+ tools & calculators...',
+      placeholder: 'Search tools & calculators...',
       label: 'Search calculators',
       noResults: 'No calculators found matching your search.',
       searching: 'Searching...',
@@ -108,7 +108,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'All',
       noResultsTitle: 'No calculators found',
       noResultsDesc: 'Try a different search term or select "All" categories.',
-      toolsCountBadge: '129+ Free Online Tools',
+      toolsCountBadge: '{count} Free Online Tools',
     },
     footer: {
       quickLinks: 'Quick Links',
@@ -120,7 +120,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'About Us',
       contactUs: 'Contact Support',
       allRightsReserved: 'All rights reserved.',
-      freeNotice: 'All calculations run directly in your web browser. Free, unlimited, private.',
+      freeNotice: 'Tools process calculations in your browser. Check the tool limitations and our privacy policy.',
     },
   },
 
@@ -135,7 +135,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'संपर्क',
     },
     search: {
-      placeholder: '129+ टूल्स और कैलकुलेटर खोजें...',
+      placeholder: 'टूल्स और कैलकुलेटर खोजें...',
       label: 'कैलकुलेटर खोजें',
       noResults: 'आपकी खोज से मेल खाता कोई कैलकुलेटर नहीं मिला।',
       searching: 'खोज रहे हैं...',
@@ -167,7 +167,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'सभी',
       noResultsTitle: 'कोई कैलकुलेटर नहीं मिला',
       noResultsDesc: 'कृपया दूसरा कीवर्ड खोजें या "सभी" श्रेणी चुनें।',
-      toolsCountBadge: '129+ मुफ़्त ऑनलाइन टूल्स',
+      toolsCountBadge: '{count} मुफ़्त ऑनलाइन टूल्स',
     },
     footer: {
       quickLinks: 'त्वरित लिंक',
@@ -179,7 +179,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'हमारे बारे में',
       contactUs: 'सहायता संपर्क',
       allRightsReserved: 'सर्वाधिकार सुरक्षित।',
-      freeNotice: 'सभी गणनाएँ सीधे आपके वेब ब्राउज़र में होती हैं। पूरी तरह मुफ़्त, असीमित और सुरक्षित।',
+      freeNotice: 'टूल आपके ब्राउज़र में गणना करते हैं। हर टूल की सीमाएँ और गोपनीयता नीति देखें।',
     },
   },
 
@@ -194,7 +194,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'Contacto',
     },
     search: {
-      placeholder: 'Buscar entre 129+ herramientas...',
+      placeholder: 'Buscar herramientas y calculadoras...',
       label: 'Buscar calculadoras',
       noResults: 'No se encontraron calculadoras que coincidan con su búsqueda.',
       searching: 'Buscando...',
@@ -226,7 +226,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'Todas',
       noResultsTitle: 'No se encontraron calculadoras',
       noResultsDesc: 'Pruebe con otro término de búsqueda o seleccione la categoría "Todas".',
-      toolsCountBadge: '129+ herramientas en línea gratuitas',
+      toolsCountBadge: '{count} herramientas en línea gratuitas',
     },
     footer: {
       quickLinks: 'Enlaces rápidos',
@@ -238,7 +238,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'Acerca de nosotros',
       contactUs: 'Contacto de soporte',
       allRightsReserved: 'Todos los derechos reservados.',
-      freeNotice: 'Todos los cálculos se procesan directamente en su navegador. Totalmente gratis, ilimitado y privado.',
+      freeNotice: 'Las herramientas calculan en tu navegador. Consulta sus límites y nuestra política de privacidad.',
     },
   },
 
@@ -253,7 +253,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'お問い合わせ',
     },
     search: {
-      placeholder: '129種以上のツールを検索...',
+      placeholder: 'ツールや計算機を検索...',
       label: '計算機を検索',
       noResults: '一致する計算機が見つかりませんでした。',
       searching: '検索中...',
@@ -285,7 +285,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'すべて',
       noResultsTitle: '計算機が見つかりません',
       noResultsDesc: '別の検索語を入力するか、「すべて」のカテゴリを選択してください。',
-      toolsCountBadge: '129以上の無料オンライン計算ツール',
+      toolsCountBadge: '無料オンラインツール {count} 件',
     },
     footer: {
       quickLinks: 'クイックリンク',
@@ -297,7 +297,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: '当サイトについて',
       contactUs: 'サポートへのお問い合わせ',
       allRightsReserved: '無断転載を禁じます。',
-      freeNotice: 'すべての計算処理はお使いのブラウザ上で安全に完結します。無料・無制限・プライバシー保護。',
+      freeNotice: '計算はブラウザ上で行われます。各ツールの制限とプライバシーポリシーをご確認ください。',
     },
   },
 
@@ -312,7 +312,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'Contact',
     },
     search: {
-      placeholder: 'Rechercher parmi 129+ outils...',
+      placeholder: 'Rechercher des outils et calculateurs...',
       label: 'Rechercher un calculateur',
       noResults: 'Aucun calculateur ne correspond à votre recherche.',
       searching: 'Recherche...',
@@ -344,7 +344,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'Toutes',
       noResultsTitle: 'Aucune calculatrice trouvée',
       noResultsDesc: 'Essayez un autre mot-clé ou sélectionnez la catégorie « Toutes ».',
-      toolsCountBadge: '129+ outils en ligne gratuits',
+      toolsCountBadge: '{count} outils en ligne gratuits',
     },
     footer: {
       quickLinks: 'Liens rapides',
@@ -356,7 +356,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'À propos de nous',
       contactUs: 'Support et contact',
       allRightsReserved: 'Tous droits réservés.',
-      freeNotice: 'Tous les calculs sont exécutés directement dans votre navigateur. Gratuit, illimité et confidentiel.',
+      freeNotice: 'Les outils calculent dans votre navigateur. Consultez leurs limites et notre politique de confidentialité.',
     },
   },
 
@@ -371,7 +371,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'Kontakt',
     },
     search: {
-      placeholder: '129+ Tools & Rechner durchsuchen...',
+      placeholder: 'Tools und Rechner durchsuchen...',
       label: 'Rechner suchen',
       noResults: 'Keine Rechner passend zu Ihrer Suche gefunden.',
       searching: 'Suche läuft...',
@@ -403,7 +403,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'Alle',
       noResultsTitle: 'Keine Rechner gefunden',
       noResultsDesc: 'Versuchen Sie einen anderen Suchbegriff oder wählen Sie "Alle" Kategorien.',
-      toolsCountBadge: '129+ kostenlose Online-Tools',
+      toolsCountBadge: '{count} kostenlose Online-Tools',
     },
     footer: {
       quickLinks: 'Schnellzugriff',
@@ -415,7 +415,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'Über uns',
       contactUs: 'Support kontaktieren',
       allRightsReserved: 'Alle Rechte vorbehalten.',
-      freeNotice: 'Alle Berechnungen laufen direkt in Ihrem Browser. Kostenlos, unbegrenzt und datenschutzkonform.',
+      freeNotice: 'Die Tools rechnen im Browser. Beachte die jeweiligen Grenzen und die Datenschutzerklärung.',
     },
   },
 
@@ -430,7 +430,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'Contato',
     },
     search: {
-      placeholder: 'Pesquisar em 129+ ferramentas...',
+      placeholder: 'Pesquisar ferramentas e calculadoras...',
       label: 'Buscar calculadoras',
       noResults: 'Nenhuma calculadora encontrada correspondente à sua busca.',
       searching: 'Pesquisando...',
@@ -462,7 +462,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'Todas',
       noResultsTitle: 'Nenhuma calculadora encontrada',
       noResultsDesc: 'Tente outro termo de pesquisa ou selecione a categoria "Todas".',
-      toolsCountBadge: '129+ ferramentas online gratuitas',
+      toolsCountBadge: '{count} ferramentas online gratuitas',
     },
     footer: {
       quickLinks: 'Links rápidos',
@@ -474,7 +474,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'Sobre nós',
       contactUs: 'Fale com o suporte',
       allRightsReserved: 'Todos os direitos reservados.',
-      freeNotice: 'Todos os cálculos rodam diretamente no seu navegador. Grátis, ilimitado e privativo.',
+      freeNotice: 'As ferramentas calculam no navegador. Consulte as limitações e a política de privacidade.',
     },
   },
 
@@ -489,7 +489,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: '문의하기',
     },
     search: {
-      placeholder: '129개 이상의 도구 및 계산기 검색...',
+      placeholder: '도구 및 계산기 검색...',
       label: '계산기 검색',
       noResults: '일치하는 계산기를 찾을 수 없습니다.',
       searching: '검색 중...',
@@ -521,7 +521,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: '전체',
       noResultsTitle: '계산기를 찾을 수 없습니다',
       noResultsDesc: '다른 검색어를 입력하시거나 "전체" 카테고리를 선택해 주세요.',
-      toolsCountBadge: '129개 이상의 무료 온라인 계산 도구',
+      toolsCountBadge: '무료 온라인 도구 {count}개',
     },
     footer: {
       quickLinks: '빠른 링크',
@@ -533,7 +533,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: '서비스 소개',
       contactUs: '고객 지원 문의',
       allRightsReserved: 'All rights reserved.',
-      freeNotice: '모든 계산은 사용자의 브라우저에서 안전하게 실행됩니다. 완전 무료, 무제한, 비공개 원칙.',
+      freeNotice: '도구는 브라우저에서 계산합니다. 각 도구의 제한 및 개인정보 보호정책을 확인하세요.',
     },
   },
 
@@ -548,7 +548,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       contact: 'Contatti',
     },
     search: {
-      placeholder: 'Cerca tra 129+ strumenti online...',
+      placeholder: 'Cerca strumenti e calcolatori...',
       label: 'Cerca calcolatori',
       noResults: 'Nessun calcolatore trovato per la ricerca effettuata.',
       searching: 'Ricerca in corso...',
@@ -580,7 +580,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       allLabel: 'Tutti',
       noResultsTitle: 'Nessun calcolatore trovato',
       noResultsDesc: 'Prova con un altro termine di ricerca o seleziona la categoria "Tutti".',
-      toolsCountBadge: '129+ strumenti online gratuiti',
+      toolsCountBadge: '{count} strumenti online gratuiti',
     },
     footer: {
       quickLinks: 'Collegamenti rapidi',
@@ -592,7 +592,7 @@ export const COMMON_TRANSLATIONS: Record<Locale, CommonTranslations> = {
       aboutUs: 'Informazioni su di noi',
       contactUs: 'Supporto e contatti',
       allRightsReserved: 'Tutti i diritti riservati.',
-      freeNotice: 'Tutti i calcoli avvengono direttamente nel tuo browser. Gratuito, illimitato e privato.',
+      freeNotice: 'Gli strumenti calcolano nel browser. Consulta i limiti e la nostra informativa sulla privacy.',
     },
   },
 };

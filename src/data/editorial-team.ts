@@ -32,11 +32,11 @@ export const FOUNDER_PROFILE: EditorialMember = {
   ],
   bio: 'Sachin Jangra is the founder, sole owner, and developer of AI Free Calculator. A B.Sc. Computer Science graduate from CRM Jat College, Hisar (PIN 125121), Haryana, India, he maintains browser-based calculation engines and utility tools. Individual tools explain their assumptions and availability; the privacy policy describes website data processing.',
   verifiedStandards: [
-    'IEEE 754 Floating-Point Precision',
-    'Standard Financial & Banking Formulas',
-    'IS 456 & Quantity Surveying Ratios',
-    'WHO Biometric Classifications',
-    'W3C Web Cryptography API'
+    'Browser-based calculation tools',
+    'Mathematical and financial estimates',
+    'Construction quantity estimates',
+    'Health estimate utilities',
+    'File and web utilities'
   ],
   sameAs: [
     'https://www.facebook.com/sachin.jangra.56',
@@ -49,7 +49,7 @@ export const EDITORIAL_TEAM: Record<string, EditorialMember> = {
 };
 
 /**
- * Resolves the authoritative reviewer/maintainer for any tool category
+ * Resolves the site maintainer associated with a tool category
  */
 export function getReviewerForCategory(_category: string): EditorialMember {
   return FOUNDER_PROFILE;

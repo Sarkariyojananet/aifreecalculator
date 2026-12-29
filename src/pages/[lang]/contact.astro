@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDiscoverableCalculators } from '../../data/calculators';
 import { getTranslatedStaticPagePaths } from '../../i18n/registry';
 import { getLocalizedPath } from '../../i18n/utils';
 import { getCommonTranslations } from '../../i18n/translations/common';
@@ -20,6 +21,7 @@ const UI_STRINGS: Record<Locale, {
   supportDesk: string;
   officialEmail: string;
   inboxMonitored: string;
+  availableTools: string;
   copy: string;
   copied: string;
   responseTime: string;
@@ -51,11 +53,12 @@ const UI_STRINGS: Record<Locale, {
   en: {
     supportDesk: 'Contact & Support Desk',
     officialEmail: 'Official Support Email',
-    inboxMonitored: 'Our support inbox is monitored daily:',
+    inboxMonitored: "Contact the site maintainer via this email:",
+    availableTools: "Tools in this language",
     copy: 'Copy',
     copied: 'Copied! ✓',
     responseTime: 'Response Time',
-    responseTimeVal: 'Within 24 business hours',
+    responseTimeVal: "Response times vary; no fixed support schedule is guaranteed.",
     privacyNotice: "Submitted name, email and message are processed to handle the inquiry, including possible storage and email delivery.",
     contextTitle: 'Reporting feedback for:',
     clearContext: 'Clear Context',
@@ -74,20 +77,21 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'Describe your suggestion, formula details, or question with as much detail as possible...',
     sendBtn: 'Send Message to Support Desk',
     cardRequestTitle: 'Request a Calculator',
-    cardRequestDesc: 'Need a specific formula, financial model, or metric tool added? Tell us and we will build it.',
+    cardRequestDesc: "Need a specific formula or model? Share the task and an example for consideration.",
     cardBugTitle: 'Report a Bug / Math Fix',
-    cardBugDesc: 'Found a calculation discrepancy or UI glitch? Share the parameters and we will investigate.',
+    cardBugDesc: "Report the tool, units, nonconfidential inputs and expected result.",
     cardCollabTitle: 'Inquiries & Feedback',
-    cardCollabDesc: 'Questions, partnerships, or suggestions regarding our 100% free calculation tools.',
+    cardCollabDesc: "Questions, partnerships or suggestions about the available tools.",
   },
   hi: {
     supportDesk: 'सहायता एवं संपर्क केंद्र',
     officialEmail: 'आधिकारिक सहायता ईमेल',
-    inboxMonitored: 'हमारे सहायता इनबॉक्स की प्रतिदिन समीक्षा की जाती है:',
+    inboxMonitored: "इस ईमेल पर साइट के रखरखावकर्ता से संपर्क करें:",
+    availableTools: "इस भाषा में उपलब्ध टूल्स",
     copy: 'कॉपी करें',
     copied: 'कॉपी हुआ! ✓',
     responseTime: 'प्रतिक्रिया समय',
-    responseTimeVal: '24 कार्य घंटों के भीतर',
+    responseTimeVal: "उत्तर देने का समय बदल सकता है; कोई निश्चित सहायता समय निर्धारित नहीं है।",
     privacyNotice: "संपर्क फ़ॉर्म का नाम, ईमेल और संदेश अनुरोध के लिए प्रोसेस होते हैं; रिकॉर्ड में रखे या ईमेल से भेजे जा सकते हैं।",
     contextTitle: 'के लिए फीडबैक भेज रहे हैं:',
     clearContext: 'संदर्भ हटाएं',
@@ -104,22 +108,23 @@ const UI_STRINGS: Record<Locale, {
     subjectPlaceholder: 'उदा. कैलकुलेटर सूत्र के संबंध में प्रश्न',
     message: 'आपका संदेश / विवरण',
     messagePlaceholder: 'अपनी समस्या, गणना सूत्र या सुझाव का विवरण यहाँ लिखें...',
-    sendBtn: 'सहायता टीम को संदेश भेजें',
+    sendBtn: 'संदेश भेजें',
     cardRequestTitle: 'नया कैलकुलेटर मांगें',
-    cardRequestDesc: 'क्या आपको किसी विशेष सूत्र या वित्तीय मॉडल की आवश्यकता है? हमें बताएं, हम तैयार करेंगे।',
+    cardRequestDesc: "किसी खास सूत्र या मॉडल का सुझाव है? काम और एक उदाहरण भेजें।",
     cardBugTitle: 'त्रुटि / बग रिपोर्ट करें',
-    cardBugDesc: 'यदि किसी गणना में अंतर दिखे तो तुरंत बताएं, हम प्राथमिकता से जांच करेंगे।',
+    cardBugDesc: "टूल, इकाइयाँ, गैर-गोपनीय इनपुट और अपेक्षित परिणाम बताएँ।",
     cardCollabTitle: 'सुझाव एवं पूछताछ',
-    cardCollabDesc: 'हमारे मुफ़्त टूल्स से संबंधित कोई भी प्रश्न या विचार साझा करें।',
+    cardCollabDesc: "उपलब्ध टूल्स पर प्रश्न, साझेदारी या सुझाव भेजें।",
   },
   es: {
     supportDesk: 'Centro de Contacto y Soporte',
     officialEmail: 'Correo Oficial de Soporte',
-    inboxMonitored: 'Monitoreamos nuestra bandeja de entrada diariamente:',
+    inboxMonitored: "Contacta con el responsable del sitio por este correo:",
+    availableTools: "Herramientas en este idioma",
     copy: 'Copiar',
     copied: '¡Copiado! ✓',
     responseTime: 'Tiempo de respuesta',
-    responseTimeVal: 'En menos de 24 horas hábiles',
+    responseTimeVal: "El tiempo de respuesta varía; no se garantiza un plazo fijo.",
     privacyNotice: "El nombre, correo y mensaje enviados se procesan para atender la consulta; pueden almacenarse y enviarse por correo.",
     contextTitle: 'Reportando comentarios sobre:',
     clearContext: 'Borrar contexto',
@@ -138,20 +143,21 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'Describa su sugerencia, fórmula o duda con el mayor detalle posible...',
     sendBtn: 'Enviar mensaje al soporte',
     cardRequestTitle: 'Solicitar una herramienta',
-    cardRequestDesc: '¿Necesita una fórmula o modelo específico? Cuéntenos y nuestro equipo la programará.',
+    cardRequestDesc: "¿Necesitas una fórmula específica? Comparte la tarea y un ejemplo para que se considere.",
     cardBugTitle: 'Reportar un error',
-    cardBugDesc: '¿Detectó una discrepancia en un cálculo? Envíe los datos y lo corregiremos.',
+    cardBugDesc: "Indica la herramienta, las unidades, datos no confidenciales y el resultado esperado.",
     cardCollabTitle: 'Consultas y comentarios',
-    cardCollabDesc: 'Preguntas, asociaciones o sugerencias sobre nuestras calculadoras gratuitas.',
+    cardCollabDesc: "Preguntas, colaboraciones o sugerencias sobre las herramientas disponibles.",
   },
   ja: {
     supportDesk: 'お問い合わせ・サポートデスク',
     officialEmail: '公式サポートメール',
-    inboxMonitored: 'サポートメールは毎日確認しております:',
+    inboxMonitored: "このメールアドレスからサイト管理者に連絡できます：",
+    availableTools: "この言語で利用できるツール",
     copy: 'コピー',
     copied: 'コピー完了! ✓',
     responseTime: '回答の目安',
-    responseTimeVal: '24営業時間以内',
+    responseTimeVal: "回答までの時間は状況により異なり、一定の期限は保証されません。",
     privacyNotice: "お問い合わせの氏名、メール、メッセージは対応のため処理され、保存やメール配送される場合があります。",
     contextTitle: '対象の計算ツール:',
     clearContext: '選択を解除',
@@ -170,20 +176,21 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'ご質問や計算式の詳細、気になる点をご記入ください...',
     sendBtn: 'サポートにメッセージを送信',
     cardRequestTitle: 'ツールの追加リクエスト',
-    cardRequestDesc: '追加を希望される計算式やモデルがございましたらお気軽にお知らせください。',
+    cardRequestDesc: "追加を希望する計算式があれば、用途と例をお知らせください。",
     cardBugTitle: '不具合・誤りのご報告',
-    cardBugDesc: '計算結果のズレや表示の崩れを発見された場合は迅速に調査・修正いたします。',
+    cardBugDesc: "ツール名、単位、機密情報を含まない入力値、期待する結果をお知らせください。",
     cardCollabTitle: 'ご意見・ご質問',
-    cardCollabDesc: '当サイトの無料計算ツールに関するご質問をお待ちしております。',
+    cardCollabDesc: "利用可能なツールについての質問、提携、改善提案をお寄せください。",
   },
   fr: {
     supportDesk: 'Centre de Contact & Support',
     officialEmail: 'E-mail Officiel du Support',
-    inboxMonitored: 'Notre équipe consulte la boîte de support quotidiennement :',
+    inboxMonitored: "Contactez le responsable du site à cette adresse :",
+    availableTools: "Outils dans cette langue",
     copy: 'Copier',
     copied: 'Copié ! ✓',
     responseTime: 'Délai de réponse',
-    responseTimeVal: 'Sous 24 heures ouvrées',
+    responseTimeVal: "Le délai de réponse varie ; aucun délai fixe n’est garanti.",
     privacyNotice: "Le nom, l’adresse e-mail et le message soumis sont traités pour répondre à la demande ; ils peuvent être conservés et transmis par e-mail.",
     contextTitle: 'Signalement pour :',
     clearContext: 'Effacer contexte',
@@ -202,20 +209,21 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'Décrivez votre demande, les paramètres ou vos remarques en détail...',
     sendBtn: 'Envoyer le message au support',
     cardRequestTitle: 'Demander un outil',
-    cardRequestDesc: 'Vous avez besoin d’une formule ou méthode précise ? Faites-le nous savoir.',
+    cardRequestDesc: "Une formule particulière vous serait utile ? Décrivez la tâche et fournissez un exemple.",
     cardBugTitle: 'Signaler un bug',
-    cardBugDesc: 'Une anomalie dans un calcul ? Transmettez vos valeurs pour correction immédiate.',
+    cardBugDesc: "Indiquez l’outil, les unités, des données non confidentielles et le résultat attendu.",
     cardCollabTitle: 'Questions & Retours',
-    cardCollabDesc: 'Des interrogations ou propositions sur nos calculateurs 100% gratuits.',
+    cardCollabDesc: "Questions, collaborations et suggestions sur les outils disponibles.",
   },
   de: {
     supportDesk: 'Kontakt- und Support-Desk',
     officialEmail: 'Offizielle Support-E-Mail',
-    inboxMonitored: 'Unser Postfach wird täglich überwacht:',
+    inboxMonitored: "Kontaktiere die Website-Betreuung über diese E-Mail-Adresse:",
+    availableTools: "Werkzeuge in dieser Sprache",
     copy: 'Kopieren',
     copied: 'Kopiert! ✓',
     responseTime: 'Antwortzeit',
-    responseTimeVal: 'Innerhalb von 24 Arbeitsstunden',
+    responseTimeVal: "Die Antwortzeit variiert; eine feste Frist wird nicht zugesichert.",
     privacyNotice: "Übermittelter Name, E-Mail-Adresse und Nachricht werden für die Anfrage verarbeitet, ggf. gespeichert und per E-Mail zugestellt.",
     contextTitle: 'Feedback zu:',
     clearContext: 'Zurücksetzen',
@@ -234,20 +242,21 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'Beschreiben Sie Ihr Anliegen, Formeldaten oder Fragen so detailliert wie möglich...',
     sendBtn: 'Nachricht an Support senden',
     cardRequestTitle: 'Rechner vorschlagen',
-    cardRequestDesc: 'Fehlt Ihnen eine bestimmte Berechnungsformel? Teilen Sie sie uns mit.',
+    cardRequestDesc: "Du benötigst eine bestimmte Formel? Beschreibe die Aufgabe und ein Beispiel.",
     cardBugTitle: 'Fehler melden',
-    cardBugDesc: 'Unstimmigkeit entdeckt? Geben Sie uns die Parameter durch, wir prüfen es umgehend.',
+    cardBugDesc: "Nenne das Werkzeug, Einheiten, nicht vertrauliche Eingaben und das erwartete Ergebnis.",
     cardCollabTitle: 'Fragen & Feedback',
-    cardCollabDesc: 'Fragen oder Anregungen zu unseren 100% kostenlosen Online-Rechnern.',
+    cardCollabDesc: "Fragen, Kooperationen oder Anregungen zu verfügbaren Werkzeugen.",
   },
   pt: {
     supportDesk: 'Central de Contato e Suporte',
     officialEmail: 'E-mail Oficial de Suporte',
-    inboxMonitored: 'Nossa equipe acompanha as mensagens diariamente:',
+    inboxMonitored: "Entre em contato com o responsável pelo site por este e-mail:",
+    availableTools: "Ferramentas neste idioma",
     copy: 'Copiar',
     copied: 'Copiado! ✓',
     responseTime: 'Tempo de resposta',
-    responseTimeVal: 'Em até 24 horas úteis',
+    responseTimeVal: "O prazo de resposta varia; não há prazo fixo garantido.",
     privacyNotice: "Nome, e-mail e mensagem enviados são processados para atender à consulta e podem ser armazenados e enviados por e-mail.",
     contextTitle: 'Comentário sobre a ferramenta:',
     clearContext: 'Limpar contexto',
@@ -266,20 +275,21 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'Descreva sua sugestão, valores de teste ou dúvida detalhadamente...',
     sendBtn: 'Enviar mensagem ao suporte',
     cardRequestTitle: 'Sugerir ferramenta',
-    cardRequestDesc: 'Precisa de uma fórmula específica? Nossa equipe pode desenvolvê-la.',
+    cardRequestDesc: "Precisa de uma fórmula específica? Descreva a tarefa e um exemplo para avaliação.",
     cardBugTitle: 'Reportar erro',
-    cardBugDesc: 'Encontrou alguma inconsistência de cálculo? Analisaremos e corrigiremos de imediato.',
+    cardBugDesc: "Informe a ferramenta, as unidades, dados não confidenciais e o resultado esperado.",
     cardCollabTitle: 'Dúvidas e Sugestões',
-    cardCollabDesc: 'Perguntas e ideias sobre nossas calculadoras totalmente gratuitas.',
+    cardCollabDesc: "Perguntas, parcerias ou sugestões sobre as ferramentas disponíveis.",
   },
   ko: {
     supportDesk: '고객지원 및 문의 접수',
     officialEmail: '공식 고객지원 이메일',
-    inboxMonitored: '지원팀이 매일 문의 내용을 확인하고 있습니다:',
+    inboxMonitored: "이 이메일로 사이트 관리자에게 문의하세요:",
+    availableTools: "이 언어로 제공되는 도구",
     copy: '복사',
     copied: '복사됨! ✓',
     responseTime: '답변 소요시간',
-    responseTimeVal: '영업일 기준 24시간 이내',
+    responseTimeVal: "답변 시간은 상황에 따라 달라지며 정해진 기한을 보장하지 않습니다.",
     privacyNotice: "제출한 이름, 이메일 및 메시지는 문의 처리에 사용되며 저장되거나 이메일로 전달될 수 있습니다.",
     contextTitle: '문의 대상 계산기:',
     clearContext: '선택 해제',
@@ -296,22 +306,23 @@ const UI_STRINGS: Record<Locale, {
     subjectPlaceholder: '예: 계산 공식 관련 질문',
     message: '문의 내용',
     messagePlaceholder: '제안하고 싶으신 공식이나 발견하신 이상 현상을 자세히 적어주세요...',
-    sendBtn: '지원팀에 메시지 전송',
+    sendBtn: '문의 보내기',
     cardRequestTitle: '신규 계산기 요청',
-    cardRequestDesc: '원하시는 공식이나 모델이 있다면 알려주세요. 개발팀에서 검토 후 반영합니다.',
+    cardRequestDesc: "필요한 공식이나 모델이 있으면 용도와 예시를 알려주세요.",
     cardBugTitle: '오류 신고',
-    cardBugDesc: '계산 수치에 이상이 있다면 입력값과 함께 알려주시면 신속히 확인 및 수정하겠습니다.',
+    cardBugDesc: "도구 이름, 단위, 기밀 정보가 아닌 입력값과 예상 결과를 알려주세요.",
     cardCollabTitle: '문의 및 제안',
-    cardCollabDesc: '무료 계산기 서비스에 대한 질문이나 제휴 의견을 자유롭게 보내주세요.',
+    cardCollabDesc: "이용 가능한 도구에 대한 질문, 제휴 또는 제안을 보내주세요.",
   },
   it: {
     supportDesk: 'Centro Assistenza e Contatti',
     officialEmail: 'Email Ufficiale di Supporto',
-    inboxMonitored: 'La nostra casella di supporto viene controllata ogni giorno:',
+    inboxMonitored: "Contatta il responsabile del sito a questo indirizzo:",
+    availableTools: "Strumenti in questa lingua",
     copy: 'Copia',
     copied: 'Copiato! ✓',
     responseTime: 'Tempi di risposta',
-    responseTimeVal: 'Entro 24 ore lavorative',
+    responseTimeVal: "I tempi di risposta variano; non è garantita una scadenza fissa.",
     privacyNotice: "Nome, email e messaggio inviati sono elaborati per la richiesta e possono essere memorizzati e inviati per email.",
     contextTitle: 'Segnalazione per lo strumento:',
     clearContext: 'Azzera contesto',
@@ -330,16 +341,17 @@ const UI_STRINGS: Record<Locale, {
     messagePlaceholder: 'Descrivi la tua richiesta, formula o problema con il maggior dettaglio possibile...',
     sendBtn: 'Invia messaggio all’assistenza',
     cardRequestTitle: 'Richiedi un calcolatore',
-    cardRequestDesc: 'Ti serve una formula specifica? Condividila e la realizzeremo per te.',
+    cardRequestDesc: "Ti serve una formula specifica? Descrivi il compito e fornisci un esempio.",
     cardBugTitle: 'Segnala un errore',
-    cardBugDesc: 'Hai notato discrepanze nei risultati? Inviaci i dati per una rapida correzione.',
+    cardBugDesc: "Indica lo strumento, le unità, i dati non riservati e il risultato atteso.",
     cardCollabTitle: 'Richieste e Feedback',
-    cardCollabDesc: 'Domande e proposte relative ai nostri strumenti gratuiti al 100%.',
+    cardCollabDesc: "Domande, collaborazioni o suggerimenti sugli strumenti disponibili.",
   },
 };
 
 const ui = UI_STRINGS[lang] || UI_STRINGS.en;
 const contactName = tCommon.nav.contact || pageData.h1;
+const totalTools = getDiscoverableCalculators(lang).length;
 ---
 
 <BaseLayout
@@ -435,10 +447,14 @@ const contactName = tCommon.nav.contact || pageData.h1;
               {ui.responseTimeVal}
             </p>
           </div>
+          <div class="border-t border-slate-200 pt-4 dark:border-slate-800">
+            <a href={getLocalizedPath('/all-calculators/', lang)} class="text-xs font-medium text-blue-600 hover:underline dark:text-blue-400">{ui.availableTools}: {totalTools}</a>
+          </div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
           {ui.privacyNotice}
+          <a href={getLocalizedPath('/privacy-policy/', lang)} class="ml-1 underline hover:text-blue-600">{tCommon.footer.privacy}</a>
         </div>
       </div>
 

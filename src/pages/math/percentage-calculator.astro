@@ -3,10 +3,13 @@ import CalculatorLayout from '../../layouts/CalculatorLayout.astro';
 import { extractLocaleFromPath } from '../../i18n/utils';
 import { getPercentagePrimaryUi } from '../../i18n/translations/percentage-primary-ui';
 import { percentageSecondaryUi } from '../../i18n/translations/percentage-secondary-ui';
+import { percentageExtraUi } from '../../i18n/translations/percentage-extra-ui';
 const requestedLocale = Astro.props.lang || extractLocaleFromPath(Astro.url.pathname).lang;
 const primaryLocale = ['es', 'de', 'it', 'hi', 'fr', 'ja', 'pt'].includes(requestedLocale) ? requestedLocale : 'en';
 const ui = getPercentagePrimaryUi(primaryLocale);
 const secondaryUi = percentageSecondaryUi[primaryLocale as keyof typeof percentageSecondaryUi];
+const extraUi = percentageExtraUi[primaryLocale] || {};
+const tr = (key: string) => extraUi[key] || key;
 const fillUi = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ''));
 ---
@@ -184,15 +187,15 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🎓</span> Marks Percentage & Grade Calculator
+              <span>🎓</span> {tr("Marks Percentage & Grade Calculator")}
             </h3>
             <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Calculate exam marks percentage, grade breakdown, and multi-subject overall marks.
+              {tr("Calculate exam marks percentage, grade breakdown, and multi-subject overall marks.")}
             </p>
           </div>
           <div class="flex items-center gap-1 text-xs">
-            <button type="button" id="tab-marks-single" class="tab-marks active rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white shadow-xs cursor-pointer">Single Total</button>
-            <button type="button" id="tab-marks-multi" class="tab-marks rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">Multi-Subject</button>
+            <button type="button" id="tab-marks-single" class="tab-marks active rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white shadow-xs cursor-pointer">{tr("Single Total")}</button>
+            <button type="button" id="tab-marks-multi" class="tab-marks rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">{tr("Multi-Subject")}</button>
           </div>
         </div>
       </div>
@@ -203,12 +206,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="marks-single-mode" class="grid grid-cols-1 gap-3 sm:grid-cols-12 items-end">
           <div class="sm:col-span-5">
             <label for="input-marks-obtained" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Obtained Marks
+              {tr("Obtained Marks")}
             </label>
             <input
               type="number"
               id="input-marks-obtained"
-              placeholder="e.g. 450"
+              placeholder={fillUi(ui.example,{n:450})}
               step="any"
               min="0"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -217,12 +220,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
           <div class="sm:col-span-4">
             <label for="input-marks-total" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Total Maximum Marks
+              {tr("Total Maximum Marks")}
             </label>
             <input
               type="number"
               id="input-marks-total"
-              placeholder="e.g. 500"
+              placeholder={fillUi(ui.example,{n:500})}
               step="any"
               min="1"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -235,11 +238,11 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
               id="btn-marks-calc"
               class="w-full inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
             >
-              Calculate
+              {tr("Calculate")}
             </button>
             <button
               type="button"
-              id="btn-marks-clear"
+              id="btn-marks-clear" aria-label={ui.clear} title={ui.clear}
               class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
             >
               ✕
@@ -250,30 +253,30 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <!-- Multi-Subject Mode Container (Hidden initially) -->
         <div id="marks-multi-mode" class="hidden space-y-3">
           <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-            <span>Subject-wise Marks List:</span>
+            <span>{tr("Subject-wise Marks List:")}</span>
             <button type="button" id="btn-add-subject" class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 cursor-pointer">
-              <span>+ Add Subject</span>
+              <span>{tr("+ Add Subject")}</span>
             </button>
           </div>
 
           <div id="subject-rows-container" class="space-y-2">
             <!-- Row 1 -->
             <div class="subject-row flex items-center gap-2">
-              <input type="text" placeholder="Subject 1 (e.g. Math)" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="Subject 1" />
-              <input type="number" placeholder="Obtained" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="85" />
-              <input type="number" placeholder="Total" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
+              <input type="text" placeholder={tr("Subject") + " 1"} class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value={tr("Subject") + " 1"} />
+              <input type="number" placeholder={tr("Obtained")} class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="85" />
+              <input type="number" placeholder={tr("Total")} class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
             </div>
             <!-- Row 2 -->
             <div class="subject-row flex items-center gap-2">
-              <input type="text" placeholder="Subject 2" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="Subject 2" />
-              <input type="number" placeholder="Obtained" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="92" />
-              <input type="number" placeholder="Total" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
+              <input type="text" placeholder={tr("Subject") + " 2"} class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value={tr("Subject") + " 2"} />
+              <input type="number" placeholder={tr("Obtained")} class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="92" />
+              <input type="number" placeholder={tr("Total")} class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
             </div>
             <!-- Row 3 -->
             <div class="subject-row flex items-center gap-2">
-              <input type="text" placeholder="Subject 3" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="Subject 3" />
-              <input type="number" placeholder="Obtained" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="78" />
-              <input type="number" placeholder="Total" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
+              <input type="text" placeholder={tr("Subject") + " 3"} class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value={tr("Subject") + " 3"} />
+              <input type="number" placeholder={tr("Obtained")} class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="78" />
+              <input type="number" placeholder={tr("Total")} class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
             </div>
           </div>
 
@@ -283,14 +286,14 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
               id="btn-multi-marks-calc"
               class="rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
             >
-              Calculate Overall Percentage
+              {tr("Calculate Overall Percentage")}
             </button>
             <button
               type="button"
               id="btn-multi-marks-clear"
               class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
             >
-              Clear
+              {tr("Clear")}
             </button>
           </div>
         </div>
@@ -301,19 +304,19 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-marks-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Marks Percentage</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Marks Percentage")}</div>
               <div id="res-marks-pct" class="mt-1 text-xl sm:text-2xl font-black text-blue-600 dark:text-blue-400">90.00%</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Overall Grade</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Overall Grade")}</div>
               <div id="res-marks-grade" class="mt-1 text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">A+</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Obtained Marks</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Obtained Marks")}</div>
               <div id="res-marks-obt-val" class="mt-1 text-base sm:text-lg font-bold text-slate-900 dark:text-white">450</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Total Maximum</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Total Maximum")}</div>
               <div id="res-marks-tot-val" class="mt-1 text-base sm:text-lg font-bold text-slate-900 dark:text-white">500</div>
             </div>
           </div>
@@ -527,10 +530,10 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     <div id="calc-hike" class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
       <div class="border-b border-slate-100 pb-4 dark:border-slate-800">
         <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <span>💼</span> Salary Hike Percentage Calculator
+          <span>💼</span> {tr("Salary Hike Percentage Calculator")}
         </h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          Calculate your annual/monthly salary increment amount and percentage hike.
+          {tr("Calculate your annual/monthly salary increment amount and percentage hike.")}
         </p>
       </div>
 
@@ -539,12 +542,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
           
           <div class="sm:col-span-4">
             <label for="input-hike-current" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Current Salary
+              {tr("Current Salary")}
             </label>
             <input
               type="number"
               id="input-hike-current"
-              placeholder="e.g. 500000"
+              placeholder={fillUi(ui.example,{n:500000})}
               step="any"
               min="1"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -553,12 +556,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
           <div class="sm:col-span-5">
             <label for="input-hike-new" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              New Offered Salary
+              {tr("New Offered Salary")}
             </label>
             <input
               type="number"
               id="input-hike-new"
-              placeholder="e.g. 650000"
+              placeholder={fillUi(ui.example,{n:650000})}
               step="any"
               min="1"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -571,11 +574,11 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
               id="btn-hike-calc"
               class="w-full inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
             >
-              Calculate Hike
+              {tr("Calculate Hike")}
             </button>
             <button
               type="button"
-              id="btn-hike-clear"
+              id="btn-hike-clear" aria-label={ui.clear} title={ui.clear}
               class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
             >
               ✕
@@ -590,16 +593,16 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-hike-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Salary Hike %</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Salary Hike %")}</div>
               <div id="res-hike-pct" class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">+30.00%</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Annual Increment</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Annual Increment")}</div>
               <div id="res-hike-amt" class="mt-1 text-base font-bold text-slate-900 dark:text-white">150,000</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Monthly Increment</div>
-              <div id="res-hike-monthly" class="mt-1 text-base font-bold text-slate-900 dark:text-white">12,500 / mo</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Monthly Increment")}</div>
+              <div id="res-hike-monthly" class="mt-1 text-base font-bold text-slate-900 dark:text-white">{Object.keys(extraUi).length ? "—" : "12,500 / mo"}</div>
             </div>
           </div>
         </div>
@@ -612,10 +615,10 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     <div id="calc-inc-dec" class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
       <div class="border-b border-slate-100 pb-4 dark:border-slate-800">
         <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <span>📈</span> Percentage Increase & Decrease Calculator
+          <span>📈</span> {tr("Percentage Increase & Decrease Calculator")}
         </h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          Compute percentage growth, discount drop, or find a final value after applying a percentage change.
+          {tr("Compute percentage growth, discount drop, or find a final value after applying a percentage change.")}
         </p>
       </div>
 
@@ -624,12 +627,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
           
           <div class="sm:col-span-4">
             <label for="input-inc-orig" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Original Value
+              {tr("Original Value")}
             </label>
             <input
               type="number"
               id="input-inc-orig"
-              placeholder="e.g. 100"
+              placeholder={fillUi(ui.example,{n:100})}
               step="any"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
@@ -637,12 +640,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
           <div class="sm:col-span-5">
             <label for="input-inc-new" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              New Value
+              {tr("New Value")}
             </label>
             <input
               type="number"
               id="input-inc-new"
-              placeholder="e.g. 150"
+              placeholder={fillUi(ui.example,{n:150})}
               step="any"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
@@ -654,11 +657,11 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
               id="btn-inc-calc"
               class="w-full inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
             >
-              Calculate
+              {tr("Calculate")}
             </button>
             <button
               type="button"
-              id="btn-inc-clear"
+              id="btn-inc-clear" aria-label={ui.clear} title={ui.clear}
               class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
             >
               ✕
@@ -673,12 +676,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-inc-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Percentage Change</div>
-              <div id="res-inc-pct" class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">+50.00% Increase</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Percentage Change")}</div>
+              <div id="res-inc-pct" class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">{Object.keys(extraUi).length ? "—" : "+50.00% Increase"}</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Absolute Difference</div>
-              <div id="res-inc-diff" class="mt-1 text-base font-bold text-slate-900 dark:text-white">Difference: 50</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Absolute Difference")}</div>
+              <div id="res-inc-diff" class="mt-1 text-base font-bold text-slate-900 dark:text-white">{Object.keys(extraUi).length ? "—" : "Difference: 50"}</div>
             </div>
           </div>
         </div>
@@ -693,15 +696,15 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🔢</span> Average Percentage Calculator
+              <span>🔢</span> {tr("Average Percentage Calculator")}
             </h3>
             <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Calculate arithmetic mean or weighted average across multiple percentage values.
+              {tr("Calculate arithmetic mean or weighted average across multiple percentage values.")}
             </p>
           </div>
           <div class="flex items-center gap-1 text-xs">
-            <button type="button" id="tab-avg-std" class="tab-avg active rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white shadow-xs cursor-pointer">Standard Mean</button>
-            <button type="button" id="tab-avg-weighted" class="tab-avg rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">Weighted Average</button>
+            <button type="button" id="tab-avg-std" class="tab-avg active rounded-lg bg-blue-600 px-2.5 py-1 font-bold text-white shadow-xs cursor-pointer">{tr("Standard Mean")}</button>
+            <button type="button" id="tab-avg-weighted" class="tab-avg rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer">{tr("Weighted Average")}</button>
           </div>
         </div>
       </div>
@@ -711,34 +714,34 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <!-- Standard Mode Percentage Inputs -->
         <div id="avg-std-container" class="space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-            <span>Percentage Values (%):</span>
+            <span>{tr("Percentage Values (%):")}</span>
             <button type="button" id="btn-add-avg-val" class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 cursor-pointer">
-              <span>+ Add Value</span>
+              <span>{tr("+ Add Value")}</span>
             </button>
           </div>
           <div id="avg-std-inputs" class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <input type="number" step="any" placeholder="Value 1 (%)" class="avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="80" />
-            <input type="number" step="any" placeholder="Value 2 (%)" class="avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="90" />
-            <input type="number" step="any" placeholder="Value 3 (%)" class="avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="70" />
+            <input type="number" step="any" placeholder={tr("Value (%)") + " 1"} class="avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="80" />
+            <input type="number" step="any" placeholder={tr("Value (%)") + " 2"} class="avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="90" />
+            <input type="number" step="any" placeholder={tr("Value (%)") + " 3"} class="avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="70" />
           </div>
         </div>
 
         <!-- Weighted Mode Inputs (Hidden initially) -->
         <div id="avg-weighted-container" class="hidden space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
-            <span>Percentages with Weights / Credits:</span>
+            <span>{tr("Percentages with Weights / Credits:")}</span>
             <button type="button" id="btn-add-weighted-row" class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950 dark:text-blue-300 cursor-pointer">
-              <span>+ Add Row</span>
+              <span>{tr("+ Add Row")}</span>
             </button>
           </div>
           <div id="weighted-rows-container" class="space-y-2">
             <div class="weighted-row flex items-center gap-2">
-              <input type="number" placeholder="Percentage (%)" class="wt-val w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="85" />
-              <input type="number" placeholder="Weight / Credits" class="wt-weight w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="4" />
+              <input type="number" placeholder={tr("Percentage (%)")} class="wt-val w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="85" />
+              <input type="number" placeholder={tr("Weight / Credits")} class="wt-weight w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="4" />
             </div>
             <div class="weighted-row flex items-center gap-2">
-              <input type="number" placeholder="Percentage (%)" class="wt-val w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="90" />
-              <input type="number" placeholder="Weight / Credits" class="wt-weight w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="3" />
+              <input type="number" placeholder={tr("Percentage (%)")} class="wt-val w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="90" />
+              <input type="number" placeholder={tr("Weight / Credits")} class="wt-weight w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="3" />
             </div>
           </div>
         </div>
@@ -749,14 +752,14 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
             id="btn-avg-calc"
             class="rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
           >
-            Calculate Average
+            {tr("Calculate Average")}
           </button>
           <button
             type="button"
             id="btn-avg-clear"
             class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
           >
-            Clear
+            {tr("Clear")}
           </button>
         </div>
 
@@ -766,7 +769,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-avg-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="rounded-xl bg-blue-50/70 p-4 dark:bg-slate-900/80 border border-blue-100 dark:border-slate-800 flex items-center justify-between">
             <div>
-              <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Calculated Average:</span>
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">{tr("Calculated Average:")}</span>
               <div id="res-avg-pct" class="text-2xl sm:text-3xl font-black text-blue-600 dark:text-blue-400">80.00%</div>
             </div>
             <div id="res-avg-note" class="text-xs font-mono text-slate-600 dark:text-slate-400">
@@ -783,10 +786,10 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     <div id="calc-win" class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
       <div class="border-b border-slate-100 pb-4 dark:border-slate-800">
         <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <span>🏆</span> Win Percentage Calculator (Sports & Gaming)
+          <span>🏆</span> {tr("Win Percentage Calculator (Sports & Gaming)")}
         </h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          Calculate winning percentage, loss rate, and draw ratios for sports teams and games.
+          {tr("Calculate winning percentage, loss rate, and draw ratios for sports teams and games.")}
         </p>
       </div>
 
@@ -795,12 +798,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
           
           <div class="sm:col-span-3">
             <label for="input-win-wins" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Wins (W)
+              {tr("Wins (W)")}
             </label>
             <input
               type="number"
               id="input-win-wins"
-              placeholder="e.g. 18"
+              placeholder={fillUi(ui.example,{n:18})}
               min="0"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
@@ -808,12 +811,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
           <div class="sm:col-span-3">
             <label for="input-win-losses" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Losses (L)
+              {tr("Losses (L)")}
             </label>
             <input
               type="number"
               id="input-win-losses"
-              placeholder="e.g. 6"
+              placeholder={fillUi(ui.example,{n:6})}
               min="0"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
             />
@@ -821,12 +824,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
           <div class="sm:col-span-3">
             <label for="input-win-draws" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Ties / Draws (Optional)
+              {tr("Ties / Draws (Optional)")}
             </label>
             <input
               type="number"
               id="input-win-draws"
-              placeholder="e.g. 2"
+              placeholder={fillUi(ui.example,{n:2})}
               min="0"
               value="0"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -839,11 +842,11 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
               id="btn-win-calc"
               class="w-full inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
             >
-              Calculate
+              {tr("Calculate")}
             </button>
             <button
               type="button"
-              id="btn-win-clear"
+              id="btn-win-clear" aria-label={ui.clear} title={ui.clear}
               class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
             >
               ✕
@@ -858,19 +861,19 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-win-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Win Percentage</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Win Percentage")}</div>
               <div id="res-win-pct" class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">75.00%</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Total Games</div>
-              <div id="res-win-total" class="mt-1 text-lg font-bold text-slate-900 dark:text-white">26 Matches</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Total Games")}</div>
+              <div id="res-win-total" class="mt-1 text-lg font-bold text-slate-900 dark:text-white">{Object.keys(extraUi).length ? "—" : "26 Matches"}</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Loss Rate</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Loss Rate")}</div>
               <div id="res-win-loss" class="mt-1 text-base font-bold text-red-600 dark:text-red-400">23.08%</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Draw Rate</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Draw Rate")}</div>
               <div id="res-win-draw" class="mt-1 text-base font-bold text-slate-700 dark:text-slate-300">7.69%</div>
             </div>
           </div>
@@ -884,10 +887,10 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     <div id="calc-weight-loss" class="overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
       <div class="border-b border-slate-100 pb-4 dark:border-slate-800">
         <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <span>⚖️</span> Weight Loss & Gain Percentage Calculator
+          <span>⚖️</span> {tr("Weight Loss & Gain Percentage Calculator")}
         </h3>
         <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          Track body weight changes and calculate exact percentage lost or gained.
+          {tr("Track body weight changes and calculate exact percentage lost or gained.")}
         </p>
       </div>
 
@@ -896,12 +899,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
           
           <div class="sm:col-span-4">
             <label for="input-wt-start" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Starting Weight
+              {tr("Starting Weight")}
             </label>
             <input
               type="number"
               id="input-wt-start"
-              placeholder="e.g. 80"
+              placeholder={fillUi(ui.example,{n:80})}
               step="any"
               min="1"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -910,12 +913,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
           <div class="sm:col-span-5">
             <label for="input-wt-current" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Current Weight
+              {tr("Current Weight")}
             </label>
             <input
               type="number"
               id="input-wt-current"
-              placeholder="e.g. 72"
+              placeholder={fillUi(ui.example,{n:72})}
               step="any"
               min="1"
               class="mt-1.5 w-full rounded-xl border-2 border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-900 shadow-2xs focus:border-blue-600 focus:outline-hidden dark:border-slate-700 dark:bg-slate-900 dark:text-white"
@@ -928,11 +931,11 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
               id="btn-wt-loss-calc"
               class="w-full inline-flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-700 px-4 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
             >
-              Calculate
+              {tr("Calculate")}
             </button>
             <button
               type="button"
-              id="btn-wt-loss-clear"
+              id="btn-wt-loss-clear" aria-label={ui.clear} title={ui.clear}
               class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
             >
               ✕
@@ -947,12 +950,12 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-wt-loss-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Weight Change %</div>
-              <div id="res-wt-loss-pct" class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">10.00% Lost</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Weight Change %")}</div>
+              <div id="res-wt-loss-pct" class="mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400">{Object.keys(extraUi).length ? "—" : "10.00% Lost"}</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Total Change</div>
-              <div id="res-wt-loss-amt" class="mt-1 text-base font-bold text-slate-900 dark:text-white">8 units lost</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Total Change")}</div>
+              <div id="res-wt-loss-amt" class="mt-1 text-base font-bold text-slate-900 dark:text-white">{Object.keys(extraUi).length ? "—" : "8 units lost"}</div>
             </div>
           </div>
         </div>
@@ -967,14 +970,14 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-              <span>🩺</span> Body Fat Percentage Calculator (U.S. Navy Method)
+              <span>🩺</span> {tr("Body Fat Percentage Calculator (U.S. Navy Method)")}
             </h3>
             <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
-              Estimate body fat %, fat mass, and lean body mass using standard body circumference measurements.
+              {tr("Estimate body fat %, fat mass, and lean body mass using standard body circumference measurements.")}
             </p>
           </div>
           <span class="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            Navy Standard
+            {tr("Navy Standard")}
           </span>
         </div>
       </div>
@@ -984,37 +987,37 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <!-- Gender & Unit Toggle Row -->
         <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex items-center gap-4">
-            <span class="font-bold text-slate-700 dark:text-slate-300">Gender:</span>
+            <span class="font-bold text-slate-700 dark:text-slate-300">{tr("Gender:")}</span>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="radio" name="bf-gender" value="male" id="bf-gender-m" checked class="text-blue-600" />
-              <span>Male</span>
+              <span>{tr("Male")}</span>
             </label>
             <label class="inline-flex items-center gap-1.5 cursor-pointer">
               <input type="radio" name="bf-gender" value="female" id="bf-gender-f" class="text-blue-600" />
-              <span>Female</span>
+              <span>{tr("Female")}</span>
             </label>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
           <div>
-            <label for="input-bf-height" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Height (cm)</label>
+            <label for="input-bf-height" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">{tr("Height (cm)")}</label>
             <input type="number" id="input-bf-height" value="175" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label for="input-bf-weight" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Weight (kg)</label>
+            <label for="input-bf-weight" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">{tr("Weight (kg)")}</label>
             <input type="number" id="input-bf-weight" value="75" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label for="input-bf-waist" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Waist (cm)</label>
+            <label for="input-bf-waist" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">{tr("Waist (cm)")}</label>
             <input type="number" id="input-bf-waist" value="85" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
           </div>
           <div>
-            <label for="input-bf-neck" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Neck (cm)</label>
+            <label for="input-bf-neck" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">{tr("Neck (cm)")}</label>
             <input type="number" id="input-bf-neck" value="38" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
           </div>
           <div id="bf-hip-col" class="hidden col-span-2 sm:col-span-4">
-            <label for="input-bf-hip" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Hip Circumference (cm) - Required for Females</label>
+            <label for="input-bf-hip" class="block font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">{tr("Hip Circumference (cm) - Required for Females")}</label>
             <input type="number" id="input-bf-hip" value="95" class="mt-1 w-full sm:w-1/2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
           </div>
         </div>
@@ -1025,14 +1028,14 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
             id="btn-bf-calc"
             class="rounded-xl bg-blue-600 hover:bg-blue-700 px-5 py-2 text-sm font-bold text-white shadow-sm transition active:scale-[0.98] cursor-pointer"
           >
-            Calculate Body Fat %
+            {tr("Calculate Body Fat %")}
           </button>
           <button
             type="button"
             id="btn-bf-clear"
             class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition cursor-pointer"
           >
-            Clear
+            {tr("Clear")}
           </button>
         </div>
 
@@ -1042,24 +1045,24 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
         <div id="res-bf-box" class="hidden pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Body Fat %</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Body Fat %")}</div>
               <div id="res-bf-pct" class="mt-1 text-2xl font-black text-blue-600 dark:text-blue-400">16.8%</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Category</div>
-              <div id="res-bf-cat" class="mt-1 text-base font-bold text-emerald-600 dark:text-emerald-400">Fitness</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Category")}</div>
+              <div id="res-bf-cat" class="mt-1 text-base font-bold text-emerald-600 dark:text-emerald-400">{tr("Fitness")}</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Fat Mass</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Fat Mass")}</div>
               <div id="res-bf-fat" class="mt-1 text-base font-bold text-slate-900 dark:text-white">12.6 kg</div>
             </div>
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <div class="text-slate-500 dark:text-slate-400 font-semibold">Lean Mass</div>
+              <div class="text-slate-500 dark:text-slate-400 font-semibold">{tr("Lean Mass")}</div>
               <div id="res-bf-lean" class="mt-1 text-base font-bold text-slate-900 dark:text-white">62.4 kg</div>
             </div>
           </div>
           <div class="mt-2 text-[11px] text-slate-500 dark:text-slate-400 italic">
-            * Medical Disclaimer: This calculation is a screening estimate based on circumference formulas and does not substitute for clinical DXA scans or medical advice.
+            {tr("* Medical Disclaimer: This calculation is a screening estimate based on circumference formulas and does not substitute for clinical DXA scans or medical advice.")}
           </div>
         </div>
 
@@ -1436,7 +1439,9 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
 
 <!-- CLIENT-SIDE SCRIPT LOGIC -->
-<script is:inline define:vars={{ ui, primaryLocale, secondaryUi }}>
+<script is:inline define:vars={{ ui, primaryLocale, secondaryUi, extraUi }}>
+  const tr = (key) => extraUi[key] || key;
+  const extraFill = (key, values) => tr(key).replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
   // ==========================================
   // 1. PRIMARY MULTI-MODE PERCENTAGE TOOL
   // ==========================================
@@ -1703,9 +1708,9 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const row = document.createElement('div');
     row.className = 'subject-row flex items-center gap-2';
     row.innerHTML = `
-      <input type="text" placeholder="Subject ${subjectCount}" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="Subject ${subjectCount}" />
-      <input type="number" placeholder="Obtained" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="80" />
-      <input type="number" placeholder="Total" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
+      <input type="text" placeholder="${tr("Subject")} ${subjectCount}" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="${tr("Subject")} ${subjectCount}" />
+      <input type="number" placeholder="${tr("Obtained")}" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="80" />
+      <input type="number" placeholder="${tr("Total")}" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
     `;
     subjectRowsContainer.appendChild(row);
   });
@@ -1720,7 +1725,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
       const totStr = inputMarksTotal.value.trim();
 
       if (!obtStr || !totStr) {
-        errMarks.textContent = 'Please enter both obtained marks and total maximum marks.';
+        errMarks.textContent = tr("Please enter both obtained marks and total maximum marks.");
         errMarks.classList.remove('hidden');
         resMarksBox.classList.add('hidden');
         return;
@@ -1739,7 +1744,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     }
 
     if (isNaN(totalObt) || isNaN(totalMax) || totalMax <= 0) {
-      errMarks.textContent = 'Please enter valid numbers with total marks greater than 0.';
+      errMarks.textContent = tr("Please enter valid numbers with total marks greater than 0.");
       errMarks.classList.remove('hidden');
       resMarksBox.classList.add('hidden');
       return;
@@ -1768,9 +1773,9 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
   btnMultiMarksClear.addEventListener('click', () => {
     subjectRowsContainer.innerHTML = `
       <div class="subject-row flex items-center gap-2">
-        <input type="text" placeholder="Subject 1" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="Subject 1" />
-        <input type="number" placeholder="Obtained" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="" />
-        <input type="number" placeholder="Total" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
+        <input type="text" placeholder="${tr("Subject")} 1" class="sub-name w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="${tr("Subject")} 1" />
+        <input type="number" placeholder="${tr("Obtained")}" class="sub-obtained w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="" />
+        <input type="number" placeholder="${tr("Total")}" class="sub-total w-1/3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" value="100" />
       </div>
     `;
     subjectCount = 1;
@@ -1953,7 +1958,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const newStr = inputHikeNew.value.trim();
 
     if (!curStr || !newStr) {
-      errHike.textContent = 'Please enter both current salary and new salary.';
+      errHike.textContent = tr("Please enter both current salary and new salary.");
       errHike.classList.remove('hidden');
       resHikeBox.classList.add('hidden');
       return;
@@ -1963,7 +1968,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const newVal = parseFloat(newStr);
 
     if (isNaN(cur) || isNaN(newVal) || cur <= 0) {
-      errHike.textContent = 'Please enter valid salary amounts greater than 0.';
+      errHike.textContent = tr("Please enter valid salary amounts greater than 0.");
       errHike.classList.remove('hidden');
       resHikeBox.classList.add('hidden');
       return;
@@ -1975,9 +1980,9 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const pct = Number(((diff / cur) * 100).toFixed(2));
     const monthly = Number((diff / 12).toFixed(2));
 
-    resHikePct.textContent = `${pct >= 0 ? '+' : ''}${pct}% Hike`;
-    resHikeAmt.textContent = `Total Increase: ${diff.toLocaleString()}`;
-    resHikeMonthly.textContent = `${monthly >= 0 ? '+' : ''}${monthly.toLocaleString()} / month`;
+    resHikePct.textContent = extraFill("{pct}% Hike",{pct:(pct >= 0 ? "+" : "") + pct});
+    resHikeAmt.textContent = extraFill("Total Increase: {diff}",{diff:diff.toLocaleString(primaryLocale)});
+    resHikeMonthly.textContent = extraFill("{monthly} / month",{monthly:(monthly >= 0 ? "+" : "") + monthly.toLocaleString(primaryLocale)});
     resHikeBox.classList.remove('hidden');
   }
 
@@ -2008,7 +2013,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const newStr = inputIncNew.value.trim();
 
     if (!origStr || !newStr) {
-      errInc.textContent = 'Please enter both original and new values.';
+      errInc.textContent = tr("Please enter both original and new values.");
       errInc.classList.remove('hidden');
       resIncBox.classList.add('hidden');
       return;
@@ -2018,7 +2023,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const newVal = parseFloat(newStr);
 
     if (isNaN(orig) || isNaN(newVal) || orig === 0) {
-      errInc.textContent = 'Original value cannot be zero.';
+      errInc.textContent = tr("Original value cannot be zero.");
       errInc.classList.remove('hidden');
       resIncBox.classList.add('hidden');
       return;
@@ -2030,9 +2035,9 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const pct = (diff / Math.abs(orig)) * 100;
     const isInc = diff >= 0;
 
-    resIncPct.textContent = `${isInc ? '+' : ''}${pct.toFixed(2)}% ${isInc ? 'Increase' : 'Decrease'}`;
+    resIncPct.textContent = (isInc ? "+" : "") + pct.toFixed(2) + "% " + (isInc ? ui.incWord : ui.decWord);
     resIncPct.className = isInc ? 'mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400' : 'mt-1 text-2xl font-black text-red-600 dark:text-red-400';
-    resIncDiff.textContent = `Absolute difference: ${Math.abs(diff)}`;
+    resIncDiff.textContent = extraFill("Absolute difference: {diff}",{diff:Math.abs(diff)});
     resIncBox.classList.remove('hidden');
   }
 
@@ -2087,7 +2092,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const inp = document.createElement('input');
     inp.type = 'number';
     inp.step = 'any';
-    inp.placeholder = 'Value (%)';
+    inp.placeholder = tr("Value (%)");
     inp.className = 'avg-input rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white';
     avgStdInputs.appendChild(inp);
   });
@@ -2096,8 +2101,8 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const row = document.createElement('div');
     row.className = 'weighted-row flex items-center gap-2';
     row.innerHTML = `
-      <input type="number" placeholder="Percentage (%)" class="wt-val w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
-      <input type="number" placeholder="Weight / Credits" class="wt-weight w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+      <input type="number" placeholder="${tr("Percentage (%)")}" class="wt-val w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
+      <input type="number" placeholder="${tr("Weight / Credits")}" class="wt-weight w-1/2 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold dark:border-slate-700 dark:bg-slate-800 dark:text-white" />
     `;
     weightedRowsContainer.appendChild(row);
   });
@@ -2114,7 +2119,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
       });
 
       if (vals.length === 0) {
-        errAvg.textContent = 'Please enter at least one percentage value.';
+        errAvg.textContent = tr("Please enter at least one percentage value.");
         errAvg.classList.remove('hidden');
         resAvgBox.classList.add('hidden');
         return;
@@ -2124,7 +2129,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
       const avg = sum / vals.length;
 
       resAvgPct.textContent = `${avg.toFixed(2)}%`;
-      resAvgNote.textContent = `Sum: ${sum} ÷ ${vals.length} values`;
+      resAvgNote.textContent = extraFill("Sum: {sum} ÷ {count} values",{sum,count:vals.length});
       resAvgBox.classList.remove('hidden');
     } else {
       const rows = document.querySelectorAll('.weighted-row');
@@ -2141,7 +2146,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
       });
 
       if (totalWeight === 0) {
-        errAvg.textContent = 'Please enter valid percentage and positive weight pairs.';
+        errAvg.textContent = tr("Please enter valid percentage and positive weight pairs.");
         errAvg.classList.remove('hidden');
         resAvgBox.classList.add('hidden');
         return;
@@ -2149,7 +2154,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
 
       const wAvg = totalWeightedSum / totalWeight;
       resAvgPct.textContent = `${wAvg.toFixed(2)}%`;
-      resAvgNote.textContent = `Weighted Sum: ${totalWeightedSum.toFixed(2)} ÷ Total Weight: ${totalWeight}`;
+      resAvgNote.textContent = extraFill("Weighted Sum: {sum} ÷ Total Weight: {weight}",{sum:totalWeightedSum.toFixed(2),weight:totalWeight});
       resAvgBox.classList.remove('hidden');
     }
   }
@@ -2187,7 +2192,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const total = w + l + d;
 
     if (total <= 0) {
-      errWin.textContent = 'Please enter at least one match result (wins, losses, or draws).';
+      errWin.textContent = tr("Please enter at least one match result (wins, losses, or draws).");
       errWin.classList.remove('hidden');
       resWinBox.classList.add('hidden');
       return;
@@ -2201,9 +2206,9 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const drawPct = (d / total) * 100;
 
     resWinPct.textContent = `${winPct.toFixed(2)}%`;
-    resWinTotal.textContent = `${total} Total Games (${w}W - ${l}L - ${d}D)`;
-    resWinLoss.textContent = `Loss Rate: ${lossPct.toFixed(2)}%`;
-    resWinDraw.textContent = `Draw Rate: ${drawPct.toFixed(2)}%`;
+    resWinTotal.textContent = extraFill("{total} Total Games ({w}W - {l}L - {d}D)",{total,w,l,d});
+    resWinLoss.textContent = tr("Loss Rate") + ": " + lossPct.toFixed(2) + "%";
+    resWinDraw.textContent = tr("Draw Rate") + ": " + drawPct.toFixed(2) + "%";
     resWinBox.classList.remove('hidden');
   }
 
@@ -2235,7 +2240,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const curStr = inputWtCurrent.value.trim();
 
     if (!startStr || !curStr) {
-      errWtLoss.textContent = 'Please enter starting and current weight.';
+      errWtLoss.textContent = tr("Please enter starting and current weight.");
       errWtLoss.classList.remove('hidden');
       resWtLossBox.classList.add('hidden');
       return;
@@ -2245,7 +2250,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const cur = parseFloat(curStr);
 
     if (isNaN(start) || isNaN(cur) || start <= 0) {
-      errWtLoss.textContent = 'Starting weight must be greater than 0.';
+      errWtLoss.textContent = tr("Starting weight must be greater than 0.");
       errWtLoss.classList.remove('hidden');
       resWtLossBox.classList.add('hidden');
       return;
@@ -2258,13 +2263,13 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const isLoss = diff <= 0;
 
     if (isLoss) {
-      resWtLossPct.textContent = `${pct.toFixed(2)}% Weight Lost`;
+      resWtLossPct.textContent = extraFill("{pct}% Weight Lost",{pct:pct.toFixed(2)});
       resWtLossPct.className = 'mt-1 text-2xl font-black text-emerald-600 dark:text-emerald-400';
-      resWtLossAmt.textContent = `${Math.abs(diff).toFixed(2)} units lost from baseline`;
+      resWtLossAmt.textContent = extraFill("{diff} units lost from baseline",{diff:Math.abs(diff).toFixed(2)});
     } else {
-      resWtLossPct.textContent = `+${pct.toFixed(2)}% Weight Gained`;
+      resWtLossPct.textContent = extraFill("{pct}% Weight Gained",{pct:"+"+pct.toFixed(2)});
       resWtLossPct.className = 'mt-1 text-2xl font-black text-amber-600 dark:text-amber-400';
-      resWtLossAmt.textContent = `${Math.abs(diff).toFixed(2)} units gained`;
+      resWtLossAmt.textContent = extraFill("{diff} units gained",{diff:Math.abs(diff).toFixed(2)});
     }
 
     resWtLossBox.classList.remove('hidden');
@@ -2317,7 +2322,7 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const hip = parseFloat(inputBfHip.value) || 0;
 
     if (isNaN(h) || isNaN(wt) || isNaN(waist) || isNaN(neck) || h <= 0 || wt <= 0) {
-      errBf.textContent = 'Please enter valid body measurements in centimeters and kg.';
+      errBf.textContent = tr("Please enter valid body measurements in centimeters and kg.");
       errBf.classList.remove('hidden');
       resBfBox.classList.add('hidden');
       return;
@@ -2329,16 +2334,18 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     if (isMale) {
       const diff = waist - neck;
       if (diff <= 0) {
-        errBf.textContent = 'Waist measurement must be greater than neck measurement.';
+        errBf.textContent = tr("Waist measurement must be greater than neck measurement.");
         errBf.classList.remove('hidden');
+        resBfBox.classList.add('hidden');
         return;
       }
       bf = 495 / (1.0324 - 0.19077 * Math.log10(diff) + 0.15456 * Math.log10(h)) - 450;
     } else {
       const sum = waist + hip - neck;
       if (sum <= 0) {
-        errBf.textContent = 'Sum of waist and hip must be greater than neck measurement.';
+        errBf.textContent = tr("Sum of waist and hip must be greater than neck measurement.");
         errBf.classList.remove('hidden');
+        resBfBox.classList.add('hidden');
         return;
       }
       bf = 495 / (1.29579 - 0.35004 * Math.log10(sum) + 0.22100 * Math.log10(h)) - 450;
@@ -2348,19 +2355,19 @@ const fillUi = (template: string, values: Record<string, string | number>) =>
     const fatMass = Number(((bf / 100) * wt).toFixed(1));
     const leanMass = Number((wt - fatMass).toFixed(1));
 
-    let cat = 'Average';
+    let cat = tr("Average");
     if (isMale) {
-      if (bf < 6) cat = 'Essential Fat';
-      else if (bf < 14) cat = 'Athletes';
-      else if (bf < 18) cat = 'Fitness';
-      else if (bf < 25) cat = 'Average';
-      else cat = 'Obese';
+      if (bf < 6) cat = tr("Essential Fat");
+      else if (bf < 14) cat = tr("Athletes");
+      else if (bf < 18) cat = tr("Fitness");
+      else if (bf < 25) cat = tr("Average");
+      else cat = tr("Obese");
     } else {
-      if (bf < 14) cat = 'Essential Fat';
-      else if (bf < 21) cat = 'Athletes';
-      else if (bf < 25) cat = 'Fitness';
-      else if (bf < 32) cat = 'Average';
-      else cat = 'Obese';
+      if (bf < 14) cat = tr("Essential Fat");
+      else if (bf < 21) cat = tr("Athletes");
+      else if (bf < 25) cat = tr("Fitness");
+      else if (bf < 32) cat = tr("Average");
+      else cat = tr("Obese");
     }
 
     resBfPct.textContent = `${bf}%`;
